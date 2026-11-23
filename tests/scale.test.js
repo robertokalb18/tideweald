@@ -118,3 +118,9 @@ test('buildings: a longhouse is longer than any workshop hut is tall, and towers
   for (const k of ['farm', 'sawmill', 'quarry', 'fishery', 'bakery', 'storehouse', 'smithy', 'stables'])
     assert.ok(b(k).h < forest * 1.5, k);
 });
+
+test('v17.2: the longhouse is the first card in the Build menu, and it costs only gold', () => {
+  const first = Object.values(CATALOG).find((c) => c.category === 'buildings');
+  assert.equal(first.id, 'cottage');
+  assert.equal(first.materials, undefined, 'so it is on offer from the first minute of chapter 1');
+});

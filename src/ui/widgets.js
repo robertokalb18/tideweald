@@ -216,7 +216,8 @@ function ItemVisual({ item: e }) {
     r = n ? { ...a, x: n[0], y: n[1], w: n[2], h: n[3] } : a,
     o = Math.max(r.w, r.h);
   return (0, jsxRuntime.jsx)('span', {
-    className: 'item-sprite-frame',
+    // v17.2: building art gets the same colour lift on its card as on the map (extras.css).
+    className: `item-sprite-frame${['settlement', 'cottages', 'landmarks', 'workshops', 'norse'].includes(t) ? ' is-building' : ''}`,
     children: (0, jsxRuntime.jsx)('span', {
       className: 'atlas-sprite',
       style: {

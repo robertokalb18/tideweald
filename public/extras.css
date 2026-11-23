@@ -133,3 +133,9 @@
   color: #1f5d8f;
   font-weight: 650;
 }
+
+/* v17.2: finished buildings are drawn a little more colourful on the map (VIVID in render/sprites.js);
+   their cards in the Build menu match. Keep the two numbers the same. */
+.item-sprite-frame.is-building .atlas-sprite {
+  filter: saturate(1.3);
+}

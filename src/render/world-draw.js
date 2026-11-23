@@ -4,7 +4,7 @@ import { PALETTES, pattern } from './chart.js';
 import { tw11Decor, tw11North, tw11Rings } from './folio.js';
 import { drawRoads } from './roads-villagers.js';
 import { drawStatic } from './scene.js';
-import { plantLook, preparedPlant, preparedSprite, spriteRect } from './sprites.js';
+import { VIVID, plantLook, preparedPlant, preparedSprite, spriteRect } from './sprites.js';
 import { contourRings, meadowPattern, texturePattern } from './textures.js';
 import { kc } from './tile-cache.js';
 import { houseNeeds } from '../economy/needs.js';
@@ -331,7 +331,7 @@ function drawBuildingStatic(e, t, a, n, r, o, yard = !1, season = 0, houseTier =
     craft && drawCraft(e, l, craft, o, season);
     houseTier && drawTierBack(e, l, o, houseTier);
     let c = buildingSprite(t);
-    (sprite(e, a[c.atlas], c.index, l.x, l.y + s * 0.15, s, 1, t.orientation ? -1 : 1, c.atlas, tier(s * r)),
+    (sprite(e, a[c.atlas], c.index, l.x, l.y + s * 0.15, s, 1, t.orientation ? -1 : 1, c.atlas, tier(s * r), VIVID),
       t.kind === 'cottage' &&
         season === 3 &&
         snowSprite(e, a[c.atlas], c.atlas, c.index, s, { x: l.x, y: l.y + s * 0.15 }, t.orientation ? -1 : 1, tier(s * r)),

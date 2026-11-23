@@ -18,6 +18,9 @@ engraver drew it on the same sheet of laid paper, around the year 985.
 ## Palette
 
 The Carta style (default) and the Classic style each have one palette in `src/render/chart.js` (`PALETTES`).
+Finished buildings are drawn 30% more saturated than their sheets (`VIVID` in `src/render/sprites.js`, v17.2, at the
+owner's request) so the settlement stands out from the land; their Build menu cards use the same lift
+(`public/extras.css`). Change the two numbers together.
 New art takes its colours from there, not from new hex values.
 
 | Role | Carta | Classic |

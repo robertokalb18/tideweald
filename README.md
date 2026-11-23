@@ -110,3 +110,8 @@ Plants, animals and map decor now share one scale measured in settler heights: m
 are below a settler's chest, rune stones are a little taller than a settler, deer and cranes no longer tower
 over people, orchard trees are shorter than forest trees, and the longhouse is a sixth larger. Rules, the
 before-and-after table and what resizing cannot fix: `docs/SCALE.md`.
+
+## v17.2
+
+The longhouse is the first card in the Build menu, and finished buildings are drawn a little more colourful
+(30% more saturation, on the map and on their cards).

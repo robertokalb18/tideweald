@@ -353,12 +353,34 @@ function preparedSprite(e, t, a, n, r = 0) {
     u = Math.min(c, r / Math.max(s.w, s.h)),
     d = document.createElement('canvas');
   ((d.width = Math.ceil(s.w * u)), (d.height = Math.ceil(s.h * u)));
-  let m = d.getContext('2d');
+  let m = d.getContext('2d'),
+    vivid = typeof n == 'string' && n.startsWith('vivid(') ? parseFloat(n.slice(6)) : 0;
   return (
-    (m.filter = n),
+    (m.filter = vivid ? 'none' : n),
     m.drawImage(e, s.x * c, s.y * c, s.w * c, s.h * c, 0, 0, d.width, d.height),
+    vivid && saturate(m, d.width, d.height, vivid),
     bc.put(o + r, d)
   );
+}
+/** v17.2: the colour lift for finished buildings ("vivid(1.3)" as a sprite filter). */
+var VIVID = 'vivid(1.3)';
+// Done on the pixels, once per prepared sprite, because canvas filters are not available in every browser the
+// game runs in and a building that silently stayed dull there would be hard to notice. Each colour is pushed
+// away from its own grey by `k`; ink lines and greys barely move.
+function saturate(e, t, a, n) {
+  if (!t || !a) return;
+  try {
+    let r = e.getImageData(0, 0, t, a),
+      o = r.data;
+    for (let l = 0; l < o.length; l += 4) {
+      if (!o[l + 3]) continue;
+      let s = 0.299 * o[l] + 0.587 * o[l + 1] + 0.114 * o[l + 2];
+      ((o[l] = s + (o[l] - s) * n), (o[l + 1] = s + (o[l + 1] - s) * n), (o[l + 2] = s + (o[l + 2] - s) * n));
+    }
+    e.putImageData(r, 0, 0);
+  } catch {
+    // A sheet the browser will not let us read: leave the sprite as drawn.
+  }
 }
 var spriteCacheInfo = () => ({ entries: bc.size, bytes: bc.bytes + wf.bytes, bakes: g8, plants: wf.size });
 function preparedPlant(e, t, a, n, r, o, l, s, c, u, d, m = 120) {
@@ -418,4 +440,4 @@ function preparedPlant(e, t, a, n, r, o, l, s, c, u, d, m = 120) {
   );
 }
 
-export { plantLook, preparedPlant, preparedSprite, spriteCacheInfo, spriteRect };
+export { VIVID, plantLook, preparedPlant, preparedSprite, spriteCacheInfo, spriteRect };
