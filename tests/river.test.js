@@ -10,6 +10,7 @@ import { readIslandText, serializeWorld } from '../src/persistence/save.js';
 import {
   RIVER,
   fishesRiver,
+  floodWatch,
   isFlooded,
   levelOnDay,
   onFloodplain,
@@ -256,4 +257,19 @@ test('free build without threats has no river year; with threats it does', async
   w.story.rules.threats = true;
   assert.equal(riverActive(w), true);
   assert.equal(isFlooded(w, w.buildings[0]), true);
+});
+
+test('v17.2.2: a flood two days off that will sweep a waiting harvest is something Skip ahead must stop for', async () => {
+  const { plain, dry } = sites(await island());
+  const holding = async (kind, where, time, stored = 40) => {
+    const w = await island([[kind, ...where]], time);
+    w.buildings[0].stored = stored;
+    return w;
+  };
+  assert.equal(floodWatch(await holding('farm', plain, 1.5)), 0, 'Day 2: the flood is three days off');
+  assert.equal(floodWatch(await holding('farm', plain, 2.5)), 5, 'Day 3: two days off');
+  assert.equal(floodWatch(await holding('farm', plain, 4.5)), 0, 'in the flood there is nothing left to warn about');
+  assert.equal(floodWatch(await holding('farm', plain, 2.5, 0)), 0, 'nothing waiting (auto-collect): no interruption');
+  assert.equal(floodWatch(await holding('farm', dry, 2.5)), 0, 'nothing of ours on the bank');
+  assert.equal(floodWatch(await holding('fishery', plain, 2.5)), 0, 'a dock does not flood');
 });

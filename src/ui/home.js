@@ -55,7 +55,7 @@ import {
 import { FrontierPanel, settlementLedger } from './frontier-panel.js';
 import { LorePanel } from './lore-panel.js';
 import { VoyagesPanel } from './voyages-panel.js';
-import { LEVEL_NAMES, riverActive, riverLevel, riverCalendar, riverForecast, riverHeadline, riverLine } from '../world/river.js';
+import { LEVEL_NAMES, floodWatch, riverActive, riverLevel, riverCalendar, riverForecast, riverHeadline, riverLine } from '../world/river.js';
 import {
   $0,
   $4,
@@ -568,6 +568,10 @@ function Home() {
             ? `${S.frontier.lastReport.title}. Time paused.`
             : 'An event resolved. Time paused.',
         );
+      // v17.2.2: a flood about to sweep goods waiting on the low bank stops the skip, once per flood.
+      let fw = floodWatch(S);
+      if (fw && fw !== B.flood)
+        return un(`The river will cover its low bank on Day ${fw}. Time paused: collect the harvest waiting there first.`);
       if (ae.goals)
         return un('Chapter goals reached. Time paused: tap the quest card to complete the chapter.');
       if (ae.council)
@@ -598,6 +602,7 @@ function Home() {
       }
       (localFlag('skip-taught') || setLocalFlag('skip-taught'),
         diaryLog('skip', t.current),
+        (S.flood = floodWatch(t.current)),
         (ao.current = S),
         (hg.current = b),
         rh(!0),
@@ -1095,7 +1100,9 @@ function Home() {
           }),
           (0, jsxRuntime.jsxs)('button', {
             className: 'market-button',
-            onClick: () => g(!0),
+            // The bar around this button opens the ledger; the Market button must open the trading tab and stop there.
+            onClick: (S) => (S.stopPropagation(), M('trade'), g(!0)),
+            onKeyDown: (S) => S.stopPropagation(),
             'aria-label': 'Open market and gold shop',
             children: [
               (0, jsxRuntime.jsx)(Ed, { size: 20 }),

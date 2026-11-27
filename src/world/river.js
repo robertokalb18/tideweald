@@ -212,6 +212,18 @@ export function stepRiver(w, dt, say) {
     say(...MESSAGES.warn(today + RIVER.warnDays + 1));
 }
 
+/**
+ * The day (1-based) of a flood that is at most RIVER.warnDays away and will sweep goods waiting in a building
+ * on the low bank, or 0. "Skip ahead" stops on it, so a skipped week cannot take a harvest the player was never
+ * warned about. With auto-collect on nothing waits in buildings, so the skip is not interrupted.
+ */
+export function floodWatch(w) {
+  if (!riverActive(w)) return 0;
+  const f = riverForecast(w);
+  if (f.level === 'high' || f.event.level !== 'high' || f.event.inDays > RIVER.warnDays) return 0;
+  return w.buildings.some((b) => b.stored > 0.5 && !WATERSIDE.has(b.kind) && onFloodplain(w, b.x, b.y)) ? f.event.day : 0;
+}
+
 /** Words for the HUD clock, or '' when the river is steady and nothing is near. */
 export function riverHeadline(w) {
   if (!riverActive(w)) return '';
