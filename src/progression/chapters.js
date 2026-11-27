@@ -210,7 +210,7 @@ var ACTS = [
       [
         _('decision', 1, 'Council decision: the market charter'),
         _('trade', 3500, 'Gold earned through trade'),
-        _('market', 3, 'Completed markets'),
+        _('market', 3, 'Completed trading places'),
       ],
       { food: 320, timber: 220, stone: 180 },
       10,
@@ -339,8 +339,8 @@ var ACTS = [
       1350,
       [
         _('localTrade', 2500, 'Trade gold earned this commission'),
-        _('market', 4, 'Completed markets'),
-        _('servedHomes', 12, 'Homes with a well, market and hof close by'),
+        _('market', 4, 'Completed trading places'),
+        _('servedHomes', 12, 'Homes with a well, trading place and hof close by'),
       ],
       { food: 300, timber: 220, stone: 160 },
       6,
@@ -568,13 +568,13 @@ var SECOND_VOYAGE = [
     'A council beyond the coast',
     'Mara \xB7 council of shores',
     'Delegates arrive from four shores. Each brings a different need, and each deserves a voice. Expand into a fourth district and give the delegates a common hall.',
-    'Seat the council (journal). Plan a neighborhood: longhouses within six tiles of a well, a market and a hof earn more rent and count here.',
+    'Seat the council (journal). Plan a neighborhood: longhouses within six tiles of a well, a trading place and a hof earn more rent and count here.',
     480,
     [
       _('decision', 1, 'Council decision: who sits at the council'),
       _('districts', 4, 'Settled districts'),
       _('guildhall', 2, 'Completed guildhalls'),
-      _('servedHomes', 8, 'Homes with a well, market and hof close by'),
+      _('servedHomes', 8, 'Homes with a well, trading place and hof close by'),
     ],
     { gold: 2200, food: 1e3, timber: 650, stone: 550 },
     12,
@@ -598,11 +598,11 @@ var SECOND_VOYAGE = [
   chapter(
     'An honest measure',
     'Skipper Elin \xB7 traders\u2019 council',
-    'The council agrees on fair weights. Every market must earn its place by serving families, and every shipment must leave the island able to feed itself.',
+    'The council agrees on fair weights. Every trading place must earn its ground by serving families, and every shipment must leave the island able to feed itself.',
     'Reach 3,000 new trade gold while the harvest stays steady. Selling a lot at once lowers prices for a few days; spread sales out.',
     520,
     [
-      _('market', 5, 'Completed markets'),
+      _('market', 5, 'Completed trading places'),
       _('localTrade', 3e3, 'Trade gold earned this chapter'),
       _('steadyFood', 220, 'Food harvested each day, 3 days running'),
     ],
@@ -617,7 +617,7 @@ var SECOND_VOYAGE = [
     540,
     [
       _('granary', 4, 'Completed granaries'),
-      _('servedHomes', 16, 'Homes with a well, market and hof close by'),
+      _('servedHomes', 16, 'Homes with a well, trading place and hof close by'),
       _('housing', 128, 'Safe housing capacity'),
       _('foodReserve', 1200, 'Food kept in reserve'),
     ],

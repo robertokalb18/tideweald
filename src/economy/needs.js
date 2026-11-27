@@ -14,7 +14,7 @@ export const TIERS = [
   null,
   { name: 'Shelter', residents: 4, rent: 0.8 },
   { name: 'Varied food', residents: 5, rent: 1.6 },
-  { name: 'Hof and market', residents: 6, rent: 2.6 },
+  { name: 'Hof and trading place', residents: 6, rent: 2.6 },
 ];
 
 const cache = new WeakMap();

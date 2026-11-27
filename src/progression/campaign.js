@@ -49,8 +49,8 @@ var CHAPTERS = [
       title: 'A place to belong',
       period: 'Before the fleet returns',
       voice: 'Mara \xB7 expedition leader',
-      text: 'Elin\u2019s sail is on the horizon. We can still return east\u2014or make a promise here. Raise homes around a market, where strangers can become neighbors and every family has a place.',
-      hint: 'Build three longhouses and a market. A quarry near boulders or a mountain will provide the 15 stone we need.',
+      text: 'Elin\u2019s sail is on the horizon. We can still return east\u2014or make a promise here. Raise homes around a trading place, where strangers can become neighbors and every family has a place.',
+      hint: 'Build three longhouses and a trading place (it is in the Build menu). A quarry near boulders or a mountain will provide the 15 stone we need.',
       reward: 160,
     },
     {
@@ -118,7 +118,7 @@ function campaignObjectives(e, t = e.story.chapter) {
   if (t === 2)
     return [
       n('Build longhouses', a('cottage'), 3),
-      n('Build a market', a('market'), 1),
+      n('Build a trading place', a('market'), 1),
       n('Collect stone', e.story.collected.stone, 15),
     ];
   if (t === 3)
