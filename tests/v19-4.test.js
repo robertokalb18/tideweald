@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createWorld } from '../src/world/world.js';
-import { beginCampaign, campaignObjectives, FLEET_DEADLINE, goalWithinReach, nextGoal } from '../src/progression/campaign.js';
+import { beginCampaign, campaignObjectives, deliveryReady, FLEET_DEADLINE, FLEET_DELIVERY, goalWithinReach, nextGoal } from '../src/progression/campaign.js';
 import { DIFFICULTY } from '../src/progression/difficulty.js';
 
 const chapterFive = () => {
@@ -40,4 +40,17 @@ test('the Army sheet shows its numbers before the advice; orders and the raid wa
   assert.match(home, /ae\.orders > 0 && B\.orders === 0 && S\.time - \(ordersTold\.current/);
   assert.match(home, /build the guard hall this chapter asks for/);
   assert.match(home, /spend it on defenses or great works/);
+});
+
+test('Skip ahead knows when the stores can pay the whole harbor stock (it used to run on until the fleet turned back)', () => {
+  const w = createWorld('campaign');
+  delete w.sight;
+  beginCampaign(w);
+  w.story.chapter = 3;
+  w.wallet = { gold: 500, food: 300, timber: 100, stone: 30 };
+  assert.equal(deliveryReady(w), false, '30 of 40 stone');
+  w.wallet.stone = 40;
+  assert.equal(deliveryReady(w), true);
+  w.story.reserves = { gold: 0, ...FLEET_DELIVERY };
+  assert.equal(deliveryReady(w), false, 'nothing left to deliver');
 });

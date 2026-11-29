@@ -21,6 +21,7 @@ import {
   beginCampaign,
   buildingResource,
   campaignObjectives,
+  deliveryReady,
   goalWithinReach,
   harvestWouldFinish,
   cancelConstruction,
@@ -575,6 +576,8 @@ function Home() {
         missed: S.story.missed ?? 0,
         // v19.3: a "Collect …" goal that the harvests already waiting would finish.
         ripe: harvestWouldFinish(S),
+        // v19.4: the stores can now pay the whole delivery (the harbor stock before the fleet comes).
+        deliver: deliveryReady(S),
         // v19.3: a building goal left ten days although the stores could pay for it (told once per chapter).
         reach: goalWithinReach(S)?.id ?? null,
         full: S.autoCollect ? 0 : S.buildings.reduce((ke, Mt) => ke + (Mt.stored >= 299 ? 1 : 0), 0),
@@ -634,6 +637,12 @@ function Home() {
       if (ae.missed > B.missed && ae.missed <= 4)
         return un('The Wayfarer turned back: the village was not ready. Time paused: see the journal for what it cost.');
       if (ae.goals) return un('Chapter goals reached. Time paused.');
+      if (ae.deliver && !B.deliver)
+        return un(
+          S.story.chapter === 3
+            ? 'Your stores hold everything the harbor still needs. Time paused: open the journal and stock the harbor before the fleet comes.'
+            : 'Your stores hold everything this chapter\u2019s delivery still needs. Time paused: open the journal to deliver it.',
+        );
       if (ae.ripe > B.ripe)
         return un('The harvest waiting in your buildings would finish a chapter goal. Time paused: tap the harvest button to collect it.');
       if (ae.council)

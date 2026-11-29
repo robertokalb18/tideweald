@@ -415,6 +415,14 @@ function openFreeBuild(e) {
       ),
       !0);
 }
+/** v19.4: the stores hold everything this chapter's delivery still needs (the harbor stock in chapter 4). Skip ahead
+ * stops on it once, so the delivery is not left waiting until the fleet turns back. */
+function deliveryReady(e) {
+  if (e.story.mode !== 'campaign' || e.story.chapter >= CHAPTERS.length) return !1;
+  let t = chapterDelivery(e),
+    owed = ['gold', 'food', 'timber', 'stone'].map((n) => [n, Math.max(0, (t[n] ?? 0) - (e.story.reserves[n] ?? 0))]);
+  return owed.some(([, r]) => r > 0) && owed.every(([n, r]) => Math.floor(e.wallet[n]) >= r);
+}
 function stockHarbor(e) {
   if (e.story.mode !== 'campaign') return 0;
   let t = chapterDelivery(e),
@@ -646,7 +654,7 @@ function cancelConstruction(e, t) {
   );
 }
 
-export { CHAPTERS, FLEET_DEADLINE, goalWithinReach, nextGoal, harvestWouldFinish, FLEET_DELIVERY, charterLapsed, fleetLanding, enterChapter, beginCampaign, buildingResource, campaignObjectives, cancelConstruction, chapterDelivery, charterRate, completeChapter, constructionRate, continueFreebuild, currentChapter, hasLandmark, placementPreview, stockHarbor, tradeMultiplier, updateCampaign,
+export { CHAPTERS, FLEET_DEADLINE, deliveryReady, goalWithinReach, nextGoal, harvestWouldFinish, FLEET_DELIVERY, charterLapsed, fleetLanding, enterChapter, beginCampaign, buildingResource, campaignObjectives, cancelConstruction, chapterDelivery, charterRate, completeChapter, constructionRate, continueFreebuild, currentChapter, hasLandmark, placementPreview, stockHarbor, tradeMultiplier, updateCampaign,
   FINALE_TEXT,
   covenantFinale,
   openFreeBuild,
