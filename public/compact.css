@@ -135,7 +135,11 @@
   :root[data-art] body .build-orb {
     width: 44px;
     height: 44px;
-    margin-top: -6px;
+    /* v19.3: higher, so the "Build" label under it ends inside the bar (it ran past the bar's edge). */
+    margin-top: -14px;
+  }
+  :root[data-art] body .tab-build .tab-label {
+    margin-top: 1px;
   }
   :root[data-art] body .sandbox .harvest-fab {
     width: 46px;
@@ -162,8 +166,8 @@
     background: linear-gradient(90deg, transparent 0 40%, #0c201e40 60%) !important;
   }
   /* v19: a notice is at most two lines over the map; the whole text is in the journal. */
-  :root[data-art] body .sandbox .island-notice {
-    display: -webkit-box !important;
+  :root[data-art] body .sandbox .island-notice > .notice-body {
+    display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     overflow: hidden;
@@ -201,8 +205,8 @@
     bottom: calc(var(--tab-gap) + var(--tab-h) + 62px);
   }
   /* v19: a notice is at most three lines over the map; the whole text is in the journal. */
-  :root[data-art] body .sandbox .island-notice {
-    display: -webkit-box !important;
+  :root[data-art] body .sandbox .island-notice > .notice-body {
+    display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
     overflow: hidden;

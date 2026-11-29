@@ -50,3 +50,6 @@ New rules from Milestone 1:
   LilyPond copies in `tools/music/sources`. The owner wants public domain and old: new pieces must come from editions
   marked Public Domain and be written before 1700 (`tests/music.test.js`). Keep every written note and add none;
   re-run `tools/music/verify.py` after changing `ly2notes.py`.
+- v19.3 (`docs/V19-3.md`): fixes from the third review. Skip ahead also stops for a harvest that would finish a Collect
+  goal (`harvestWouldFinish`) and once for an affordable building goal left ten days (`goalWithinReach`); chapter 5 asks
+  for a guard hall (`V19_3_ADDED` in the campaign test); the raider count comes from `bandSize` in `battle.js`.

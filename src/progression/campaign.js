@@ -121,6 +121,35 @@ function workshopKinds(e) {
       t.add(a.kind);
   return t.size;
 }
+/** v19.3: how many of the chapter's "Collect …" goals the harvests already waiting in buildings would finish.
+ * Skip ahead stops on it, so a goal that only needs a tap is never skipped past (review of 29 November 2026). */
+function harvestWouldFinish(e) {
+  if (e.story.mode !== 'campaign' || e.autoCollect) return 0;
+  let waiting = { food: 0, timber: 0, stone: 0 };
+  for (let b of e.buildings) {
+    let r = buildingResource(b.kind);
+    r in waiting && (waiting[r] += Math.floor(b.stored ?? 0));
+  }
+  return campaignObjectives(e).filter((o) => {
+    let m = /^Collect (food|timber|stone)$/.exec(o.label);
+    return m && !o.done && e.story.collected[m[1]] + waiting[m[1]] >= o.target;
+  }).length;
+}
+/** v19.3: a chapter goal to build something that has waited ten days or more although the stores already hold
+ * what it costs. Returns that building's catalog entry, or null. Skip ahead stops on it once, with a nudge. */
+function goalWithinReach(e) {
+  if (e.story.mode !== 'campaign' || !e.story.settled || e.time - (e.story.levelStarted ?? e.time) < 10) return null;
+  for (let g of currentChapter(e)?.goals ?? []) {
+    let item = CATALOG[g.metric];
+    if (!item?.cost) continue;
+    let built = e.buildings.filter((b) => b.kind === g.metric && isBuilt(b)).length;
+    if (built >= g.target || e.buildings.some((b) => b.kind === g.metric && !isBuilt(b))) continue;
+    if (e.wallet.gold < item.cost * 1.25) continue;
+    if (Object.entries(item.materials ?? {}).some(([r, n]) => (e.wallet[r] ?? 0) < n)) continue;
+    return item;
+  }
+  return null;
+}
 function campaignObjectives(e, t = e.story.chapter) {
   let a = (u) => e.buildings.filter((d) => d.kind === u && isBuilt(d)).length,
     n = (u, d, m) => ({ label: u, value: Math.min(m, Math.floor(d)), target: m, done: d >= m });
@@ -606,7 +635,7 @@ function cancelConstruction(e, t) {
   );
 }
 
-export { CHAPTERS, FLEET_DEADLINE, FLEET_DELIVERY, charterLapsed, fleetLanding, enterChapter, beginCampaign, buildingResource, campaignObjectives, cancelConstruction, chapterDelivery, charterRate, completeChapter, constructionRate, continueFreebuild, currentChapter, hasLandmark, placementPreview, stockHarbor, tradeMultiplier, updateCampaign,
+export { CHAPTERS, FLEET_DEADLINE, goalWithinReach, harvestWouldFinish, FLEET_DELIVERY, charterLapsed, fleetLanding, enterChapter, beginCampaign, buildingResource, campaignObjectives, cancelConstruction, chapterDelivery, charterRate, completeChapter, constructionRate, continueFreebuild, currentChapter, hasLandmark, placementPreview, stockHarbor, tradeMultiplier, updateCampaign,
   FINALE_TEXT,
   covenantFinale,
   openFreeBuild,

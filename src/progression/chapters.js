@@ -26,11 +26,11 @@ var ACTS = [
     chapter(
       'A harvest worth keeping',
       'Thora \xB7 expedition leader',
-      'Twelve settlers have stepped ashore. Astrid saved the old hall\u2019s carved beam; now we must earn the right to raise it. Food is no longer only a trade good: every family eats daily, and winter hearths consume timber. Build a granary and keep a reserve.',
-      'Great works is a tab in Build. The granary needs gold, food, timber, and stone together. It doubles every building\u2019s storage. Then keep the village supplied for three days running, with no shortage.',
+      'The settlers are ashore at last. Astrid saved the old hall\u2019s carved beam; now we must earn the right to raise it. Food is no longer only a trade good: every family eats daily, and winter hearths consume timber. Build a granary and keep a reserve.',
+      'Great works is a tab in Build. The granary needs gold, food, timber, and stone together. It doubles every building\u2019s storage. Then keep the village supplied for three days running, with no shortage. The Red Sails will come before long: raise a guard hall (Build \u2192 Defense) and train a pair of soldiers in it.',
       280,
-      // v19: and the stores must hold (tests/campaign.test.js, V19_ADDED).
-      [_('granary', 1, 'Complete a great granary'), _('calmDays', 3, 'Days without a shortage')],
+      // v19: and the stores must hold; v19.3: and a guard hall stands before the first raid (tests/campaign.test.js).
+      [_('granary', 1, 'Complete a great granary'), _('calmDays', 3, 'Days without a shortage'), _('guardhall', 1, 'Build a guard hall')],
       { food: 80 },
       4,
     ),

@@ -119,7 +119,8 @@ function CampaignPanel({
                 (0, jsxRuntime.jsx)('span', {
                   children: v
                     ? `COUNCIL COMMISSION ${c.chapter - CHAPTERS.length + 1}`
-                    : `CHAPTER ${String(c.chapter + 1).padStart(2, '0')} / ${CHAPTERS.length}`,
+                    // v19.3: no running total: "01 / 48" on the first screen promised a very long road (third review).
+                    : `CHAPTER ${String(c.chapter + 1).padStart(2, '0')}`,
                 }),
                 (0, jsxRuntime.jsx)(Ql, { size: 17 }),
               ],
@@ -340,9 +341,7 @@ function CampaignPanel({
                 h,
                 ' \xB7 ',
                 Math.min(CHAPTERS.length, c.completed.length),
-                ' of ',
-                CHAPTERS.length,
-                ' chapters completed',
+                Math.min(CHAPTERS.length, c.completed.length) === 1 ? ' chapter completed' : ' chapters completed',
               ],
             }),
             c.mode === 'sandbox'
@@ -600,7 +599,7 @@ function CampaignPanel({
                           ],
                         }),
                         (0, jsxRuntime.jsx)('b', {
-                          children: v ? '160' : `${c.chapter + 1}/${CHAPTERS.length}`,
+                          children: v ? '160' : `${c.chapter + 1}`,
                         }),
                       ],
                     }),

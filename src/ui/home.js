@@ -21,6 +21,8 @@ import {
   beginCampaign,
   buildingResource,
   campaignObjectives,
+  goalWithinReach,
+  harvestWouldFinish,
   cancelConstruction,
   constructionRate,
   currentChapter,
@@ -244,7 +246,7 @@ function Home() {
     R9 = (0, React.useRef)(0),
     th = (0, React.useRef)(null),
     spoilTold = (0, React.useRef)(null),
-    fullTold = (0, React.useRef)(null),
+    reachTold = (0, React.useRef)(null),
     ah = (0, React.useRef)({ ready: !1, built: 0, threat: -1, chapter: 0, notice: 0, report: -1 }),
     [rl, nh] = (0, React.useState)(null),
     [E9, cg] = (0, React.useState)(!1),
@@ -570,6 +572,10 @@ function Home() {
         orders: readyOrders(S),
         spoiled: S.frontier.spoiledFood,
         missed: S.story.missed ?? 0,
+        // v19.3: a "Collect …" goal that the harvests already waiting would finish.
+        ripe: harvestWouldFinish(S),
+        // v19.3: a building goal left ten days although the stores could pay for it (told once per chapter).
+        reach: goalWithinReach(S)?.id ?? null,
         full: S.autoCollect ? 0 : S.buildings.reduce((ke, Mt) => ke + (Mt.stored >= 299 ? 1 : 0), 0),
       };
     },
@@ -616,27 +622,44 @@ function Home() {
       let fw = !S.autoCollect && floodWatch(S); // v19: with Auto-collect on, nothing waits to be swept
       if (fw && fw !== B.flood)
         return un(`The river will cover its low bank on Day ${fw}. Time paused: collect the harvest waiting there first.`);
-      if (ae.missed > B.missed)
+      // v19.3: a missed landing stops a skip while it still costs something (up to the fourth, when the families
+      // that remain stop leaving); after that the journal keeps the count without a pause every three days.
+      if (ae.missed > B.missed && ae.missed <= 4)
         return un('The Wayfarer turned back: the village was not ready. Time paused: see the journal for what it cost.');
       if (ae.goals) return un('Chapter goals reached. Time paused.');
+      if (ae.ripe > B.ripe)
+        return un('The harvest waiting in your buildings would finish a chapter goal. Time paused: tap the harvest button to collect it.');
       if (ae.council)
         return un('Everything is ready except the council\u2019s decision. Open the journal to choose.');
       if (ae.chapter !== B.chapter) return un(`${B9()} begins. Time paused.`);
       if (ae.full > B.full)
         return un('A building\u2019s storage is full. Time paused: tap the harvest button to collect.');
-      // v19: spoiling food stops a skip once, when it starts, and then not again for a season; never while a
-      // threat is coming or raiders are ashore (that notice would hide the more urgent one).
-      if (ae.spoiled - B.spoiled > 60 && !ae.danger && S.time - (spoilTold.current ?? -1e9) >= 12)
+      // v19.3: full stores stop a skip once, with one notice for food spoiling and for timber or stone work stopped,
+      // and then not again for a season (two notices a day apart, twice a season, in the third review); never while
+      // a threat is coming or raiders are ashore (that notice would hide the more urgent one).
+      let spoiling = ae.spoiled - B.spoiled > 60,
+        stopped = ae.stuck > B.stuck || (ae.stuck > 0 && spoiling);
+      if ((spoiling || ae.stuck > B.stuck) && !ae.danger && S.time - (spoilTold.current ?? -1e9) >= 12)
         return (
           (spoilTold.current = S.time),
-          un('Food is spoiling in full stores. Time paused: sell surplus under Trade, deliver it, or build a granary.')
-        );
-      if (ae.stuck > B.stuck && !ae.danger && S.time - (fullTold.current ?? -1e9) >= 12)
-        return (
-          (fullTold.current = S.time),
-          un('Timber or stone stores are full and that work has stopped. Time paused: build a storehouse, sell or deliver.')
+          un(
+            spoiling && stopped
+              ? 'Stores are full: food is spoiling and timber or stone work has stopped. Time paused: sell under Trade, deliver, or build a granary or storehouse.'
+              : spoiling
+                ? 'Food is spoiling in full stores. Time paused: sell surplus under Trade, deliver it, or build a granary.'
+                : 'Timber or stone stores are full and that work has stopped. Time paused: build a storehouse, sell or deliver.',
+          )
         );
       if (ae.orders > B.orders) return un('An order is ready to hand over. Time paused: open Orders.');
+      if (ae.reach && !ae.danger && reachTold.current !== `${ae.chapter}:${ae.reach}`) {
+        let item = goalWithinReach(S);
+        return (
+          (reachTold.current = `${ae.chapter}:${ae.reach}`),
+          un(
+            `Your stores can pay for the ${item.name.toLowerCase()} this chapter asks for. Time paused: open Build${item.category === 'landmarks' ? ', Great works,' : ''} to raise it.`,
+          )
+        );
+      }
       if (S.time - B.start >= Ng) return un(`Skipped ${Ng} days: nothing needed you. Time paused.`);
     },
     zg = () => {
@@ -1972,11 +1995,16 @@ function Home() {
                       {
                         className: `island-notice notice-${S.kind}`,
                         role: 'status',
-                        children: [
-                          S.title && (0, jsxRuntime.jsx)('b', { children: S.title }),
-                          S.title ? ' ' : '',
-                          S.text,
-                        ],
+                        // v19.3: the text sits in its own box so a clamped notice ends on a whole line; clamping
+                        // the padded paragraph showed half of the next line in its bottom padding (third review).
+                        children: (0, jsxRuntime.jsxs)('span', {
+                          className: 'notice-body',
+                          children: [
+                            S.title && (0, jsxRuntime.jsx)('b', { children: S.title }),
+                            S.title ? ' ' : '',
+                            S.text,
+                          ],
+                        }),
                       },
                       cn.id,
                     );

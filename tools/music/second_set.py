@@ -67,6 +67,8 @@ DIV = 'The Division Violin (Playford, 1685)'
 #   'parts'     one part per role, in the order of the roles given
 #   'solo'      everything to the melody instrument
 #   'ground'    score 1 is the violin, score 2 the ground, played under each division
+# v19.3: three keyboard pieces moved from the organ to the consort, so only two of the sixteen are organ (the third
+# review found the set leaned on the organ).
 PIECES = [
     ('old-simon', 'division-violin-04.ly', 'Old Simon the King', f'Anonymous · {DIV}', 132, 'ground',
      {'melody': 'fiddle', 'bass': 'bass'}),
@@ -86,15 +88,15 @@ PIECES = [
     ('suonata-quarta', 'Reg1_Suon4.ly', 'Suonata quarta, fuga cromatica', 'Adriano Banchieri · 1605', 120, 'keyboard',
      {'melody': 'flute', 'inner': 'harp', 'bass': 'bass'}),
     ('suonata-quinta', 'Reg1_Suon5.ly', 'Suonata quinta, fuga harmonica', 'Adriano Banchieri · 1605', 126, 'keyboard',
-     {'melody': 'organ', 'inner': 'organ', 'bass': 'pedal'}),
+     {'melody': 'flute', 'inner': 'harp', 'bass': 'bass'}),
     ('suonata-sesta', 'Reg1_Suon6.ly', 'Suonata sesta, fuga triplicata', 'Adriano Banchieri · 1605', 132, 'keyboard',
      {'melody': 'recorder', 'inner': 'psaltery', 'bass': 'bass'}),
     ('scheidemann-4', 'HSpre4.ly', 'Praeambulum in D minor', 'Heinrich Scheidemann · c. 1630', 84, 'organ3',
-     {'melody': 'organ', 'inner': 'organ', 'bass': 'pedal'}),
+     {'melody': 'recorder', 'inner': 'viol', 'bass': 'bass'}),
     ('scheidemann-5', 'HSpre5.ly', 'Praeambulum in D minor (no. 5)', 'Heinrich Scheidemann · c. 1630', 96, 'keyboard',
      {'melody': 'flute', 'inner': 'viol', 'bass': 'bass'}),
     ('weckmann-fantasia', 'MWfan.ly', 'Fantasia in D minor', 'Matthias Weckmann · c. 1650', 96, 'organ3',
-     {'melody': 'organ', 'inner': 'organ', 'bass': 'pedal'}),
+     {'melody': 'viol', 'inner': 'lute', 'bass': 'bass'}),
     ('buxtehude-toccata', 'BuxWv155.ly', 'Toccata in D minor', 'Dieterich Buxtehude · BuxWV 155, c. 1680', 108, 'organ3',
      {'melody': 'organ', 'inner': 'organ', 'bass': 'pedal'}),
     ('muffat-toccata', 'GMT1.ly', 'Toccata prima', 'Georg Muffat · 1690', 92, 'keyboard',

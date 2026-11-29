@@ -15,7 +15,8 @@ so only pieces with a file carry `midi: true` in `MUSIC_TRACKS`. The hosted arti
 Violin* (1685); Gaspar Sanz's *Preludio* (1674); two sonatas from Johann Pezel's *Hora decima* (1670) and Daniel
 Speer's brass sonata (1685); Banchieri's *Suonate* 3–6 from *L'organo suonarino* (1605, after the two already in
 the consort); Scheidemann's *Praeambula* 4 and 5, Weckmann's *Fantasia*, Buxtehude's *Toccata* BuxWV 155 and Muffat's
-*Toccata prima* (1690). Realizations are CC BY 4.0.
+*Toccata prima* (1690). Realizations are CC BY 4.0. In v19.3 three of the keyboard pieces moved from the organ to
+consort instruments (the third review found the set leaned on the organ); Buxtehude and Muffat stay on the organ.
 
 v19.1 briefly had a northern set (Swedish polskas of 1814, Halvorsen, Grieg). The owner asked for public domain and
 old: several of those editions were Creative Commons and the music was 19th-century, so v19.2 replaced all sixteen.

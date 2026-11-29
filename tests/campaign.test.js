@@ -41,12 +41,17 @@ const V18_ADDED = {
   6: ['decision', 1, 'Council decision: the watch on the river'],
   10: ['decision', 1, 'Council decision: weirs or ditches'],
 };
+// v19.3 added a guard hall to chapter 5, so a village faces its first raid with a defense (third review).
+const V19_3_ADDED = {
+  5: ['guardhall', 1, 'Build a guard hall'],
+};
 const withV18Goals = (chapters) =>
   chapters.map((c, i) => {
-    if (V18_ADDED[i + 1]) {
-      const [metric, target, label] = V18_ADDED[i + 1];
-      c = { ...c, goals: [...c.goals, { metric, target, label }] };
-    }
+    for (const added of [V18_ADDED, V19_3_ADDED])
+      if (added[i + 1]) {
+        const [metric, target, label] = added[i + 1];
+        c = { ...c, goals: [...c.goals, { metric, target, label }] };
+      }
     const change = V18_GOALS[i + 1] ?? V19_GOALS[i + 1];
     if (!change) return c;
     const [[was, wasTarget], [now, target]] = change;

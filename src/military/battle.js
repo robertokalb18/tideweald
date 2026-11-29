@@ -183,13 +183,16 @@ function defenses(w, opts = {}) {
 }
 const nearPalisade = (pals, p) => pals.some((q) => dist(q, p) <= (pals.r ?? PALISADE.radius));
 
+/** How many raiders a band of this strength puts ashore (the Army sheet shows it beside the strength). */
+export const bandSize = (strength) => Math.max(3, Math.min(14, Math.round(Math.max(1, strength) / 3)));
+
 /**
  * The band lands. `plan` comes from planRaid; `opts.structure` scales tower fire and gates
  * (council choice), `opts.morale` (50–100) scales guard damage.
  */
 export function startBattle(w, threat, plan, opts = {}) {
   const S = Math.max(1, threat.strength),
-    n = Math.max(3, Math.min(14, Math.round(S / 3))),
+    n = bandSize(S),
     { palisades, halls } = defenses(w, opts),
     land = { x: plan.landing[0] + 0.5, y: plan.landing[1] + 0.5 },
     target = { x: plan.tx, y: plan.ty },

@@ -23,6 +23,7 @@ import {
   trainingSlots,
 } from '../military/frontier.js';
 import { charterRate, hasLandmark } from '../progression/campaign.js';
+import { bandSize } from '../military/battle.js';
 import { I0, Nd, Rd, Sd, Td, U4, W0, Yn, Z4, dp } from './icons.js';
 import { Dialog, DialogDescription, DialogTitle, IslandDialogContent } from './kit.js';
 import { CATALOG, isBuilt } from '../world/catalog.js';
@@ -256,7 +257,11 @@ function FrontierPanel({
                   u.kind === 'raid' &&
                     (0, jsxRuntime.jsxs)('strong', {
                       className: 'their-strength',
-                      children: [u.strength, (0, jsxRuntime.jsx)('small', { children: 'their strength' })],
+                      // v19.3: the strength and the number of raiders it puts ashore, so "4 raiders" and "13" agree.
+                      children: [
+                        u.strength,
+                        (0, jsxRuntime.jsx)('small', { children: `their strength \xB7 ${bandSize(u.strength)} raiders` }),
+                      ],
                     }),
                   (0, jsxRuntime.jsxs)('strong', {
                     children: [

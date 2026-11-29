@@ -8858,6 +8858,12 @@ button svg {
   font-size: 12px;
   display: flex;
 }
+/* v19.3: the volume reads "48%" on one line (it wrapped to "48 / %" on a desktop). */
+.music-play-row label > span {
+  white-space: nowrap;
+  min-width: 4ch;
+  text-align: right;
+}
 .music-play-row input {
   accent-color: #476e5c;
   width: 100%;

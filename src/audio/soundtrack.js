@@ -348,7 +348,7 @@ var MUSIC_TRACKS = [
     id: 'suonata-quinta',
     title: 'Suonata quinta, fuga harmonica',
     mood: 'Adriano Banchieri · 1605',
-    instruments: 'Chamber organ · Organ pedal',
+    instruments: 'Flute · Harp · Bass viol',
     scoring: 'Original keyboard writing, shared between players',
     scoreUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=35',
     license: 'Public domain edition',
@@ -370,7 +370,7 @@ var MUSIC_TRACKS = [
     id: 'scheidemann-4',
     title: 'Praeambulum in D minor',
     mood: 'Heinrich Scheidemann · c. 1630',
-    instruments: 'Chamber organ · Organ pedal',
+    instruments: 'Recorder · Viol · Bass viol',
     scoring: 'Original keyboard writing, shared between players',
     scoreUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=133',
     license: 'Public domain edition',
@@ -392,7 +392,7 @@ var MUSIC_TRACKS = [
     id: 'weckmann-fantasia',
     title: 'Fantasia in D minor',
     mood: 'Matthias Weckmann · c. 1650',
-    instruments: 'Chamber organ · Organ pedal',
+    instruments: 'Viol · Lute-like plucked strings · Bass viol',
     scoring: 'Original keyboard writing, shared between players',
     scoreUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=131',
     license: 'Public domain edition',
@@ -542,7 +542,7 @@ function Soundtrack() {
         children: (0, jsxRuntime.jsxs)(IslandDialogContent, {
           className: 'music-dialog',
           children: [
-            (0, jsxRuntime.jsx)(DialogTitle, { children: 'The northern consort' }),
+            (0, jsxRuntime.jsx)(DialogTitle, { children: 'The island\u2019s music' }),
             (0, jsxRuntime.jsx)(DialogDescription, {
               children: `${MUSIC_TRACKS.length} existing pieces from published scores, all written before 1700.`,
             }),

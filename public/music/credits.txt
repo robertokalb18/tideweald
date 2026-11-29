@@ -261,7 +261,7 @@ Suonata quinta, fuga harmonica — Adriano Banchieri · 1605
 Edition: Public Domain · Giampaolo Orrigo · source: Ricciardo Amadino, Venezia, 1605
 https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=35
 LilyPond: tools/music/sources/Reg1_Suon5.ly
-Chamber organ · Organ pedal
+Flute · Harp · Bass viol
 
 Suonata sesta, fuga triplicata — Adriano Banchieri · 1605
 Edition: Public Domain · Giampaolo Orrigo · source: Ricciardo Amadino, Venezia, 1605
@@ -273,7 +273,7 @@ Praeambulum in D minor — Heinrich Scheidemann · c. 1630
 Edition: Public Domain · Tim Knigge · source: Baerenreiter
 https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=133
 LilyPond: tools/music/sources/HSpre4.ly
-Chamber organ · Organ pedal
+Recorder · Viol · Bass viol
 
 Praeambulum in D minor (no. 5) — Heinrich Scheidemann · c. 1630
 Edition: Public Domain · Tim Knigge · source: Baerenreiter
@@ -285,7 +285,7 @@ Fantasia in D minor — Matthias Weckmann · c. 1650
 Edition: Public Domain · Tim Knigge · source: Breitkopf
 https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=131
 LilyPond: tools/music/sources/MWfan.ly
-Chamber organ · Organ pedal
+Viol · Lute-like plucked strings · Bass viol
 
 Toccata in D minor — Dieterich Buxtehude · BuxWV 155, c. 1680
 Edition: Public Domain · Pierre Masson · source: Leipzig: Breitkopf & Härtel (1888, rev. 1903-04)
