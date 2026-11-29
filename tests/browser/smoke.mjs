@@ -19,8 +19,13 @@ const result = await page.evaluate(async () => {
   const back = X.ser(await X.read(packed));
   return { cells: w.cells.length, roundTrip: back === X.ser(await X.read(await X.pack(back))) };
 });
+// v19.3.1: once a notice has cleared, no empty notice box is left over the map.
+await page.waitForTimeout(7000);
+result.emptyBubble = await page.evaluate(() =>
+  [...document.querySelectorAll('.island-notice')].some((n) => !n.textContent.trim() && n.getBoundingClientRect().height > 0),
+);
 await page.screenshot({ path: 'tests/browser/smoke.png' });
 await browser.close();
-const ok = errors.length === 0 && result.cells === 384 * 320 && result.roundTrip;
+const ok = errors.length === 0 && result.cells === 384 * 320 && result.roundTrip && !result.emptyBubble;
 console.log(ok ? 'browser smoke: ok' : 'browser smoke: FAILED', JSON.stringify({ ...result, errors }));
 process.exit(ok ? 0 : 1);

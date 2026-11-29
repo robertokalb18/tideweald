@@ -1997,7 +1997,9 @@ function Home() {
                         role: 'status',
                         // v19.3: the text sits in its own box so a clamped notice ends on a whole line; clamping
                         // the padded paragraph showed half of the next line in its bottom padding (third review).
-                        children: (0, jsxRuntime.jsxs)('span', {
+                        // v19.3.1: no text, no box: the paragraph must stay :empty so the CSS hides it (an always-present
+                        // inner span left an empty white bubble over the map).
+                        children: !(S.title || S.text) ? null : (0, jsxRuntime.jsxs)('span', {
                           className: 'notice-body',
                           children: [
                             S.title && (0, jsxRuntime.jsx)('b', { children: S.title }),
