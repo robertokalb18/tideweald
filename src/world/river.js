@@ -8,7 +8,7 @@
 //   ice         (winter days 3–12)  no longship can row: no raids; fishing is half (through the ice).
 // The bank that floods is the bank the river waters: it is the wettest ground on the island, and the silt adds a
 // tenth more for farms (30% in v17, when the flood cost only three idle days), at the price of the flood.
-// v18: the flood also costs something after it falls. For four days the bank is mud: farms there must re-sow and
+// v18: the flood also costs something after it falls. For a few days (RIVER.dryDays) the bank is mud: farms there must re-sow and
 // bear nothing, and other buildings on it work at half. A bank farm still ends the year about a fifth ahead of
 // one just off the bank, with a hungry week every spring: more food, or steadier food (tests/river.test.js).
 // A "River flood" threat brings two more days of high water out of season (frontier.surge).
@@ -28,12 +28,14 @@ export const RIVER_YEAR = [
 export const RIVER = {
   plain: 2.3, // tiles from the river that flood (and that its silt enriches)
   reach: 4.2, // tiles within which a fishing dock or pier fishes the river
-  silt: 1.1, // farms on the floodplain (on top of the wet ground itself)
+  // v19: +33% and three days of mud (v18 had +10% and four, and on good dry ground the bank came out behind).
+  // A bank farm now ends the year about a tenth ahead of a farm on equally good dry ground, with a hungry week.
+  silt: 1.33, // farms on the floodplain (on top of the wet ground itself)
   fishing: { high: 1.25, normal: 1, low: 0.75, ice: 0.5 },
   landing: { high: { min: 5, ideal: 9 }, normal: { min: 9, ideal: 16 }, low: { min: 18, ideal: 26 } },
   warnDays: 2,
   surgeDays: 2,
-  dryDays: 4, // days after high water in which the low bank is mud
+  dryDays: 3, // days after high water in which the low bank is mud
 };
 /** Buildings made for the water: they do not flood. */
 export const WATERSIDE = new Set(['fishery', 'pier', 'harbor', 'shipyard', 'watermill']);
@@ -51,7 +53,7 @@ const surgeOn = (w, dayIndex) => {
 // decisions so this module keeps its two leaf imports.
 const councilChose = (w, id) => w.story?.decisions?.find((d) => d.id === id)?.choice;
 /** How many days the low bank stays mud after a flood. */
-export const dryDays = (w) => (councilChose(w, 'weirs') === 'b' ? 2 : RIVER.dryDays);
+export const dryDays = (w) => (councilChose(w, 'weirs') === 'b' ? 1 : RIVER.dryDays);
 
 /** The level on a whole day (dayIndex = floor(island time)). */
 export function levelOnDay(w, dayIndex) {
@@ -190,9 +192,11 @@ export function riverEffect(w, kind, x, y, preview = false) {
   return { factor: 1, note: '' };
 }
 function nextHigh(w) {
-  const today = Math.floor(w.time + 1e-8);
-  for (let d = today; d < today + YEAR_DAYS + 2; d++) if (levelOnDay(w, d) === 'high') return d + 1;
-  return today + 1;
+  // v19: the next flood to come, not the one under way (it used to say "next: Day 5" on Day 5).
+  let d = Math.floor(w.time + 1e-8);
+  while (d < Math.floor(w.time) + YEAR_DAYS && levelOnDay(w, d) === 'high') d++;
+  for (let e = d; e < d + YEAR_DAYS + 2; e++) if (levelOnDay(w, e) === 'high') return e + 1;
+  return d + 1;
 }
 
 /** How far up the river the longships get for a raid due on `dueDay` (1-based): the landing distances. */
@@ -200,13 +204,21 @@ export const raidWater = (w, dueDay) => {
   const l = levelOnDay(w, dueDay - 1);
   return l === 'ice' ? 'normal' : l;
 };
+/** v19: whether the river's own calendar floods within `margin` days of `dueDay` (1-based). */
+export const nearThaw = (w, dueDay, margin = 4) => {
+  for (let d = dueDay - 1 - margin; d <= dueDay - 1 + margin; d++) {
+    const k = ((d % YEAR_DAYS) + YEAR_DAYS) % YEAR_DAYS;
+    if (RIVER_YEAR.some((p) => p.level === 'high' && k >= p.from && k < p.to)) return true;
+  }
+  return false;
+};
 /** No longship can row a frozen river. */
 export const raidPossible = (w, dueDay) => levelOnDay(w, dueDay - 1) !== 'ice';
 
 const MESSAGES = {
   warn: (day, days = 3) => [
     'The river is rising',
-    `The thaw is coming down from the hills. On Day ${day} the river will cover its low bank for ${['no', 'one', 'two', 'three', 'four', 'five'][days] ?? days} days. Whatever stands there will stop work and lose what it holds, so collect it first, and the bank stays mud for four days after. The longships ride high water: a raid then lands close.`,
+    `The thaw is coming down from the hills. On Day ${day} the river will cover its low bank for ${['no', 'one', 'two', 'three', 'four', 'five'][days] ?? days} days. Whatever stands there will stop work and lose what it holds, so collect it first, and the bank stays mud for a few days after. The longships ride high water: a raid then lands close.`,
   ],
   high: (until) => [
     'The river is over its banks',

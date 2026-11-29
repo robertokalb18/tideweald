@@ -16,6 +16,7 @@ import {
   reliefAvailable,
   requestRelief,
   threatProtection,
+  threatReadiness,
   trainGuards,
   trainingBlock,
   trainingPairs,
@@ -116,7 +117,7 @@ var FORMATION_NOTES = {
             forecastText(r, o),
           ]
         : [
-            `They will make for the ${o}, but no one knows where they will land. A watchtower or beacon would spot their sails at once; otherwise they are seen on Day ${t.dueDay - 1}.`,
+            `They are making for the ${o}. Where they come ashore stays unknown until their sails are seen on Day ${t.dueDay - 1}; a watchtower or beacon would see them now.`,
           ],
     };
   },
@@ -212,7 +213,7 @@ function FrontierPanel({
     children: (0, jsxRuntime.jsxs)(IslandDialogContent, {
       className: 'frontier-dialog',
       children: [
-        (0, jsxRuntime.jsx)(DialogTitle, { children: 'Army & seasons' }),
+        (0, jsxRuntime.jsx)(DialogTitle, { children: 'Army and threats' }),
         (0, jsxRuntime.jsxs)(DialogDescription, { children: ['Recruit, locate & protect \xB7 Day ', M] }),
         u &&
           (0, jsxRuntime.jsxs)('section', {
@@ -231,11 +232,13 @@ function FrontierPanel({
                 children: [
                   e.frontier.battle ? 'Landed Day ' : 'Arrives Day ',
                   u.dueDay,
-                  u.kind === 'raid' ? ` \xB7 enemy strength ${u.strength}` : '',
                   '. ',
                   THREAT_ADVICE[u.kind],
                 ],
               }),
+              // v19: what the village has against this threat, in numbers the player can change.
+              u.kind !== 'raid' &&
+                (0, jsxRuntime.jsx)('p', { className: 'raid-intel', children: threatReadiness(e, u) }),
               ...(I?.lines ?? [])
                 .filter(Boolean)
                 .map((w, y) => (0, jsxRuntime.jsx)('p', { className: 'raid-intel', children: w }, `intel${y}`)),
@@ -246,13 +249,19 @@ function FrontierPanel({
                     children: [
                       hidden ? '?' : Math.round(threatProtection(e, u) * 100),
                       hidden ? '' : '%',
-                      (0, jsxRuntime.jsx)('small', { children: 'current protection' }),
+                      (0, jsxRuntime.jsx)('small', { children: hidden ? 'protection: known when sighted' : 'current protection' }),
                     ],
                   }),
+                  // v19: their strength beside yours, so the two numbers can be compared at a glance.
+                  u.kind === 'raid' &&
+                    (0, jsxRuntime.jsxs)('strong', {
+                      className: 'their-strength',
+                      children: [u.strength, (0, jsxRuntime.jsx)('small', { children: 'their strength' })],
+                    }),
                   (0, jsxRuntime.jsxs)('strong', {
                     children: [
                       defenseStrength(e),
-                      (0, jsxRuntime.jsx)('small', { children: 'settlement defense' }),
+                      (0, jsxRuntime.jsx)('small', { children: u.kind === 'raid' ? 'your defense' : 'settlement defense' }),
                     ],
                   }),
                 ],
@@ -407,6 +416,9 @@ function FrontierPanel({
             }),
           ],
         }),
+        // v19: the calendar lives in the clock panel (seasons and the river); in the campaign this panel is about
+        // soldiers and threats only. Free build keeps it, since its clock panel has no calendar of threats.
+        e.story.mode !== 'campaign' &&
         (0, jsxRuntime.jsxs)('section', {
           className: `season-banner season-${s.index}`,
           children: [
@@ -427,6 +439,7 @@ function FrontierPanel({
             }),
           ],
         }),
+        e.story.mode !== 'campaign' &&
         (0, jsxRuntime.jsx)('div', {
           className: 'season-wheel',
           'aria-label': 'Four seasons',

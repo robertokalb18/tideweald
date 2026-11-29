@@ -24,12 +24,30 @@ const V18_GOALS = {
   32: [['housing', 96], ['iceStores', 900]],
   44: [['housing', 144], ['raids', 1]],
 };
-// v18 also added a council decision as a goal in chapters 6 and 10 (the two new decisions).
-const V18_ADDED = { 6: 'Council decision: the watch on the river', 10: 'Council decision: weirs or ditches' };
+// v19 changed one count goal in each of eight more chapters to a situation (review of 29 November 2026).
+const V19_GOALS = {
+  8: [['housing', 24], ['events', 1]],
+  13: [['orchards', 6], ['steadyFood', 90]],
+  17: [['paved', 30], ['servedHomes', 4]],
+  18: [['farm', 3], ['calmDays', 4]],
+  23: [['roads', 80], ['events', 1]],
+  26: [['cottage', 18], ['dryHomes', 18]],
+  27: [['farm', 5], ['steadyFood', 120]],
+};
+// v18 also added a council decision as a goal in chapters 6 and 10 (the two new decisions); v19 added three
+// days without a shortage to chapter 5.
+const V18_ADDED = {
+  5: ['calmDays', 3, 'Days without a shortage'],
+  6: ['decision', 1, 'Council decision: the watch on the river'],
+  10: ['decision', 1, 'Council decision: weirs or ditches'],
+};
 const withV18Goals = (chapters) =>
   chapters.map((c, i) => {
-    if (V18_ADDED[i + 1]) c = { ...c, goals: [...c.goals, { metric: 'decision', target: 1, label: V18_ADDED[i + 1] }] };
-    const change = V18_GOALS[i + 1];
+    if (V18_ADDED[i + 1]) {
+      const [metric, target, label] = V18_ADDED[i + 1];
+      c = { ...c, goals: [...c.goals, { metric, target, label }] };
+    }
+    const change = V18_GOALS[i + 1] ?? V19_GOALS[i + 1];
     if (!change) return c;
     const [[was, wasTarget], [now, target]] = change;
     assert.ok(c.goals.some((g) => g.metric === was && g.target === wasTarget), `chapter ${i + 1} asked for ${was} ${wasTarget} in v16.11`);

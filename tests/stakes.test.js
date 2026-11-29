@@ -38,16 +38,17 @@ test('the opening asks for more than a day of work, and nothing is ticked before
   assert.ok(goals.every((g) => !g.done), 'no goal is met on Day 1');
   assert.deepEqual(campaignObjectives(w, 1).map((g) => g.target), [3, 1, 40]);
   assert.deepEqual(campaignObjectives(w, 2).map((g) => g.target), [3, 1, 30]);
-  assert.deepEqual(FLEET_DELIVERY, { gold: 0, food: 150, timber: 40, stone: 20 });
+  // v19: a bigger harbor stock (150 / 40 / 20 in v18), so the fleet chapter takes days, not an afternoon.
+  assert.deepEqual(FLEET_DELIVERY, { gold: 0, food: 250, timber: 80, stone: 40 });
 });
 
-test('the charter pays for thirty days: an outpost that is still waiting after that earns nothing', () => {
+test('the charter pays until the deadline (Day 20 on Steady since v19): an outpost still waiting after it earns nothing', () => {
   const w = fresh();
   assert.equal(charterRate(w), 6);
-  run(w, 29);
+  run(w, 19);
   assert.equal(charterLapsed(w), false);
   const gold = w.wallet.gold;
-  run(w, 2); // into Day 32
+  run(w, 2); // into Day 22
   assert.ok(w.time >= FLEET_DEADLINE);
   assert.equal(charterLapsed(w), true);
   assert.equal(charterRate(w), 0);
@@ -59,7 +60,7 @@ test('the charter pays for thirty days: an outpost that is still waiting after t
 
 test('every passage turned back is told, costs a family, and the fleet still lands when the village is ready', () => {
   const w = fresh();
-  run(w, 36); // Day 37: the fleet tried on Days 30, 33 and 36
+  run(w, 26); // Day 27: the fleet tried on Days 20, 23 and 26 (v19; 30, 33, 36 in v18)
   assert.equal(w.story.missed, 3);
   assert.equal(w.story.settled, false);
   const told = w.story.events.filter((e) => e.title === 'The Wayfarer turns back');
@@ -131,7 +132,7 @@ test('the watch on the river: the watch-fire keeps high-water raids at a distanc
   assert.equal(decide(v, 'watch', 'a'), false, 'a decision is made once');
 });
 
-test('weirs or ditches: weirs hold every flood a day longer; ditches dry the bank in two days', () => {
+test('weirs or ditches: weirs hold every flood a day longer; ditches dry the bank in one day', () => {
   const flood = (w) => [3, 4, 5, 6, 7, 8].map((d) => levelOnDay(w, d));
   const plain = fresh();
   assert.deepEqual(flood(plain), ['normal', 'high', 'high', 'high', 'normal', 'normal']);
@@ -144,8 +145,8 @@ test('weirs or ditches: weirs hold every flood a day longer; ditches dry the ban
   ditches.story.chapter = 9;
   assert.ok(decide(ditches, 'weirs', 'b'));
   plain.time = ditches.time = 7.5; // Day 8, the day the water falls
-  assert.equal(bankDryOn(plain), 12); // high water ended on Day 7: four days of mud, dry on Day 12
-  assert.equal(bankDryOn(ditches), 10);
+  assert.equal(bankDryOn(plain), 11); // high water ended on Day 7: three days of mud (v19), dry on Day 11
+  assert.equal(bankDryOn(ditches), 9); // ditches: one day
   // The decision is in the save, so the river after a reload is the same river.
   return readIslandText(serializeWorld(weirs)).then((again) => assert.deepEqual(flood(again), flood(weirs)));
 });
@@ -158,9 +159,10 @@ test('difficulty sets how long the fleet waits and how hard raids hit, and only 
     return x;
   };
   assert.equal(w('steady').story.difficulty, undefined, 'steady is the default and is not written');
-  assert.equal(w('hard').story.convoyDay, 24);
-  assert.equal(w('gentle').story.convoyDay, 40);
-  assert.equal(w(undefined).story.convoyDay, 30);
+  // v19: Day 16 / 20 / 28 (24 / 30 / 40 in v18)
+  assert.equal(w('hard').story.convoyDay, 16);
+  assert.equal(w('gentle').story.convoyDay, 28);
+  assert.equal(w(undefined).story.convoyDay, 20);
   assert.equal(difficultyOf(w('hard')).raids, 1.2);
   const again = await readIslandText(serializeWorld(w('gentle')));
   assert.equal(again.story.difficulty, 'gentle');

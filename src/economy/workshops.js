@@ -67,7 +67,7 @@ var WORKSHOP_TABLE = [
       5,
       'gold',
       0,
-      'Adds 800 to the island food reserve before spoilage.',
+      'Adds room for 800 food, 600 timber and 500 stone.',
       void 0,
       { reason: 'Adds 800 food reserve capacity' },
     ],

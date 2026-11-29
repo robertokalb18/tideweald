@@ -4,7 +4,7 @@ import { CHAINS, GOODS, SUPPLY_RANGE, goodsBonus, islandGoods, supplyOf } from '
 import { TIERS, houseNeeds, houseRent, houseResidents, nextNeed } from './needs.js';
 import { knows } from '../progression/lore.js';
 import { fishesRiver, riverEffect } from '../world/river.js';
-import { DEFENSE_ITEMS, moraleMultiplier } from '../military/frontier.js';
+import { DEFENSE_ITEMS, moraleMultiplier, storeCapacity } from '../military/frontier.js';
 import { buildingResource, charterRate, hasLandmark, tradeMultiplier } from '../progression/campaign.js';
 import { councilEffects } from '../progression/council.js';
 import { landCells } from '../world/actors.js';
@@ -226,6 +226,15 @@ function production(e, t, a = !1) {
         .map(([, v]) => v.text)
         .join(' and ')} +${Math.round((goods - 1) * 100)}%`);
   }
+  // v19: full timber or stone stores stop the work that fills them (military/frontier.js, storeCapacity).
+  if (c > 0 && !a && e.story.mode === 'campaign' && (u === 'timber' || u === 'stone') && e.wallet[u] >= storeCapacity(e, u))
+    return {
+      ...o,
+      resource: u,
+      rate: 0,
+      full: !0,
+      reason: `The settlement\u2019s ${u} stores are full (${storeCapacity(e, u)}). Build a storehouse, sell under Trade or deliver`,
+    };
   let m = moraleMultiplier(e),
     h = e.story.mode === 'campaign' && e.weather === 'storm' ? (hasLandmark(e, 'lighthouse') ? 0.9 : 0.6) : 1;
   return {

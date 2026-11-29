@@ -70,3 +70,9 @@ Seasons change more than the palette:
    Record the subject reference for every new sprite in that folder's notes, and do not trace or copy a plate.
 4. Check every new visual at 35%, 72% and 140% zoom, in both styles, in summer and winter, on a phone held
    sideways (`tests/browser/layout.mjs`).
+
+## Setting corrections (v18, v19)
+
+The harbor hof, the great hof and the threshing floor were redrawn from art already in this style
+(`tools/art-edits.py`, `tools/art-edits-v19.py`): no crosses, steeples or windmills in 985. A new building that
+needs a hall should not reuse the same hall a fourth time; it needs its own drawing.

@@ -12,7 +12,7 @@ import {
   tradeGoods,
   worldStats,
 } from '../economy/production.js';
-import { frontierActive } from '../military/frontier.js';
+import { frontierActive, storeCapacity } from '../military/frontier.js';
 import { describeBackup, isNativeApp, nativePlatform, shareFile } from '../persistence/save.js';
 import {
   CHAPTERS,
@@ -243,6 +243,8 @@ function Home() {
     jc = (0, React.useRef)(-1),
     R9 = (0, React.useRef)(0),
     th = (0, React.useRef)(null),
+    spoilTold = (0, React.useRef)(null),
+    fullTold = (0, React.useRef)(null),
     ah = (0, React.useRef)({ ready: !1, built: 0, threat: -1, chapter: 0, notice: 0, report: -1 }),
     [rl, nh] = (0, React.useState)(null),
     [E9, cg] = (0, React.useState)(!1),
@@ -432,8 +434,11 @@ function Home() {
       }
       Bc.current = se;
       let ke = t.current.story.chapter;
-      (th.current === 0 &&
-        ke >= 1 &&
+      // v19: harvests are collected by hand through the first two chapters (and the first flood), then collect
+      // themselves.
+      (th.current !== null &&
+        th.current < 2 &&
+        ke >= 2 &&
         !t.current.autoCollect &&
         t.current.story.mode === 'campaign' &&
         ((t.current.autoCollect = !0),
@@ -548,6 +553,11 @@ function Home() {
         on: !0,
         council: !!ae && !ae.done && se.every((ke) => ke.done),
         built: S.buildings.filter(isBuilt).length,
+        // v19: Skip ahead stops when the last building under construction finishes, not at each one.
+        rising: S.buildings.filter((ke) => !isBuilt(ke)).length,
+        // v19: stores that just filled (timber or stone: the work stops) and a threat on its way.
+        stuck: ['timber', 'stone'].filter((ke) => S.story.mode === 'campaign' && S.wallet[ke] >= storeCapacity(S, ke)).length,
+        danger: !!S.frontier.pending || !!S.frontier.battle,
         threat: S.frontier.pending?.id ?? -1,
         battle: S.frontier.battle?.id ?? -1,
         report: S.frontier.lastReport?.day ?? -1,
@@ -586,8 +596,12 @@ function Home() {
           se < 1
             ? `${Math.max(1, Math.round(se * 24))} hour${Math.round(se * 24) === 1 ? '' : 's'}`
             : `${Math.round(se)} day${Math.round(se) === 1 ? '' : 's'}`;
-      if (ae.built > B.built)
-        return un(`Construction finished after ${ke}. Time paused so you can plan the next step.`);
+      if (ae.built > B.built && ae.rising === 0)
+        return un(
+          B.rising > 1
+            ? `All ${B.rising} buildings finished after ${ke}. Time paused so you can plan the next step.`
+            : `Construction finished after ${ke}. Time paused so you can plan the next step.`,
+        );
       if (ae.threat !== B.threat && ae.threat !== -1)
         return un(`${S.frontier.pending?.title ?? 'A threat'} sighted. Time paused: open Army to prepare.`);
       if (ae.battle !== B.battle && ae.battle !== -1)
@@ -599,7 +613,7 @@ function Home() {
             : 'An event resolved. Time paused.',
         );
       // v17.2.2: a flood about to sweep goods waiting on the low bank stops the skip, once per flood.
-      let fw = floodWatch(S);
+      let fw = !S.autoCollect && floodWatch(S); // v19: with Auto-collect on, nothing waits to be swept
       if (fw && fw !== B.flood)
         return un(`The river will cover its low bank on Day ${fw}. Time paused: collect the harvest waiting there first.`);
       if (ae.missed > B.missed)
@@ -610,9 +624,17 @@ function Home() {
       if (ae.chapter !== B.chapter) return un(`${B9()} begins. Time paused.`);
       if (ae.full > B.full)
         return un('A building\u2019s storage is full. Time paused: tap the harvest button to collect.');
-      if (ae.spoiled - B.spoiled > 60)
-        return un(
-          'Food is spoiling in full stores. Time paused: sell surplus under Trade or build a granary.',
+      // v19: spoiling food stops a skip once, when it starts, and then not again for a season; never while a
+      // threat is coming or raiders are ashore (that notice would hide the more urgent one).
+      if (ae.spoiled - B.spoiled > 60 && !ae.danger && S.time - (spoilTold.current ?? -1e9) >= 12)
+        return (
+          (spoilTold.current = S.time),
+          un('Food is spoiling in full stores. Time paused: sell surplus under Trade, deliver it, or build a granary.')
+        );
+      if (ae.stuck > B.stuck && !ae.danger && S.time - (fullTold.current ?? -1e9) >= 12)
+        return (
+          (fullTold.current = S.time),
+          un('Timber or stone stores are full and that work has stopped. Time paused: build a storehouse, sell or deliver.')
         );
       if (ae.orders > B.orders) return un('An order is ready to hand over. Time paused: open Orders.');
       if (S.time - B.start >= Ng) return un(`Skipped ${Ng} days: nothing needed you. Time paused.`);
@@ -1093,12 +1115,15 @@ function Home() {
         children: [
           Ga.map((S) => {
             let B = og?.[S.id] ?? 0,
-              ae = Math.abs(B) < 0.05 ? '' : B < 0 ? 'loss' : 'gain';
+              ae = Math.abs(B) < 0.05 ? '' : B < 0 ? 'loss' : 'gain',
+              // v19: a store at its limit says so (food spoils above it; timber and stone work stops).
+              cap = t.current.story.mode === 'campaign' && t.current.story.started ? storeCapacity(t.current, S.id) : Infinity,
+              atCap = n.wallet[S.id] >= cap;
             return (0, jsxRuntime.jsxs)(
               'div',
               {
                 className: `resource resource-${S.id} ${ae === 'loss' ? 'is-falling' : ''}`,
-                'aria-label': `${S.name}: ${Math.floor(n.wallet[S.id])}${ae ? `, ${B < 0 ? 'losing' : 'gaining'} ${Math.abs(B).toFixed(1)} per day` : ''}`,
+                'aria-label': `${S.name}: ${Math.floor(n.wallet[S.id])}${atCap ? ', stores full' : ae ? `, ${B < 0 ? 'losing' : 'gaining'} ${Math.abs(B).toFixed(1)} per day` : ''}`,
                 children: [
                   (0, jsxRuntime.jsx)(Icon, { name: S.icon, size: 20 }),
                   (0, jsxRuntime.jsxs)('span', {
@@ -1112,7 +1137,13 @@ function Home() {
                         },
                         eh[S.id]?.id ?? 0,
                       ),
-                      ae &&
+                      atCap
+                        ? (0, jsxRuntime.jsx)('em', {
+                            className: 'resource-rate delta loss is-full',
+                            title: `${S.name} stores are full (${cap}). ${S.id === 'food' ? 'Food above this spoils.' : 'The work that fills them has stopped.'} Build a storehouse, sell or deliver.`,
+                            children: 'full',
+                          })
+                        : ae &&
                         (0, jsxRuntime.jsxs)('em', {
                           className: `resource-rate delta ${ae}`,
                           title: `${B < 0 ? 'Losing' : 'Gaining'} ${Math.abs(B).toFixed(1)} ${S.name.toLowerCase()} per island day at current rates (Trade \u2192 Daily ledger)`,
@@ -2505,7 +2536,7 @@ function Home() {
                               high: 'The low bank is under water: buildings there stop work. River fishing +25%. Longships row far upstream, so a raid lands close.',
                               normal: bankDryOn(t.current)
                                 ? `The low bank is mud until Day ${bankDryOn(t.current)}: farms there are re-sowing and bear nothing, other buildings on it work at half.`
-                                : 'The bank the river waters is the bank it floods. Farms there bear more than on any other ground, but lose the three days of the spring flood and four more re-sowing: more food over the year, and a hungry week each spring.',
+                                : 'The bank the river waters is the bank it floods. Farms there bear more than on any other ground, but lose the three days of the spring flood and three more re-sowing: more food over the year, and a hungry week each spring.',
                               low: 'River fishing \u221225%. Longships ground downstream, so raiders must march further.',
                               ice: 'No longship can row: no raids until the thaw. River fishing is half, through the ice.',
                             }[riverForecast(t.current).level],
@@ -2595,7 +2626,7 @@ function Home() {
                             (0, jsxRuntime.jsxs)('span', {
                               className: 'row-text',
                               children: [
-                                (0, jsxRuntime.jsx)('b', { children: xa ? xa.title : 'Army & seasons' }),
+                                (0, jsxRuntime.jsx)('b', { children: xa ? xa.title : 'Army and threats' }),
                                 (0, jsxRuntime.jsx)('small', {
                                   children: xa
                                     ? `Expected Day ${xa.dueDay} \xB7 prepare defenses`
@@ -2921,8 +2952,12 @@ function Home() {
                   children: [
                     (0, jsxRuntime.jsx)(TabsTrigger, { value: 'trade', children: 'Trade goods' }),
                     (0, jsxRuntime.jsx)(TabsTrigger, { value: 'ledger', children: 'Daily ledger' }),
-                    (0, jsxRuntime.jsx)(TabsTrigger, { value: 'lore', children: 'Lore' }),
-                    (0, jsxRuntime.jsx)(TabsTrigger, { value: 'voyages', children: 'Voyages' }),
+                    // v19: lore and voyages open once the fleet has landed (in the campaign); before that the
+                    // outpost has nothing to learn or sail with, and the tabs were noise on Day 1.
+                    (!inCampaign || t.current.story.settled) &&
+                      (0, jsxRuntime.jsx)(TabsTrigger, { value: 'lore', children: 'Lore' }),
+                    (!inCampaign || t.current.story.settled) &&
+                      (0, jsxRuntime.jsx)(TabsTrigger, { value: 'voyages', children: 'Voyages' }),
                   ],
                 }),
                 (0, jsxRuntime.jsxs)(TabsContent, {
@@ -3185,7 +3220,10 @@ function Home() {
           children: [
             (0, jsxRuntime.jsx)(DialogTitle, { children: 'How to play Tideweald' }),
             (0, jsxRuntime.jsx)(DialogDescription, {
-              children: 'Shape the land, feed your people, guard the harbor.',
+              // v19: the campaign's own pitch (free build keeps the land-shaping one).
+              children: inCampaign
+                ? 'Settle the river bank, bring the fleet home, and keep the village fed and guarded through the river\u2019s year.'
+                : 'Shape the land, feed your people, guard the harbor.',
             }),
             (0, jsxRuntime.jsxs)('ol', {
               className: 'help-steps',
@@ -3208,10 +3246,18 @@ function Home() {
                     ' Tap the clock for speeds. Skip ahead fast-forwards until something needs you. Time pauses while a menu is open.',
                   ],
                 }),
+                // v19: the river's year, which the campaign turns on, gets its own line.
+                inCampaign &&
+                  (0, jsxRuntime.jsxs)('li', {
+                    children: [
+                      (0, jsxRuntime.jsx)('b', { children: 'Read the river.' }),
+                      ' The river keeps one calendar every year: a thaw flood on Days 5\u20137 of spring, low water in late summer, ice in winter. Its low bank grows the best crops but floods and stays mud for a few days. Longships ride high water and cannot row on ice. Tap the clock to see what comes next.',
+                    ],
+                  }),
                 (0, jsxRuntime.jsxs)('li', {
                   children: [
                     (0, jsxRuntime.jsx)('b', { children: 'Trade and feed.' }),
-                    ' Sell surplus under Trade. Prices dip when you sell a lot at once and recover over a few days. Settlers eat every day, buildings need timber for repairs and winter needs firewood; the Daily ledger shows the balance.',
+                    ' Sell surplus under Trade. Prices dip when you sell a lot at once and recover over a few days. Settlers eat every day, buildings need timber for repairs and winter needs firewood; the Daily ledger shows the balance. Stores have a limit: food above it spoils, and sawpits and quarries stop when timber or stone is full. A storehouse makes room.',
                   ],
                 }),
                 (0, jsxRuntime.jsxs)('li', {
@@ -3232,6 +3278,7 @@ function Home() {
                     ' Raiders and storms are announced days ahead under Army. Guards, watchtowers and palisades protect you; a raid that breaks through can burn a building.',
                   ],
                 }),
+                !inCampaign &&
                 (0, jsxRuntime.jsxs)('li', {
                   children: [
                     (0, jsxRuntime.jsx)('b', { children: 'Wildlife moves in.' }),

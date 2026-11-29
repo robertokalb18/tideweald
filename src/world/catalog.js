@@ -677,7 +677,8 @@ var MAX_POPULATION = 960,
     },
     {
       id: 'windmill',
-      name: 'Hilltop wind quern',
+      // v19: windmills reached Scandinavia some two centuries after 985; the great work is a threshing floor.
+      name: 'Threshing floor of Haven',
       category: 'landmarks',
       icon: 'sparkles',
       atlas: 'landmarks',

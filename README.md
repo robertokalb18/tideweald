@@ -123,3 +123,11 @@ stakes (the fleet deadline costs families, the charter stops paying, surplus foo
 mud, the campaign's Build menu is a settler's menu, the setting's anachronisms are renamed and the cross is
 painted off the rune stone and hof, two council decisions come in the first act, and there is a difficulty
 choice. Point by point: `docs/V18.md`.
+
+## v19: acting on the second review
+
+The fleet deadline is tight enough to feel (Day 20 on Steady), timber and stone have limits, an undefended raid
+takes about a quarter of the stores, the first raid comes with six days' warning, the river's bank is worth its
+lost week again, Skip ahead interrupts only for what matters, panels dock beside the map on a phone, the hofs
+and the threshing floor are redrawn as Norse buildings, and eight more chapters ask for situations rather than
+counts. Point by point: `docs/V19.md`.

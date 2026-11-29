@@ -5,21 +5,21 @@
 export const DIFFICULTY = {
   gentle: {
     name: 'Gentle',
-    deadline: 40,
+    deadline: 28,
     raids: 0.8,
-    text: 'The fleet can wait until Day 40, and raids are a fifth weaker.',
+    text: 'The fleet can wait until Day 28, and raids are a fifth weaker.',
   },
   steady: {
     name: 'Steady',
-    deadline: 30,
+    deadline: 20,
     raids: 1,
-    text: 'The fleet can wait until Day 30. The game as it is meant to be played.',
+    text: 'The fleet can wait until Day 20. The game as it is meant to be played.',
   },
   hard: {
     name: 'Hard',
-    deadline: 24,
+    deadline: 16,
     raids: 1.2,
-    text: 'The fleet can wait only until Day 24, and raids are a fifth stronger.',
+    text: 'The fleet can wait only until Day 16, and raids are a fifth stronger.',
   },
 };
 /** @param {{ story?: { difficulty?: string } }} w */

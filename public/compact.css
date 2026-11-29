@@ -147,6 +147,27 @@
   :root[data-art] body .sandbox .world-map[data-open='true'] {
     bottom: calc(var(--tab-gap) + var(--tab-h) + 8px);
   }
+  /* v19: panels dock on the right, so the map (a raid's path, the river) stays in view on the left. */
+  :root[data-art] body .game-dialog-shell[data-slot=dialog-content] {
+    top: 0 !important;
+    bottom: 0 !important;
+    left: auto !important;
+    right: 0 !important;
+    width: min(500px, 58%) !important;
+    max-height: none !important;
+    padding-right: var(--safe-right) !important;
+    border-radius: 20px 0 0 20px !important;
+  }
+  :root[data-art] body [data-slot=dialog-overlay] {
+    background: linear-gradient(90deg, transparent 0 40%, #0c201e40 60%) !important;
+  }
+  /* v19: a notice is at most two lines over the map; the whole text is in the journal. */
+  :root[data-art] body .sandbox .island-notice {
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
 }
 
 /* Phones held upright: the stores move to a slim top row, and the threat banner shrinks to one line under it,
@@ -178,5 +199,12 @@
   }
   :root[data-art] body .sandbox .harvest-fab {
     bottom: calc(var(--tab-gap) + var(--tab-h) + 62px);
+  }
+  /* v19: a notice is at most three lines over the map; the whole text is in the journal. */
+  :root[data-art] body .sandbox .island-notice {
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
   }
 }

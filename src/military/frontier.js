@@ -6,7 +6,7 @@ import { seasonAt } from '../world/seasons.js';
 import { battleOutcome, forecastBattle, planRaid, startBattle, stepBattle } from './battle.js';
 import { knows, loreSignature } from '../progression/lore.js';
 import { atPeace, rivalFactor, stepRival } from './rival.js';
-import { RIVER, raidPossible, raidWater } from '../world/river.js';
+import { RIVER, nearThaw, raidPossible, raidWater } from '../world/river.js';
 
 var DEFENSE_ITEMS = [
     {
@@ -87,6 +87,17 @@ var DEFENSE_ITEMS = [
   moraleMultiplier = (e) =>
     frontierActive(e) ? Math.max(0.65, councilEffects(e).moraleFloor / 100, e.frontier.morale / 100) : 1,
   foodCapacity = (e) => 1e3 + completed(e, 'granary') * 1500 + completed(e, 'storehouse') * 800,
+  // v19: timber and stone have a limit too, in the campaign. Food above its limit spoils; timber and stone above
+  // theirs have nowhere to go, so sawpits and quarries stand idle until there is room (a storehouse, a sale, a
+  // delivery). Before this the stores grew without end and a raid's losses meant nothing.
+  storeCapacity = (e, r) =>
+    r === 'food'
+      ? foodCapacity(e)
+      : r === 'timber'
+        ? 400 + completed(e, 'storehouse') * 600
+        : r === 'stone'
+          ? 300 + completed(e, 'storehouse') * 500
+          : Infinity,
   // v18: food above the stores' capacity also spoils at the outpost, before the fleet lands (it used to pile up
   // without limit while the ledger said capacity 1,000).
   outpost = (e) => e.story.started && e.story.mode === 'campaign' && !e.story.settled,
@@ -123,7 +134,7 @@ var THREAT_ADVICE = {
     raid: 'They land on the shore and march on the stores. Towers shoot raiders within 7 tiles, a palisade gate shields stores within 5 tiles, and guards fight by formation. If half the band reaches unguarded stores, they set them alight.',
     flood: 'The river will cover its low bank for two days: buildings there stop work. Granaries keep stores dry: each prevents 30% of the losses, up to 80%.',
     wildfire:
-      'At least 25 clean freshwater tiles reduce losses by 65%. Keep rivers and ponds across the island.',
+      'Lightning lights the dry ground. Open fresh water across the island checks the fires: with 25 or more clean freshwater tiles (rivers, ponds, ditches) the losses fall by two thirds. Dig a pond under Build \u2192 Land.',
     gale: 'A fire-tower prevents 65% of gale losses. Each granary adds 15%, up to 85% total protection.',
     blizzard:
       'Keep at least three days of firewood in your stores for 65% protection. A walled garth adds 20%.',
@@ -257,6 +268,23 @@ function resolveRaid(e, t, a) {
     (n.battle = void 0),
     (n.nextEventDay = Math.floor(e.time + 1e-8) + 1 + 8 + (n.resolved % 3)));
 }
+/** v19: where the village stands against a coming threat, in words the player can act on. */
+function threatReadiness(e, t) {
+  if (t.kind === 'wildfire') {
+    let a = e.cells.filter((n) => n.land && n.pond && n.toxicity < 0.2).length;
+    return a >= 25
+      ? `You have ${a} clean freshwater tiles: the fires will be checked.`
+      : `You have ${a} of the 25 clean freshwater tiles that check the fires. Dig ${Math.ceil((25 - a) / 4)} more pond${Math.ceil((25 - a) / 4) === 1 ? '' : 's'} before Day ${t.dueDay}.`;
+  }
+  if (t.kind === 'flood') return `You have ${completed(e, 'granary')} granar${completed(e, 'granary') === 1 ? 'y' : 'ies'}: each keeps 30% of the stores dry.`;
+  if (t.kind === 'gale')
+    return `${completed(e, 'lighthouse') ? 'The fire-tower stands' : 'No fire-tower yet'}, and ${completed(e, 'granary')} granar${completed(e, 'granary') === 1 ? 'y' : 'ies'} add 15% each.`;
+  if (t.kind === 'blizzard') {
+    let a = Math.ceil(e.story.population / 8) * 3;
+    return e.wallet.timber >= a ? `You have the ${a} timber of firewood the frost asks for.` : `Keep ${a} timber as firewood (you have ${Math.floor(e.wallet.timber)}).`;
+  }
+  return '';
+}
 function threatProtection(e, t) {
   return t.kind === 'raid'
     ? 1 - raidForecast(e, t).lost
@@ -279,12 +307,21 @@ function projectedLoss(e, t) {
 }
 function lossCaps(e, t, a) {
   let n = t.kind === 'raid';
-  return {
-    gold: Math.ceil(Math.min(e.wallet.gold * (n ? 0.16 : 0.07), n ? 80 + t.strength * 3 : 50) * a),
-    food: Math.ceil(Math.min(e.wallet.food * (n ? 0.2 : 0.26), 100 + t.strength) * a),
-    timber: Math.ceil(Math.min(e.wallet.timber * (n ? 0.18 : 0.2), 75) * a),
-    stone: Math.ceil(Math.min(e.wallet.stone * (n ? 0.08 : 0.03), 30) * a),
-  };
+  // v19: a raid that reaches the stores takes a real share of them. The old caps (at most 113 food, 75 timber)
+  // meant a rich village lost almost nothing; now an undefended raid takes about a quarter.
+  return n
+    ? {
+        gold: Math.ceil(Math.min(e.wallet.gold * 0.25, 150 + t.strength * 10) * a),
+        food: Math.ceil(Math.min(e.wallet.food * 0.3, 200 + t.strength * 12) * a),
+        timber: Math.ceil(Math.min(e.wallet.timber * 0.25, 160 + t.strength * 6) * a),
+        stone: Math.ceil(Math.min(e.wallet.stone * 0.15, 80 + t.strength * 3) * a),
+      }
+    : {
+        gold: Math.ceil(Math.min(e.wallet.gold * 0.07, 50) * a),
+        food: Math.ceil(Math.min(e.wallet.food * 0.26, 100 + t.strength) * a),
+        timber: Math.ceil(Math.min(e.wallet.timber * 0.2, 75) * a),
+        stone: Math.ceil(Math.min(e.wallet.stone * 0.03, 30) * a),
+      };
 }
 var trainingPairs = (e) => {
     let t = e.frontier;
@@ -301,7 +338,7 @@ function trainingBlock(e) {
     n = trainingPairs(e).length;
   return e.story.started
     ? a === 0
-      ? 'Complete a Guard hall first (Chapter 5 unlock).'
+      ? 'Soldiers live and train in a Guard hall: build one first. It has six beds and trains two at a time.'
       : t.garrison + t.training + 2 > a
         ? 'Every bed is taken. Add another Guard hall for six more, up to 18 soldiers.'
         : n >= trainingSlots(e)
@@ -447,7 +484,7 @@ function stepFrontier(e, dt = 0.025) {
       log(
         e,
         'The northern covenant',
-        'Settlers now need daily food, and buildings need timber for repairs; winter needs firewood too. Build the watch and keep supplies ready. Your first threat is at least six days away.',
+        'Settlers now need daily food, and buildings need timber for repairs; winter needs firewood too. Your first threat is at least six days away, and the Red Sails will come after it: raise a Guard hall (Build \u2192 Defense) and train soldiers before they do.',
       ));
     return;
   }
@@ -502,7 +539,11 @@ function stepFrontier(e, dt = 0.025) {
         // No longship can row a frozen river: a raid that would land on the ice gives way to the weather.
         l || (r % 2 === 1 && !atPeace(e) && raidPossible(e, Math.max(a + n, t.nextEventDay)))
           ? 'raid'
-          : ['flood', 'wildfire', 'gale', 'blizzard'][o],
+          : // v19: a "River flood" threat is not sent within four days of the thaw flood (the two piled up into a
+            // five-day flood, with warnings that disagreed); a spring gale comes instead.
+            o === 0 && nearThaw(e, Math.max(a + n, t.nextEventDay))
+            ? 'gale'
+            : ['flood', 'wildfire', 'gale', 'blizzard'][o],
       c =
         l?.title ??
         {
@@ -515,17 +556,28 @@ function stepFrontier(e, dt = 0.025) {
     ((t.pending = {
       id: r + 1,
       kind: s,
-      dueDay: Math.max(a + n, t.nextEventDay),
+      // v19: the first raid is seen six days out, so a village with no defense has time to raise one.
+      dueDay: Math.max(a + (s === 'raid' && r === 1 ? Math.max(n, 6) : n), t.nextEventDay),
       strength: Math.round(raidStrength(e, r) * (l?.factor ?? 1) * rivalFactor(e) * difficultyOf(e).raids),
       title: c,
     }),
       s === 'raid' && raidPlan(e, t.pending, !0),
       (t.scripted = void 0),
-      log(e, `${c} approaching`, `Due Day ${t.pending.dueDay}. ${THREAT_ADVICE[s]}`));
+      log(
+        e,
+        `${c} approaching`,
+        `Due Day ${t.pending.dueDay}. ${THREAT_ADVICE[s]}${
+          s === 'raid' && !completed(e, 'guardhall') && !completed(e, 'watchtower') && !t.garrison
+            ? ' Nothing guards the village yet. Build a Guard hall now (Build \u2192 Defense; about a day), then train two soldiers in it (one more day), or a watchtower to shoot them as they come.'
+            : ''
+        }`,
+      ));
   }
 }
 
 export {
+  storeCapacity,
+  threatReadiness,
   threatsOn,
   upkeepOn,
   raidForecast,

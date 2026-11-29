@@ -43,3 +43,6 @@ New rules from Milestone 1:
   steady). The campaign test names every chapter goal and council decision changed since v16.11 (`V18_GOALS`,
   `V18_ADDED`, `V18_COUNCIL`); change chapters only that way. In the campaign, Clear ground must not change
   terrain or remove buildings.
+- v19 (`docs/V19.md`): store limits are `storeCapacity` in `military/frontier.js` (campaign only). Chapter changes since
+  v16.11 are named in the campaign test (`V18_GOALS`, `V19_GOALS`, `V18_ADDED`); keep adding them there. The hof,
+  great hof and threshing floor sprites come from `tools/art-edits-v19.py` (run once on the v18 sheets).

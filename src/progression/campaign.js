@@ -28,7 +28,7 @@ import { announce, cellAt, nearby } from '../world/world.js';
 import { isExplored } from '../world/fog.js';
 import { knows } from './lore.js';
 import { DIFFICULTY, difficultyOf } from './difficulty.js';
-import { RIVER, fishesRiver, levelOnDay, onFloodplain, riverLevel } from '../world/river.js';
+import { RIVER, WATERSIDE, fishesRiver, levelOnDay, onFloodplain, riverForecast, riverLevel } from '../world/river.js';
 
 var CHAPTERS = [
     {
@@ -60,14 +60,16 @@ var CHAPTERS = [
       period: 'Fleet \xB7 the last wait',
       voice: 'Skipper Astrid \xB7 the Wayfarer',
       text: 'The fleet survived, but the northern gales are coming and our water is low. I cannot hold the families at sea for long: the fleet clock shows the last day. After it, every passage I must turn back from, one family will give up and sail east. Let them see smoke from their own hearths\u2014and food enough to believe they can stay.',
-      hint: 'Stock the harbor with 150 food, 40 timber, and 20 stone. Keep three safe longhouses and three healthy mature trees. The fleet lands as soon as everything is ready, from Day 12. After the day on the fleet clock the charter gold stops, and each missed passage costs a family (two settlers), 60 gold of the landing gift and some of the arrivals\u2019 spirit.',
+      hint: 'Stock the harbor with 250 food, 80 timber, and 40 stone. Keep three safe longhouses and three healthy mature trees. The fleet lands as soon as everything is ready, from Day 12. After the day on the fleet clock the charter gold stops, and each missed passage costs a family (two settlers), 60 gold of the landing gift and some of the arrivals\u2019 spirit.',
       reward: 350,
     },
     ...STORY_CHAPTERS,
   ],
   // v18: the opening asks for more than a single day's output (60/20/15 before), and the deadline now costs.
-  FLEET_DELIVERY = { gold: 0, food: 150, timber: 40, stone: 20 },
-  FLEET_DEADLINE = 30,
+  // v19: the harbor stock and the deadline are set so that a player who reads the goals lands the fleet with a
+  // few days to spare, not three weeks (Steady: Day 20; the fleet cannot land before Day 12).
+  FLEET_DELIVERY = { gold: 0, food: 250, timber: 80, stone: 40 },
+  FLEET_DEADLINE = 20,
   /** What the landing is worth after `missed` passages turned back: settlers, gold and the arrivals' morale. */
   fleetLanding = (missed) => ({
     settlers: Math.max(6, 12 - 2 * missed),
@@ -570,6 +572,9 @@ function placementPreview(e, t, a, n, r = 0) {
     )
   )
     return c('Leave room between buildings');
+  // v19: nothing but a building made for the water goes up on the low bank while it is under water.
+  if (isBuildingItem(o) && !WATERSIDE.has(t) && riverLevel(e) === 'high' && onFloodplain(e, a, n))
+    return c(`The low bank is under water until Day ${riverForecast(e).until}`);
   if (e.plants.some((m) => m.health > 0 && Math.hypot(m.x - a, m.y - n) < 1.1))
     return c('Clear the plants first (Mending \u2192 Clear ground)');
   if (

@@ -113,7 +113,7 @@ test('the floodplain is the dry bank beside the river, and only that', async () 
   assert.ok(onFloodplain(w, ...p) && !onFloodplain(w, ...dry) && !fishesRiver(w, ...dry));
 });
 
-test('a farm on the floodplain bears a tenth more for the silt, and the flood stops it and sweeps what it holds', async () => {
+test('a farm on the floodplain bears a third more for the silt (v19; a tenth in v18), and the flood stops it and sweeps what it holds', async () => {
   const s = sites(await island());
   const w = await island([['farm', ...s.plain]], 1.5);
   const farm = w.buildings[0];
@@ -122,7 +122,7 @@ test('a farm on the floodplain bears a tenth more for the silt, and the flood st
   const w0 = structuredClone(w);
   Object.assign(w0.story, { mode: 'sandbox' }); // the river's year does not apply here
   assert.ok(Math.abs(rate / production(w0, w0.buildings[0]).rate - RIVER.silt) < 1e-9);
-  assert.match(production(w, farm).reason, /River silt \+10%.*next: Day 5/);
+  assert.match(production(w, farm).reason, /River silt \+33%.*next: Day 5/);
 
   advanceWorld(w, 2.4); // to Day 4, late: the farm has been filling
   assert.ok(farm.stored > 20, `stored ${farm.stored}`);
@@ -138,22 +138,23 @@ test('a farm on the floodplain bears a tenth more for the silt, and the flood st
   assert.equal(farm.stored, 0);
   advanceWorld(w, 0.5); // Day 8: the water has fallen and the bank is mud
   assert.equal(isFlooded(w, farm), false);
-  assert.equal(bankDryOn(w), 12);
+  assert.equal(bankDryOn(w), 11); // v19: three days of mud
   assert.equal(production(w, farm).rate, 0);
-  assert.match(production(w, farm).reason, /Re-sowing after the flood .* Day 12/);
-  assert.match(w.story.events.at(-1).text, /bear again on Day 12/);
-  advanceWorld(w, 3); // Day 11, still mud
-  assert.equal(farm.stored, 0, 'four days of re-sowing');
-  advanceWorld(w, 1.2); // Day 12
+  assert.match(production(w, farm).reason, /Re-sowing after the flood .* Day 11/);
+  assert.match(w.story.events.at(-1).text, /bear again on Day 11/);
+  advanceWorld(w, 2); // Day 10, still mud
+  assert.equal(farm.stored, 0, 'three days of re-sowing (four in v18)');
+  advanceWorld(w, 1.2); // Day 11
   assert.equal(bankDryOn(w), 0);
   assert.ok(farm.stored > 0, 'the farm bears again once the bank is dry');
 });
 
-test('v18: over a year a bank farm ends about a fifth ahead of one just off the bank, with a hungry week in spring', async () => {
+test('v19: over a year a bank farm ends well ahead of one just off the bank, with a hungry week in spring', async () => {
   const s = sites(await island());
   // The farm's own rate, sampled four times a day (wild food and spoilage would blur a count of the stores).
-  const year = async (where) => {
+  const year = async (where, noRiver = false) => {
     const w = await island([['farm', ...where]], 0.01);
+    if (noRiver) w.story.mode = 'sandbox'; // the same ground, without the river's year (free build, no threats)
     let total = 0, emptyDays = 0;
     for (let d = 0; d < 48; d++) {
       let day = 0;
@@ -168,19 +169,24 @@ test('v18: over a year a bank farm ends about a fifth ahead of one just off the 
     return { total, emptyDays };
   };
   const bank = await year(s.plain), dry = await year(s.near);
-  assert.ok(bank.emptyDays >= 6 && dry.emptyDays === 0, `empty days: bank ${bank.emptyDays}, beside it ${dry.emptyDays}`);
+  assert.ok(bank.emptyDays >= 5 && dry.emptyDays === 0, `empty days: bank ${bank.emptyDays}, beside it ${dry.emptyDays}`);
   const ratio = bank.total / dry.total;
-  assert.ok(ratio > 1.1 && ratio < 1.3, `bank / beside it over a year = ${ratio.toFixed(2)} (${Math.round(bank.total)} against ${Math.round(dry.total)})`);
+  assert.ok(ratio > 1.25 && ratio < 1.55, `bank / beside it over a year = ${ratio.toFixed(2)} (${Math.round(bank.total)} against ${Math.round(dry.total)})`);
+  // v19: against equally good ground (the same cell without the river's year) the bank still ends about a tenth
+  // ahead. In v18 it ended behind, so the safe answer was simply better (review of 29 November 2026).
+  const same = await year(s.plain, true);
+  const even = bank.total / same.total;
+  assert.ok(even > 1.04 && even < 1.16, `bank / the same ground without the river = ${even.toFixed(2)}`);
 });
 
 test('v18: other buildings on the bank work at half while it dries; docks do not care', async () => {
   const { plain } = sites(await island());
   const w = await island([], 8.5); // Day 9, mud
   assert.equal(riverEffect(w, 'sawmill', ...plain).factor, 0.5);
-  assert.match(riverEffect(w, 'house', ...plain).note, /Drying out .* Day 12/);
+  assert.match(riverEffect(w, 'house', ...plain).note, /Drying out .* Day 11/);
   assert.equal(riverEffect(w, 'fishery', ...plain).factor, 1);
   assert.equal(riverEffect(w, 'farm', ...plain, true).factor, RIVER.silt, 'previews still show the steady rate');
-  assert.equal(riverHeadline(w), 'Mud \xB7 3d');
+  assert.equal(riverHeadline(w), 'Mud \xB7 2d'); // v19: three days of mud (four in v18)
 });
 
 test('the warning comes two days ahead, once, and the same river is told after a skip or a reload', async () => {

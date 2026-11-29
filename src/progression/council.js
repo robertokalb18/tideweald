@@ -35,7 +35,7 @@ var COUNCIL_DECISIONS = [
         },
         b: {
           title: 'Dig the ditches',
-          effect: 'After a flood the low bank is dry in two days instead of four.',
+          effect: 'After a flood the low bank is dry in one day instead of three.',
         },
       },
     },

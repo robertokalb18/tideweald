@@ -950,7 +950,8 @@ function riverLayers(e) {
     low: [o(8), r ? 'rgba(168,146,104,0.78)' : 'rgba(150,124,84,0.78)'],
     hint: [o(2), r ? 'rgba(47,93,145,0.33)' : 'rgba(120,210,235,0.35)'],
     // v18: the mud the flood leaves, and where the flood water gets its ripples (one bank cell in four).
-    mud: [o(2), r ? 'rgba(122,96,62,0.42)' : 'rgba(104,80,52,0.45)'],
+    // v19: darker, so the drying bank reads at normal zoom (the v18 tint was barely visible).
+    mud: [o(2), r ? 'rgba(112,84,50,0.66)' : 'rgba(96,70,44,0.68)'],
     ripples: (() => {
       let l = [];
       for (let s = 0; s < GRID_H; s++)
@@ -977,7 +978,15 @@ function drawRiver(e, t, a) {
       (e.lineWidth = 0.07),
       (e.strokeStyle = t.style === 'carta' ? 'rgba(52,96,128,0.6)' : 'rgba(16,86,98,0.6)'),
       e.stroke(l.flood[0])),
-    r.mud > 0 && c(l.mud, r.mud),
+    r.mud > 0 &&
+      (c(l.mud, r.mud),
+      // a dashed, inked edge: wet ground, not shade
+      e.setLineDash([0.22, 0.16]),
+      (e.lineWidth = 0.06),
+      (e.strokeStyle = t.style === 'carta' ? 'rgba(70,48,26,0.7)' : 'rgba(60,40,22,0.7)'),
+      (e.globalAlpha = r.mud),
+      e.stroke(l.mud[0]),
+      e.setLineDash([])),
     r.low > 0 && c(l.low, r.low),
     r.ice > 0 && c(l.ice, r.ice),
     e.restore());
@@ -1176,10 +1185,10 @@ function drawOverlays(e, t, a, n, r, o, l, s, c, u, d, m, h, p) {
         e.stroke()),
       !isBuilt(k) &&
         a.zoom > 0.4 &&
-        ((e.fillStyle = v ? '#2b2118' : '#18343d'),
-        e.fillRect(x.x - 35, x.y + T * 0.15 + 6, 70, 7),
+        ((e.fillStyle = v ? 'rgba(43,33,24,.75)' : '#18343dcc'),
+        e.fillRect(x.x - 26, x.y + T * 0.15 + 6, 52, 5),
         (e.fillStyle = v ? '#c89b3c' : '#e4c77f'),
-        e.fillRect(x.x - 34, x.y + T * 0.15 + 7, 68 * k.buildProgress, 5)),
+        e.fillRect(x.x - 25, x.y + T * 0.15 + 7, 50 * k.buildProgress, 3)),
       p.statusIcons !== !1 && isBuilt(k) && a.zoom > 0.3)
     ) {
       let R = t.status.map.get(k.id);
@@ -1188,7 +1197,9 @@ function drawOverlays(e, t, a, n, r, o, l, s, c, u, d, m, h, p) {
         R.icon !== 'ready' &&
         drawStatusSign(e, x.x + T * 0.28, x.y - T * 0.55, R.icon, a.zoom, v);
     }
-    if (a.zoom >= 0.65 && (!isBuilt(k) || (l && Math.hypot(l.x - k.x, l.y - k.y) < 2) || C)) {
+    // v19: a site under construction shows only its progress bar; the "x% built" label appears on the one under
+    // the pointer or selected (several labels side by side stacked into an unreadable heap).
+    if (a.zoom >= 0.65 && ((l && Math.hypot(l.x - k.x, l.y - k.y) < 2) || C)) {
       let R = buildingResource(k.kind),
         b = x.y + T * 0.15 + (isBuilt(k) ? 8 : 19),
         A = Math.max(1, 0.8 / a.zoom);
