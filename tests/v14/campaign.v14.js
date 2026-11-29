@@ -1,4 +1,5 @@
 // Ported from the v14 suite lib/campaign.test.ts by tools/port-v14-tests.mjs.
+import { riverLevel } from "../../src/world/river.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createWorld, beginCampaign, completeChapter, campaignObjectives, currentChapter, enterChapter, stockHarbor, CHAPTERS, LANDMARKS, addItem, advanceWorld, worldStats } from "./shim.js";
@@ -36,6 +37,13 @@ test("all 48 authored chapters have achievable goals; deliveries and commission 
   // Since v15, chapter 39 asks for five kinds of workshop at work.
   for (const [i, kind] of ["bakery", "carpenter", "stonemason", "smithy", "smokehouse", "apiary", "herbalist", "hunterlodge", "garden", "stables", "tradingpost", "herbalist", "bathhouse"].entries())
     w.buildings.push({ id: w.nextId++, kind, x: 60 + i * 4 + 124, y: 20 + 104, progress: 0, buildProgress: 1, stored: 0 });
+  // Since v18 five chapters ask about the river's year instead of a count (docks on the river, a flood without
+  // loss, a winter larder, a raid beaten off). The v14 world had no river: give it one, with two docks on it.
+  for (const c of w.cells.filter((c2) => c2.land).slice(500, 560)) {
+    c.pond = true;
+    c.waterType = "river";
+  }
+  for (const x of [130.5, 140.5]) w.buildings.push({ id: w.nextId++, kind: "fishery", x, y: 3.5, progress: 0, buildProgress: 1, stored: 0 });
   w.story.tradeGold = 1e4;
   w.frontier.garrison = 18;
   for (let chapter = 4; chapter < 52; chapter++) {
@@ -49,12 +57,21 @@ test("all 48 authored chapters have achievable goals; deliveries and commission 
     for (const r of ["gold", "food", "timber", "stone"]) assert.equal(before[r] - w.wallet[r], w.story.reserves[r]);
     if (w.story.incident) {
       const p = w.story.incident;
-      assert.ok(campaignObjectives(w).some((o) => o.label === "Restored spill tiles" && !o.done));
+      assert.ok(campaignObjectives(w).some((o) => o.label === "Fouled tiles cleared" /* renamed in v18 (was "Restored spill tiles") */ && !o.done));
       for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) addItem(w, "cleanup", p.x + dx, p.y + dy);
     }
     // v16.16 removed the day floor ("days"); chapters that ask for calm days still need time to pass.
     const stay = Math.max(...["days", "calmDays"].map((m) => currentChapter(w).goals?.find((g) => g.metric === m)?.target ?? 0));
     w.time += stay;
+    const asks = (m) => currentChapter(w).goals?.some((g) => g.metric === m);
+    // since v18: the storm tide comes two days into the chapter and lasts two (longer when it joins the spring
+    // flood): wait until the water has fallen.
+    if (asks("dryFloods")) {
+      w.time += 6;
+      while (riverLevel(w) === "high") w.time += 1;
+    }
+    if (asks("iceStores")) while (riverLevel(w) !== "ice") w.time += 1; // since v18: a larder is judged in winter
+    w.frontier.raidsRepelled += 1; // since v18: one chapter asks for a raid beaten off
     w.story.tradeGold += 6e3;
     w.story.collected.food += 3e3;
     w.story.collected.timber += 1500;

@@ -949,6 +949,14 @@ function riverLayers(e) {
     ice: [o(1), r ? 'rgba(238,240,234,0.88)' : 'rgba(226,240,246,0.88)'],
     low: [o(8), r ? 'rgba(168,146,104,0.78)' : 'rgba(150,124,84,0.78)'],
     hint: [o(2), r ? 'rgba(47,93,145,0.33)' : 'rgba(120,210,235,0.35)'],
+    // v18: the mud the flood leaves, and where the flood water gets its ripples (one bank cell in four).
+    mud: [o(2), r ? 'rgba(122,96,62,0.42)' : 'rgba(104,80,52,0.45)'],
+    ripples: (() => {
+      let l = [];
+      for (let s = 0; s < GRID_H; s++)
+        for (let c = 0; c < GRID_W; c++) n[s * GRID_W + c] & 2 && (c * 7 + s * 13) % 4 === 0 && l.push([c + 0.5, s + 0.5]);
+      return l;
+    })(),
   });
 }
 function drawRiver(e, t, a) {
@@ -956,7 +964,7 @@ function drawRiver(e, t, a) {
   if (!riverActive(n)) return;
   let r = riverAmounts(n),
     o = !!a && !!CATALOG[a] && isBuildingItem(CATALOG[a]);
-  if (!r.high && !r.ice && !r.low && !o) return;
+  if (!r.high && !r.ice && !r.low && !r.mud && !o) return;
   let l = riverLayers(t),
     s = project(0, 0),
     c = ([u, d], m) => ((e.globalAlpha = m), (e.fillStyle = d), e.fill(u));
@@ -969,9 +977,39 @@ function drawRiver(e, t, a) {
       (e.lineWidth = 0.07),
       (e.strokeStyle = t.style === 'carta' ? 'rgba(52,96,128,0.6)' : 'rgba(16,86,98,0.6)'),
       e.stroke(l.flood[0])),
+    r.mud > 0 && c(l.mud, r.mud),
     r.low > 0 && c(l.low, r.low),
     r.ice > 0 && c(l.ice, r.ice),
     e.restore());
+  if (r.high > 0) {
+    // v18: ripples on the flood, so it reads as moving water and not a flat sheet. One stroke for all of them;
+    // they drift with island time, so they stand still when the game is paused.
+    let u = e.getTransform().inverse(),
+      d = [
+        [0, 0],
+        [e.canvas.width, 0],
+        [0, e.canvas.height],
+        [e.canvas.width, e.canvas.height],
+      ].map(([g, v]) => u.transformPoint(new DOMPoint(g, v))),
+      m = Math.min(...d.map((g) => g.x)) - 8,
+      h = Math.max(...d.map((g) => g.x)) + 8,
+      p = Math.min(...d.map((g) => g.y)) - 4,
+      f = Math.max(...d.map((g) => g.y)) + 4;
+    e.beginPath();
+    for (let g = 0; g < l.ripples.length; g++) {
+      let v = project(l.ripples[g][0], l.ripples[g][1]);
+      if (v.x < m || v.x > h || v.y < p || v.y > f) continue;
+      let y = v.x + Math.sin(n.time * 40 + g * 1.7) * 2.2,
+        b = v.y + ((g % 3) - 1) * 2;
+      (e.moveTo(y - 5, b), e.quadraticCurveTo(y - 2.5, b - 1.8, y, b), e.quadraticCurveTo(y + 2.5, b + 1.8, y + 5, b));
+    }
+    ((e.globalAlpha = 0.55 * r.high),
+      (e.lineWidth = 1),
+      (e.lineCap = 'round'),
+      (e.strokeStyle = t.style === 'carta' ? '#f1f6f4' : '#d9f3f5'),
+      e.stroke(),
+      (e.globalAlpha = 1));
+  }
 }
 // Milestone 7: knarrs leaving on and coming home from trade voyages, and longships sailing against the jarl,
 // are drawn for the first and last half day of each trip, moving out from (or in to) their harbor or yard.

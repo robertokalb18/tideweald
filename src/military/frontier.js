@@ -1,4 +1,5 @@
 // Recovered from the Tideweald v16.11 build. Module: military/frontier
+import { difficultyOf } from '../progression/difficulty.js';
 import { WORKSHOPS } from '../economy/workshops.js';
 import { councilEffects } from '../progression/council.js';
 import { seasonAt } from '../world/seasons.js';
@@ -86,8 +87,11 @@ var DEFENSE_ITEMS = [
   moraleMultiplier = (e) =>
     frontierActive(e) ? Math.max(0.65, councilEffects(e).moraleFloor / 100, e.frontier.morale / 100) : 1,
   foodCapacity = (e) => 1e3 + completed(e, 'granary') * 1500 + completed(e, 'storehouse') * 800,
+  // v18: food above the stores' capacity also spoils at the outpost, before the fleet lands (it used to pile up
+  // without limit while the ledger said capacity 1,000).
+  outpost = (e) => e.story.started && e.story.mode === 'campaign' && !e.story.settled,
   foodSpoilage = (e) =>
-    upkeepOn(e)
+    upkeepOn(e) || outpost(e)
       ? Math.floor(
           Math.max(0, e.wallet.food - foodCapacity(e)) * 0.2 * councilEffects(e).spoilage * (knows(e, 'smoke') ? 0.5 : 1),
         )
@@ -120,9 +124,9 @@ var THREAT_ADVICE = {
     flood: 'The river will cover its low bank for two days: buildings there stop work. Granaries keep stores dry: each prevents 30% of the losses, up to 80%.',
     wildfire:
       'At least 25 clean freshwater tiles reduce losses by 65%. Keep rivers and ponds across the island.',
-    gale: 'A lighthouse prevents 65% of gale losses. Each granary adds 15%, up to 85% total protection.',
+    gale: 'A fire-tower prevents 65% of gale losses. Each granary adds 15%, up to 85% total protection.',
     blizzard:
-      'Keep at least three days of firewood in your stores for 65% protection. A walled garden adds 20%.',
+      'Keep at least three days of firewood in your stores for 65% protection. A walled garth adds 20%.',
   },
   RAID_CURVE = [
     [0, 10],
@@ -159,7 +163,15 @@ function raidPlan(e, t, save = !1) {
   // v17: the river on the day they land decides how far upstream the ships get.
   let w = t.tide ?? raidWater(e, t.dueDay);
   if (a?.id !== t.id || a.tide !== w)
-    peekPlans.set(e, (a = { id: t.id, tide: w, plan: { ...planRaid(e, t.id, RIVER.landing[w]), tide: w } }));
+    peekPlans.set(
+        e,
+        (a = {
+          id: t.id,
+          tide: w,
+          // v18: with the council's watch-fire (progression/council.js) the flood brings them no closer.
+          plan: { ...planRaid(e, t.id, RIVER.landing[w === 'high' && councilEffects(e).riverWatch ? 'normal' : w]), tide: w },
+        }),
+      );
   return save && Object.assign(t, a.plan), a.plan;
 }
 var forecasts = new WeakMap();
@@ -420,7 +432,14 @@ function stepFrontier(e, dt = 0.025) {
       (t.trainingQueue = r.length ? r : void 0),
       (t.trainingReady = r.length ? Math.min(...r) : 0));
   }
-  if (!frontierActive(e)) return;
+  if (!frontierActive(e)) {
+    if (outpost(e) && a > t.lastDay) {
+      t.lastDay = a;
+      let r = Math.min(e.wallet.food, foodSpoilage(e));
+      r > 0 && ((e.wallet.food -= r), (t.spoiledFood += r), (t.upkeep.food += r));
+    }
+    return;
+  }
   if (!t.initialized) {
     ((t.initialized = !0),
       (t.lastDay = a),
@@ -497,7 +516,7 @@ function stepFrontier(e, dt = 0.025) {
       id: r + 1,
       kind: s,
       dueDay: Math.max(a + n, t.nextEventDay),
-      strength: Math.round(raidStrength(e, r) * (l?.factor ?? 1) * rivalFactor(e)),
+      strength: Math.round(raidStrength(e, r) * (l?.factor ?? 1) * rivalFactor(e) * difficultyOf(e).raids),
       title: c,
     }),
       s === 'raid' && raidPlan(e, t.pending, !0),

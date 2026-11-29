@@ -26,7 +26,7 @@ export function voyageStatus(w, id) {
   if (!knows(w, 'knarr')) return { ok: false, reason: 'Learn Knarr building first' };
   const fleet = fleetSize(w),
     out = (w.story.voyages ?? []).length;
-  if (!fleet) return { ok: false, reason: 'Needs a finished merchant harbor' };
+  if (!fleet) return { ok: false, reason: 'Needs a finished knarr harbor' };
   if (out >= fleet) return { ok: false, reason: `All ${fleet} knarr${fleet > 1 ? 's are' : ' is'} at sea` };
   for (const [k, v] of Object.entries(r.cargo)) if (w.wallet[k] < v) return { ok: false, reason: `Needs ${v} ${k}` };
   return { ok: true, reason: `${voyageDays(w, r)} days` };

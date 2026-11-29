@@ -55,7 +55,7 @@ import {
 import { FrontierPanel, settlementLedger } from './frontier-panel.js';
 import { LorePanel } from './lore-panel.js';
 import { VoyagesPanel } from './voyages-panel.js';
-import { LEVEL_NAMES, floodWatch, riverActive, riverLevel, riverCalendar, riverForecast, riverHeadline, riverLine } from '../world/river.js';
+import { LEVEL_NAMES, bankDryOn, floodWatch, riverActive, riverLevel, riverCalendar, riverForecast, riverHeadline, riverLine } from '../world/river.js';
 import {
   $0,
   $4,
@@ -155,6 +155,34 @@ import {
 } from '../world/catalog.js';
 import { seasonAt } from '../world/seasons.js';
 import { announce, cellAt, createWorld, emptyWorld } from '../world/world.js';
+
+// v18: what kind of message the notice line is showing (see where it is drawn).
+const ALERT = /time paused|turn(s|ed) back|rising|coming|spoil|flood|under water|over its banks|raid|raiders|shortage|starv|hungry|not enough|cannot|can't|needs |too far|lost /i;
+function noticeKind(w, text = '') {
+  const last = w.story?.events?.at(-1);
+  if (last && text.startsWith(`${last.title}. `))
+    return { kind: ALERT.test(last.title) ? 'alert' : 'story', title: `${last.title}.`, text: text.slice(last.title.length + 2) };
+  if (text.startsWith('Folio:')) return { kind: 'quiet', text };
+  return { kind: ALERT.test(text) ? 'alert' : 'plain', text };
+}
+// v18: the campaign's Build menu (see the note beside `inCampaign` below).
+const CAMPAIGN_TABS = [
+    ['buildings', 'Build'],
+    ['roads', 'Roads'],
+    ['landmarks', 'Great works'],
+    ['plants', 'Planting'],
+    ['animals', 'Animals'],
+    ['ground', 'Land'],
+    ['care', 'Mending'],
+  ],
+  CAMPAIGN_HIDDEN = new Set(['ocean', 'land', 'mountain', 'snowpeak', 'hill', 'sand']),
+  CAMPAIGN_NAMES = {
+    river: ['Irrigation ditch', 'Dig a channel of fresh water from the river. Waters the ground beside it. Price per section.'],
+    pond: ['Dug pond', 'A lasting pool of fresh water for fish, ducks and the fields near it.'],
+    water: ['Carried water', 'Soaks one patch of ground. Seeds need moisture to grow.'],
+    erase: ['Clear ground', 'Fells and clears the plants and animals on a small patch so you can build there. Leaves buildings, water and rock alone.'],
+    rock: ['Hauled boulders', 'A heap of stones. A quarry can work beside them, and nothing grows on them.'],
+  };
 
 function Home() {
   (useAppShell(),
@@ -531,6 +559,7 @@ function Home() {
         start: S.time,
         orders: readyOrders(S),
         spoiled: S.frontier.spoiledFood,
+        missed: S.story.missed ?? 0,
         full: S.autoCollect ? 0 : S.buildings.reduce((ke, Mt) => ke + (Mt.stored >= 299 ? 1 : 0), 0),
       };
     },
@@ -543,7 +572,8 @@ function Home() {
         announce(t.current, S),
         ze());
     },
-    Ng = 30,
+    // v18: one press of Skip ahead covers at most a season (12 days; it was 30), so a skipped stretch is a choice.
+    Ng = 12,
     B9 = () =>
       t.current.story.mode === 'campaign' ? `Chapter ${t.current.story.chapter + 1}` : 'A new commission',
     j9 = () => {
@@ -572,8 +602,9 @@ function Home() {
       let fw = floodWatch(S);
       if (fw && fw !== B.flood)
         return un(`The river will cover its low bank on Day ${fw}. Time paused: collect the harvest waiting there first.`);
-      if (ae.goals)
-        return un('Chapter goals reached. Time paused: tap the quest card to complete the chapter.');
+      if (ae.missed > B.missed)
+        return un('The Wayfarer turned back: the village was not ready. Time paused: see the journal for what it cost.');
+      if (ae.goals) return un('Chapter goals reached. Time paused.');
       if (ae.council)
         return un('Everything is ready except the council\u2019s decision. Open the journal to choose.');
       if (ae.chapter !== B.chapter) return un(`${B9()} begins. Time paused.`);
@@ -581,7 +612,7 @@ function Home() {
         return un('A building\u2019s storage is full. Time paused: tap the harvest button to collect.');
       if (ae.spoiled - B.spoiled > 60)
         return un(
-          'Food is spoiling in full stores. Time paused: sell surplus in the Market or build a granary.',
+          'Food is spoiling in full stores. Time paused: sell surplus under Trade or build a granary.',
         );
       if (ae.orders > B.orders) return un('An order is ready to hand over. Time paused: open Orders.');
       if (S.time - B.start >= Ng) return un(`Skipped ${Ng} days: nothing needed you. Time paused.`);
@@ -652,7 +683,7 @@ function Home() {
       let S = (ht) => {
           (announce(
             t.current,
-            `${ht.item.name}: ${ht.blocked}. ${ht.item.materials ? 'Produce and collect goods to fund this wonder.' : 'Trade goods in the Market.'}`,
+            `${ht.item.name}: ${ht.blocked}. ${ht.item.materials ? 'Produce and collect goods to fund this wonder.' : 'Sell goods under Trade.'}`,
           ),
             Tn(ht.item.description + ' ' + costLabel(ht.item)),
             haptic('warning'),
@@ -855,15 +886,25 @@ function Home() {
     Ya = nt ? cellAt(t.current, nt.x, nt.y) : null,
     // v17: before the fleet arrives, the build menu leaves out buildings that need a material the island has
     // never gathered, so the opening offers a handful of real choices instead of twenty-seven cards.
+    // v18: in the campaign the Build menu is a settler's menu. The island-shaping tools that belong to free
+    // build (raise a mountain, carve an ocean, reclaim land) are left out, the tabs are named and ordered for a
+    // settlement, a tab with nothing to offer is not shown, and the water tools are called what settlers dig.
+    inCampaign = t.current.story.mode === 'campaign',
+    offered = (S) => !(inCampaign && CAMPAIGN_HIDDEN.has(S.id)),
+    shown = (S) => (inCampaign && CAMPAIGN_NAMES[S.id]) || [S.name, S.description],
     notYet = (S) =>
       t.current.story.mode === 'campaign' &&
       !t.current.story.settled &&
       isBuildingItem(S) &&
       Ga.some((B) => B.id !== 'gold' && itemCost(S)[B.id] > 0 && !(t.current.story.collected[B.id] > 0)),
     laterCount = CATALOG_ITEMS.filter((S) => S.category === s && notYet(S)).length,
+    menuTabs = (inCampaign ? CAMPAIGN_TABS.map(([S, B]) => ({ ...P6.find((ae) => ae.id === S), name: B })) : P6.filter((S) => S.id !== 'hazards' || t.current.story.mode === 'sandbox')).filter(
+      (S) => !inCampaign || S.id === 'buildings' || CATALOG_ITEMS.some((B) => B.category === S.id && offered(B) && !notYet(B)),
+    ),
     fh = CATALOG_ITEMS.filter(
       (S) =>
         !notYet(S) &&
+        offered(S) &&
         S.category === s &&
         (!isBuildingItem(S) ||
           k === 'all' ||
@@ -1022,14 +1063,6 @@ function Home() {
                 children: (0, jsxRuntime.jsx)(Ql, { size: 20 }),
               }),
               (0, jsxRuntime.jsx)('button', {
-                className: 'icon-button scenic-desktop',
-                'aria-label': 'Scenic view',
-                onClick: () => {
-                  (ga(), l(!1), O(!1), Be(!0));
-                },
-                children: (0, jsxRuntime.jsx)(G0, { size: 20 }),
-              }),
-              (0, jsxRuntime.jsx)('button', {
                 className: 'icon-button',
                 'aria-label': 'Settings and art style',
                 onClick: () => Wc(!0),
@@ -1040,12 +1073,6 @@ function Home() {
                 'aria-label': 'How to play',
                 onClick: () => X(!0),
                 children: (0, jsxRuntime.jsx)(ip, { size: 20 }),
-              }),
-              (0, jsxRuntime.jsx)('button', {
-                className: 'icon-button',
-                'aria-label': 'Start a new island',
-                onClick: () => je(!0),
-                children: (0, jsxRuntime.jsx)(V0, { size: 19 }),
               }),
             ],
           }),
@@ -1088,7 +1115,7 @@ function Home() {
                       ae &&
                         (0, jsxRuntime.jsxs)('em', {
                           className: `resource-rate delta ${ae}`,
-                          title: `${B < 0 ? 'Losing' : 'Gaining'} ${Math.abs(B).toFixed(1)} ${S.name.toLowerCase()} per island day at current rates (Market \u2192 Daily ledger)`,
+                          title: `${B < 0 ? 'Losing' : 'Gaining'} ${Math.abs(B).toFixed(1)} ${S.name.toLowerCase()} per island day at current rates (Trade \u2192 Daily ledger)`,
                           children: [signed(B), '/d'],
                         }),
                     ],
@@ -1103,10 +1130,10 @@ function Home() {
             // The bar around this button opens the ledger; the Market button must open the trading tab and stop there.
             onClick: (S) => (S.stopPropagation(), M('trade'), g(!0)),
             onKeyDown: (S) => S.stopPropagation(),
-            'aria-label': 'Open market and gold shop',
+            'aria-label': 'Open trade and the daily ledger',
             children: [
               (0, jsxRuntime.jsx)(Ed, { size: 20 }),
-              (0, jsxRuntime.jsx)('span', { children: 'Market' }),
+              (0, jsxRuntime.jsx)('span', { children: 'Trade' }),
             ],
           }),
         ],
@@ -1153,18 +1180,19 @@ function Home() {
                     children: [
                       (0, jsxRuntime.jsx)('span', {
                         className: 'eyebrow',
-                        children: 'YOUR SETTLEMENT, YOUR DESIGN',
+                        children: inCampaign ? 'HAVEN' : 'YOUR ISLAND, YOUR DESIGN',
                       }),
-                      (0, jsxRuntime.jsx)('h1', { children: 'Build & shape the world' }),
+                      (0, jsxRuntime.jsx)('h1', { children: inCampaign ? 'Build' : 'Build & shape the world' }),
                     ],
                   }),
-                  (0, jsxRuntime.jsxs)('span', {
-                    className: 'supply-count',
-                    children: [
-                      CATALOG_ITEMS.length,
-                      (0, jsxRuntime.jsx)('small', { children: 'possibilities' }),
-                    ],
-                  }),
+                  !inCampaign &&
+                    (0, jsxRuntime.jsxs)('span', {
+                      className: 'supply-count',
+                      children: [
+                        CATALOG_ITEMS.length,
+                        (0, jsxRuntime.jsx)('small', { children: 'possibilities' }),
+                      ],
+                    }),
                 ],
               }),
               (0, jsxRuntime.jsxs)(Tabs, {
@@ -1181,7 +1209,7 @@ function Home() {
                   (0, jsxRuntime.jsx)(TabsList, {
                     className: 'category-tabs',
                     'aria-label': 'Supply categories',
-                    children: P6.filter((S) => S.id !== 'hazards' || t.current.story.mode === 'sandbox').map(
+                    children: menuTabs.map(
                       (S) =>
                         (0, jsxRuntime.jsxs)(
                           TabsTrigger,
@@ -1257,7 +1285,7 @@ function Home() {
                           'button',
                           {
                             className: `supply-card ${C === S.id ? 'chosen' : ''} ${supplyBlocked(t.current, S) ? 'unaffordable' : ''}`,
-                            'aria-label': `Add ${S.name} for ${costLabel(S)}`,
+                            'aria-label': `Add ${shown(S)[0]} for ${costLabel(S)}`,
                             'aria-pressed': C === S.id,
                             'aria-disabled': !!supplyBlocked(t.current, S) && S.category !== 'roads',
                             title: `${supplyBlocked(t.current, S) || costLabel(S)} \xB7 ${S.description}`,
@@ -1293,7 +1321,7 @@ function Home() {
                               ) {
                                 (announce(
                                   t.current,
-                                  `${S.name}: ${supplyBlocked(t.current, S)}. ${S.materials ? 'Produce and collect goods to fund this wonder.' : 'Trade goods in the Market.'}`,
+                                  `${S.name}: ${supplyBlocked(t.current, S)}. ${S.materials ? 'Produce and collect goods to fund this wonder.' : 'Sell goods under Trade.'}`,
                                 ),
                                   Tn(S.description + ' ' + costLabel(S)),
                                   ze());
@@ -1321,7 +1349,14 @@ function Home() {
                             },
                             children: [
                               (0, jsxRuntime.jsx)(ItemVisual, { item: S }),
-                              (0, jsxRuntime.jsx)('span', { children: S.name }),
+                              (0, jsxRuntime.jsx)('span', { children: shown(S)[0] }),
+                              // v18: what it is for, on the card (land, animals, planting and mending had only a price).
+                              !isBuildingItem(S) &&
+                                S.category !== 'roads' &&
+                                (0, jsxRuntime.jsx)('em', {
+                                  className: 'card-why',
+                                  children: (shown(S)[1] ?? '').split('. ')[0].replace(/\.$/, ''),
+                                }),
                               isBridge(S.id) &&
                                 (0, jsxRuntime.jsx)('em', {
                                   className: 'build-duration',
@@ -1452,7 +1487,7 @@ function Home() {
                 (0, jsxRuntime.jsxs)('span', {
                   children: [
                     (0, jsxRuntime.jsx)(F4, { size: 16 }),
-                    o ? 'Drag a supply onto your island' : 'Build & terrain',
+                    o ? (inCampaign ? 'Drag a building onto the map' : 'Drag a supply onto your island') : inCampaign ? 'Build' : 'Build & terrain',
                     (0, jsxRuntime.jsx)('span', {
                       className: 'handle-hint',
                       children: o ? '' : ' \xB7 pull down',
@@ -1481,8 +1516,8 @@ function Home() {
             onChange: () => {
               (ze(), he.save(!0), t.current.story.mode === 'sandbox' && V(!1));
             },
-            onBegin: () => {
-              (beginCampaign(t.current), diaryLog('begin', t.current), V(!1), ze(), he.save(!0));
+            onBegin: (S) => {
+              (beginCampaign(t.current, typeof S == 'string' ? S : 'steady'), diaryLog('begin', t.current), V(!1), ze(), he.save(!0));
             },
             onSupplies: () => dh(),
             resume:
@@ -1518,14 +1553,19 @@ function Home() {
                       n.constructing > 0 ? ` \xB7 ${n.constructing} rising` : '',
                     ],
                   }),
-                  (0, jsxRuntime.jsxs)('span', {
-                    children: [(0, jsxRuntime.jsx)('b', { children: n.plants }), ' plants'],
-                  }),
-                  (0, jsxRuntime.jsxs)('span', {
-                    children: [(0, jsxRuntime.jsx)('b', { children: n.animals }), ' animals'],
-                  }),
+                  // v18: plants and animals are free build's numbers.
+                  !inCampaign &&
+                    (0, jsxRuntime.jsxs)('span', {
+                      children: [(0, jsxRuntime.jsx)('b', { children: n.plants }), ' plants'],
+                    }),
+                  !inCampaign &&
+                    (0, jsxRuntime.jsxs)('span', {
+                      children: [(0, jsxRuntime.jsx)('b', { children: n.animals }), ' animals'],
+                    }),
                 ],
               }),
+              // v18: with Auto-collect on there is nothing to tap, so the button goes.
+              !t.current.autoCollect &&
               (0, jsxRuntime.jsxs)('button', {
                 className: 'collect-button',
                 disabled: n.ready < 1,
@@ -1864,7 +1904,7 @@ function Home() {
                         className: 'selected-chip',
                         children: [
                           (0, jsxRuntime.jsx)(Icon, { name: oa.icon, size: 17 }),
-                          (0, jsxRuntime.jsx)('strong', { children: oa.name }),
+                          (0, jsxRuntime.jsx)('strong', { children: shown(oa)[0] }),
                           (0, jsxRuntime.jsxs)('span', {
                             children: [
                               oa.materials
@@ -1892,11 +1932,24 @@ function Home() {
                       }),
                     ],
                   })
-                : (0, jsxRuntime.jsx)(
-                    'p',
-                    { className: 'island-notice', role: 'status', children: cn.text },
-                    cn.id,
-                  ),
+                : (() => {
+                    // v18: the notice line says what kind of message it is. A chapter's story comes with its
+                    // title in bold, warnings are marked, folio notes are quiet, and everything else is plain.
+                    let S = noticeKind(t.current, cn.text);
+                    return (0, jsxRuntime.jsxs)(
+                      'p',
+                      {
+                        className: `island-notice notice-${S.kind}`,
+                        role: 'status',
+                        children: [
+                          S.title && (0, jsxRuntime.jsx)('b', { children: S.title }),
+                          S.title ? ' ' : '',
+                          S.text,
+                        ],
+                      },
+                      cn.id,
+                    );
+                  })(),
           }),
           (0, jsxRuntime.jsxs)('div', {
             className: 'simulation-controls',
@@ -1974,7 +2027,7 @@ function Home() {
                     'aria-pressed': za,
                     'aria-label': 'Skip ahead until something needs you',
                     title:
-                      'Fast-forwards up to 30 days and stops when a building finishes, a threat appears, goals are met or an order is ready',
+                      'Fast-forwards up to 12 days and stops when a building finishes, a threat or flood is near, goals are met or an order is ready',
                     onClick: () => (za ? un('Skip ahead stopped.') : zg()),
                     children: [
                       (0, jsxRuntime.jsx)(Jl, { size: 16 }),
@@ -2322,7 +2375,7 @@ function Home() {
                 }),
                 (0, jsxRuntime.jsxs)('button', {
                   className: 'tab tab-market',
-                  'aria-label': 'Market and trade',
+                  'aria-label': 'Trade and the daily ledger',
                   onClick: () => {
                     (haptic(), Nt.tap(), ga(), l(!1), M('trade'), g(!0));
                   },
@@ -2331,7 +2384,7 @@ function Home() {
                       className: 'tab-icon',
                       children: (0, jsxRuntime.jsx)(Ed, { size: 23 }),
                     }),
-                    (0, jsxRuntime.jsx)('span', { className: 'tab-label', children: 'Market' }),
+                    (0, jsxRuntime.jsx)('span', { className: 'tab-label', children: 'Trade' }),
                   ],
                 }),
                 (0, jsxRuntime.jsxs)('button', {
@@ -2450,8 +2503,9 @@ function Home() {
                           (0, jsxRuntime.jsx)('p', {
                             children: {
                               high: 'The low bank is under water: buildings there stop work. River fishing +25%. Longships row far upstream, so a raid lands close.',
-                              normal:
-                                'The bank the river waters is the bank it floods: farms there bear 30% more, and stop for the three days of the spring flood.',
+                              normal: bankDryOn(t.current)
+                                ? `The low bank is mud until Day ${bankDryOn(t.current)}: farms there are re-sowing and bear nothing, other buildings on it work at half.`
+                                : 'The bank the river waters is the bank it floods. Farms there bear more than on any other ground, but lose the three days of the spring flood and four more re-sowing: more food over the year, and a hungry week each spring.',
                               low: 'River fishing \u221225%. Longships ground downstream, so raiders must march further.',
                               ice: 'No longship can row: no raids until the thaw. River fishing is half, through the ice.',
                             }[riverForecast(t.current).level],
@@ -2519,7 +2573,7 @@ function Home() {
                             (0, jsxRuntime.jsx)('b', { children: za ? 'Stop skipping' : 'Skip ahead' }),
                             (0, jsxRuntime.jsx)('small', {
                               children:
-                                'Up to 30 days. Stops when a building finishes, a threat appears, goals are met or an order is ready.',
+                                'Up to 12 days. Stops when a building finishes, a threat or flood is near, goals are met or an order is ready.',
                             }),
                           ],
                         }),
@@ -2854,7 +2908,7 @@ function Home() {
         children: (0, jsxRuntime.jsxs)(IslandDialogContent, {
           className: 'market-dialog',
           children: [
-            (0, jsxRuntime.jsx)(DialogTitle, { children: 'The island market' }),
+            (0, jsxRuntime.jsx)(DialogTitle, { children: 'Trade and stores' }),
             (0, jsxRuntime.jsx)(DialogDescription, {
               children: 'Trade surplus harvests for gold. Keep enough for upkeep and chapter deliveries.',
             }),
@@ -3157,7 +3211,7 @@ function Home() {
                 (0, jsxRuntime.jsxs)('li', {
                   children: [
                     (0, jsxRuntime.jsx)('b', { children: 'Trade and feed.' }),
-                    ' Sell surplus in the Market. Prices dip when you sell a lot at once and recover over a few days. Settlers eat every day, buildings need timber for repairs and winter needs firewood; the Daily ledger shows the balance.',
+                    ' Sell surplus under Trade. Prices dip when you sell a lot at once and recover over a few days. Settlers eat every day, buildings need timber for repairs and winter needs firewood; the Daily ledger shows the balance.',
                   ],
                 }),
                 (0, jsxRuntime.jsxs)('li', {
@@ -3189,7 +3243,7 @@ function Home() {
             (0, jsxRuntime.jsx)('p', {
               className: 'help-tip desktop-only',
               children:
-                'Keyboard: Space pauses \xB7 1\u20134 set speed \xB7 B Build \xB7 M Market \xB7 O Orders \xB7 J journal \xB7 R turns a building \xB7 Escape cancels.',
+                'Keyboard: Space pauses \xB7 1\u20134 set speed \xB7 B Build \xB7 M Trade \xB7 O Orders \xB7 J journal \xB7 R turns a building \xB7 Escape cancels.',
             }),
             (0, jsxRuntime.jsxs)('p', {
               className: 'session-note',
@@ -3543,6 +3597,27 @@ function Home() {
                   }),
               ],
             }),
+            // v18: two rarely used header buttons moved here, so the desktop header keeps six.
+            (0, jsxRuntime.jsxs)('div', {
+              className: 'settings-actions',
+              children: [
+                (0, jsxRuntime.jsx)('button', {
+                  type: 'button',
+                  onClick: () => {
+                    (Wc(!1), ga(), l(!1), O(!1), Be(!0));
+                  },
+                  children: 'Scenic view \xB7 hide the interface',
+                }),
+                (0, jsxRuntime.jsx)('button', {
+                  type: 'button',
+                  className: 'danger',
+                  onClick: () => {
+                    (Wc(!1), je(!0));
+                  },
+                  children: 'Start a new island\u2026',
+                }),
+              ],
+            }),
             (0, jsxRuntime.jsxs)('details', {
               className: 'credits',
               children: [
@@ -3802,7 +3877,7 @@ function Home() {
             .filter((Mt) => !Mt.done)
             .slice(0, 3),
           se = rl.from === 3 ? 350 : (S?.reward ?? 0),
-          ke = B.voice.startsWith('Ivo') ? 1 : B.voice.startsWith('Skipper') ? 2 : 0;
+          ke = B.voice.startsWith('Ivar') ? 1 : B.voice.startsWith('Skipper') ? 2 : 0;
         return (0, jsxRuntime.jsx)(Dialog, {
           open: !0,
           onOpenChange: (Mt) => {

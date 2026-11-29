@@ -27,47 +27,66 @@ import { df } from '../world/wildlife.js';
 import { announce, cellAt, nearby } from '../world/world.js';
 import { isExplored } from '../world/fog.js';
 import { knows } from './lore.js';
+import { DIFFICULTY, difficultyOf } from './difficulty.js';
+import { RIVER, fishesRiver, levelOnDay, onFloodplain, riverLevel } from '../world/river.js';
 
 var CHAPTERS = [
     {
       title: 'A foothold',
       period: 'The island crossing',
-      voice: 'Mara \xB7 expedition leader',
-      text: 'Around 985, twenty-five ships follow Erik the Red west from Iceland. A gale scatters the fleet, and ours is driven south to a wooded island no saga names. Twelve families wait with Skipper Elin while we find a safe harbor. Grow the first harvest and light the way home.',
-      hint: 'Build a farm, add a pond or river beside it, then collect 30 food. A farm waters its own patch at first; fresh water keeps it productive.',
+      voice: 'Thora \xB7 expedition leader',
+      text: 'Around 985, twenty-five ships follow Erik the Red west from Iceland. A gale scatters the fleet, and ours is driven south to a wooded island no saga names. Twelve families wait with Skipper Astrid while we find a safe harbor. Grow the first harvest and light the way home.',
+      hint: 'Build a farm near fresh water and collect 60 food. The river\u2019s low bank is the best farmland on the island, but the thaw floods it on Day 5 and takes whatever is still waiting in the farm.',
       reward: 80,
     },
     {
       title: 'Put down roots',
       period: 'The first woodland',
-      voice: 'Ivo \xB7 island forester',
+      voice: 'Ivar \xB7 island forester',
       text: 'We carried a carved roof beam from our old hall across the sea. I want our children to build their own. Tend this woodland, grow new trees, and cut only what the settlement can replace.',
-      hint: 'Prepare rich soil, plant three trees, and water them. Most trees need about two wet days to mature. Collect 20 timber from a nearby sawpit.',
+      hint: 'Prepare rich soil, plant three trees, and water them. Most trees need about two wet days to mature. Collect 40 timber from a nearby sawpit.',
       reward: 120,
     },
     {
       title: 'A place to belong',
       period: 'Before the fleet returns',
-      voice: 'Mara \xB7 expedition leader',
-      text: 'Elin\u2019s sail is on the horizon. We can still return east\u2014or make a promise here. Raise homes around a trading place, where strangers can become neighbors and every family has a place.',
-      hint: 'Build three longhouses and a trading place (it is in the Build menu). A quarry near boulders or a mountain will provide the 15 stone we need.',
+      voice: 'Thora \xB7 expedition leader',
+      text: 'Astrid\u2019s sail is on the horizon. We can still return east\u2014or make a promise here. Raise homes around a trading place, where strangers can become neighbors and every family has a place.',
+      hint: 'Build three longhouses and a trading place (it is in the Build menu). A quarry near boulders or a mountain will provide the 30 stone we need.',
       reward: 160,
     },
     {
       title: 'The lost fleet returns',
-      period: 'Fleet \xB7 by Day 30',
-      voice: 'Skipper Elin \xB7 the Wayfarer',
-      text: 'The fleet survived, but the northern gales are coming. On Day 30 I will attempt the passage. Let the waiting families see smoke from their own hearths\u2014and food enough to believe they can stay.',
-      hint: 'Stock the harbor with 60 food, 20 timber, and 15 stone. Keep three safe longhouses and three healthy mature trees. The fleet sails as soon as everything is ready, from Day 12, and no later than Day 30.',
+      period: 'Fleet \xB7 the last wait',
+      voice: 'Skipper Astrid \xB7 the Wayfarer',
+      text: 'The fleet survived, but the northern gales are coming and our water is low. I cannot hold the families at sea for long: the fleet clock shows the last day. After it, every passage I must turn back from, one family will give up and sail east. Let them see smoke from their own hearths\u2014and food enough to believe they can stay.',
+      hint: 'Stock the harbor with 150 food, 40 timber, and 20 stone. Keep three safe longhouses and three healthy mature trees. The fleet lands as soon as everything is ready, from Day 12. After the day on the fleet clock the charter gold stops, and each missed passage costs a family (two settlers), 60 gold of the landing gift and some of the arrivals\u2019 spirit.',
       reward: 350,
     },
     ...STORY_CHAPTERS,
   ],
-  FLEET_DELIVERY = { gold: 0, food: 60, timber: 20, stone: 15 };
-function safeCottages(e) {
+  // v18: the opening asks for more than a single day's output (60/20/15 before), and the deadline now costs.
+  FLEET_DELIVERY = { gold: 0, food: 150, timber: 40, stone: 20 },
+  FLEET_DEADLINE = 30,
+  /** What the landing is worth after `missed` passages turned back: settlers, gold and the arrivals' morale. */
+  fleetLanding = (missed) => ({
+    settlers: Math.max(6, 12 - 2 * missed),
+    gold: Math.max(110, 350 - 60 * missed),
+    morale: Math.max(60, 100 - 10 * missed),
+  });
+/** Floods that have come and gone since this chapter began (or since the last one that swept goods away). */
+function floodsWeathered(e) {
+  let t = Math.floor(e.time + 1e-8),
+    a = Math.max(Math.floor(e.story.levelStarted + 1e-8), e.frontier.sweptDay ?? 0, t - 400),
+    n = 0;
+  for (let r = a + 1; r <= t; r++) levelOnDay(e, r - 1) === 'high' && levelOnDay(e, r) !== 'high' && n++;
+  return n;
+}
+function safeCottages(e, where = () => !0) {
   return e.buildings.filter(
     (t) =>
       t.kind === 'cottage' &&
+      where(t) &&
       production(e, t).rate > 0 &&
       (() => {
         let a = cellAt(e, t.x, t.y);
@@ -106,26 +125,26 @@ function campaignObjectives(e, t = e.story.chapter) {
   if (t === 0)
     return [
       n('Build a barley farm', a('farm'), 1),
-      n('Freshwater tiles', e.cells.filter((u) => u.land && u.pond).length, 6),
-      n('Collect food', e.story.collected.food, 30),
+      // v18: "Freshwater tiles 6" was met before the first move on this island, so it is gone; 30 food became 60.
+      n('Collect food', e.story.collected.food, 60),
     ];
   if (t === 1)
     return [
       n('Healthy mature trees', matureTrees(e), 3),
       n('Build a sawpit', a('sawmill'), 1),
-      n('Collect timber', e.story.collected.timber, 20),
+      n('Collect timber', e.story.collected.timber, 40),
     ];
   if (t === 2)
     return [
       n('Build longhouses', a('cottage'), 3),
       n('Build a trading place', a('market'), 1),
-      n('Collect stone', e.story.collected.stone, 15),
+      n('Collect stone', e.story.collected.stone, 30),
     ];
   if (t === 3)
     return [
-      n('Food set aside', e.story.reserves.food, 60),
-      n('Timber set aside', e.story.reserves.timber, 20),
-      n('Stone set aside', e.story.reserves.stone, 15),
+      n('Food set aside', e.story.reserves.food, FLEET_DELIVERY.food),
+      n('Timber set aside', e.story.reserves.timber, FLEET_DELIVERY.timber),
+      n('Stone set aside', e.story.reserves.stone, FLEET_DELIVERY.stone),
       n('Safe longhouses', safeCottages(e), 3),
       n('Healthy mature trees', matureTrees(e), 3),
     ];
@@ -159,6 +178,13 @@ function campaignObjectives(e, t = e.story.chapter) {
       pollinators: e.animals.filter((u) => ['bee', 'butterfly'].includes(u.kind) && u.health > 0.5).length,
       freshwater: landCells(e).filter((u) => u.pond && u.toxicity < 0.2).length,
       housing: safeCottages(e) * 4,
+      // v18: four goals about the river's year (world/river.js), so that not every chapter is a count of buildings.
+      riverDocks: e.buildings.filter(
+        (u) => (u.kind === 'fishery' || u.kind === 'pier') && isBuilt(u) && fishesRiver(e, u.x, u.y) && production(e, u).rate > 0,
+      ).length,
+      dryHomes: safeCottages(e, (u) => !onFloodplain(e, u.x, u.y)),
+      dryFloods: floodsWeathered(e),
+      iceStores: riverLevel(e) === 'ice' ? Math.floor(e.wallet.food) : 0,
       trade: e.story.tradeGold,
       steadyFood: steadyHarvest(e, 'food'),
       calmDays: Math.max(
@@ -205,13 +231,16 @@ function storyEvent(e, t, a) {
     e.story.events.push({ day: Math.floor(e.time + 1e-8) + 1, title: t, text: a }),
     announce(e, `${t}. ${a}`));
 }
-function beginCampaign(e) {
+function beginCampaign(e, difficulty = 'steady') {
   e.story.started ||
     ((e.story.started = !0),
+    // v18: the chosen difficulty sets how long the fleet can wait (steady is not written, as in older saves).
+    DIFFICULTY[difficulty] && difficulty !== 'steady' && (e.story.difficulty = difficulty),
+    (e.story.convoyDay = difficultyOf(e).deadline),
     storyEvent(
       e,
       'Landfall',
-      'The Wayfarer sails for your harbor as soon as it is ready, by Day 30 at the latest. Give twelve settlers a home before the northern winter.',
+      `The Wayfarer lands as soon as your harbor is ready. Astrid can hold the twelve families at sea until Day ${difficultyOf(e).deadline}; after that they begin to give up. Give them a home.`,
     ),
     updateCampaign(e));
 }
@@ -255,6 +284,17 @@ function enterChapter(e) {
         `${a.title} gathers`,
         'Scouts report the rivals\u2019 full fleet. It will strike as the next threat. Muster the watch and form a shield line.',
       )),
+    // v18: the great storm tide (chapter 22) pushes the river over its low bank two days after it begins.
+    t.chapter === 21 &&
+      (() => {
+        let n = Math.floor(e.time + 1e-8) + 1;
+        ((e.frontier.surge = { from: n + 2, until: n + 2 + RIVER.surgeDays }),
+          storyEvent(
+            e,
+            'The storm tide is coming',
+            `On Day ${n + 2} the storm tide will push the river over its low bank for ${RIVER.surgeDays} days. Collect what waits there before it does.`,
+          ));
+      })(),
     t.chapter === 14)
   ) {
     let n = e.cells.filter(
@@ -275,8 +315,8 @@ function enterChapter(e) {
     (e.revision++,
       storyEvent(
         e,
-        'A barrel washed ashore',
-        'A cask of whale oil has leaked on an empty patch. Locate the spill from your journal and restore the soil.',
+        'Casks from the wreck',
+        'Casks of whale oil and tar from the wrecked knarr have burst on an open meadow. Find the patch from your journal and clear the ground.',
       ));
   }
 }
@@ -353,11 +393,17 @@ function stockHarbor(e) {
 }
 var hasLandmark = (e, t) => productionContext(e).landmarks.has(t),
   constructionRate = (e) => (hasLandmark(e, 'guildhall') ? 1.25 : 1) * councilEffects(e).construction,
+  // v18: the outpost's charter pays for thirty days. If the fleet has not landed by then the gold stops, so
+  // waiting is no longer a way to get rich.
+  charterLapsed = (e) =>
+    e.story.mode === 'campaign' && e.story.started && !e.story.settled && e.time + 1e-8 >= difficultyOf(e).deadline,
   charterRate = (e) =>
-    Math.max(
-      0,
-      (e.story.settled ? 8 : 6) + (hasLandmark(e, 'observatory') ? 4 : 0) + councilEffects(e).charter,
-    ),
+    charterLapsed(e)
+      ? 0
+      : Math.max(
+          0,
+          (e.story.settled ? 8 : 6) + (hasLandmark(e, 'observatory') ? 4 : 0) + councilEffects(e).charter,
+        ),
   tradeMultiplier = (e) => (hasLandmark(e, 'harbor') ? 1.25 : 1) * councilEffects(e).salePrice,
   buildingResource = (e) =>
     WORKSHOPS[e]?.resource ??
@@ -418,27 +464,34 @@ function updateCampaign(e) {
     !t.settled && t.chapter === 3 && a >= COMMISSION_START && campaignObjectives(e).every((l) => l.done);
   if (!t.settled && (a >= t.convoyDay || o))
     if (o) {
-      let l = a < t.convoyDay;
+      let l = a < t.convoyDay && !t.missed,
+        land = fleetLanding(t.missed);
       ((t.settled = !0),
         t.completed.push(3),
         (t.chapter = 4),
-        (t.population = 12),
+        (t.population = land.settlers),
+        (e.frontier.morale = Math.min(e.frontier.morale, land.morale)),
         enterChapter(e),
-        (e.wallet.gold += 350),
-        (e.earned += 350),
+        (e.wallet.gold += land.gold),
+        (e.earned += land.gold),
         storyEvent(
           e,
           l ? 'The Wayfarer arrives early' : 'The Wayfarer has arrived',
-          `${l ? 'Elin saw your harbor fires and sailed at once. ' : ''}Twelve settlers have a new home. +350 gold; charter income is now 8 gold per day. Keep building.`,
+          t.missed
+            ? `${land.settlers} settlers come ashore, weary: ${t.missed === 1 ? 'one family' : `${t.missed} families`} gave up the wait and sailed east. +${land.gold} gold; the charter pays again, 8 gold per day. Feed them well and their spirit will mend.`
+            : `${l ? 'Astrid saw your harbor fires and sailed at once. ' : ''}Twelve settlers have a new home. +350 gold; charter income is now 8 gold per day. Keep building.`,
         ));
-    } else
-      (t.missed++,
-        (t.convoyDay = a + 3),
-        storyEvent(
-          e,
-          'The fleet must wait',
-          `The village is not ready. The next passage is Day ${t.convoyDay}. Your island and reserved supplies are safe.`,
-        ));
+    } else {
+      t.missed++;
+      t.convoyDay = a + 3;
+      let land = fleetLanding(t.missed),
+        was = fleetLanding(t.missed - 1);
+      storyEvent(
+        e,
+        'The Wayfarer turns back',
+        `The village was not ready on Day ${a}. ${was.settlers > land.settlers ? 'One family has given up and sailed east: ' + land.settlers + ' settlers still wait.' : 'The families that remain will not leave, but their patience is spent.'} The landing gift is down to ${land.gold} gold, and the charter pays nothing until they land. Astrid tries again on Day ${t.convoyDay}.`,
+      );
+    }
 }
 function placementPreview(e, t, a, n, r = 0) {
   let o = CATALOG[t],
@@ -518,7 +571,7 @@ function placementPreview(e, t, a, n, r = 0) {
   )
     return c('Leave room between buildings');
   if (e.plants.some((m) => m.health > 0 && Math.hypot(m.x - a, m.y - n) < 1.1))
-    return c('Clear these plants first');
+    return c('Clear the plants first (Mending \u2192 Clear ground)');
   if (
     ['fishery', 'harbor', 'watermill', 'shipyard', 'pier'].includes(t) &&
     !nearby(e, a, n, 4, !1).some((m) => isWater(m) && (t !== 'watermill' || (m.land && m.pond)))
@@ -548,7 +601,7 @@ function cancelConstruction(e, t) {
   );
 }
 
-export { CHAPTERS, enterChapter, beginCampaign, buildingResource, campaignObjectives, cancelConstruction, chapterDelivery, charterRate, completeChapter, constructionRate, continueFreebuild, currentChapter, hasLandmark, placementPreview, stockHarbor, tradeMultiplier, updateCampaign,
+export { CHAPTERS, FLEET_DEADLINE, FLEET_DELIVERY, charterLapsed, fleetLanding, enterChapter, beginCampaign, buildingResource, campaignObjectives, cancelConstruction, chapterDelivery, charterRate, completeChapter, constructionRate, continueFreebuild, currentChapter, hasLandmark, placementPreview, stockHarbor, tradeMultiplier, updateCampaign,
   FINALE_TEXT,
   covenantFinale,
   openFreeBuild,

@@ -8,9 +8,11 @@ import {
   completeChapter,
   continueFreebuild,
   currentChapter,
+  fleetLanding,
   stockHarbor,
 } from '../progression/campaign.js';
 import { ACTS } from '../progression/chapters.js';
+import { DIFFICULTY } from '../progression/difficulty.js';
 import { COUNCIL_DECISIONS, choiceOf, decide, decisionForChapter } from '../progression/council.js';
 import { Character, Emblem } from './character.js';
 import { Ad, Er, I0, I4, Md, Nr, Ql, X4, qn } from './icons.js';
@@ -36,6 +38,7 @@ function CampaignPanel({
     g = chapterDelivery(t),
     v = c.chapter >= CHAPTERS.length,
     [M, w] = (0, React.useState)(null),
+    [diff, setDiff] = (0, React.useState)('steady'),
     y = M ?? p,
     [k, x] = (0, React.useState)(null),
     T = c.mode === 'campaign' ? decisionForChapter(c.chapter) : void 0,
@@ -50,7 +53,18 @@ function CampaignPanel({
     E = () => {
       (completeChapter(t), w(null), r(), n(!1));
     },
-    V = u.voice.startsWith('Ivo') ? 1 : u.voice.startsWith('Skipper') ? 2 : 0,
+    V = u.voice.startsWith('Ivar') ? 1 : u.voice.startsWith('Skipper') ? 2 : 0,
+    // v18: a chapter whose goals are met completes by itself after a moment (it used to wait for a tap on the
+    // quest card, and Skip ahead refused to run until then). The last chapter and commissions stay a choice.
+    auto = c.mode === 'campaign' && c.started && m && c.chapter !== 3 && c.chapter < CHAPTERS.length - 1,
+    latest = React.useRef(E);
+  ((latest.current = E),
+    React.useEffect(() => {
+      if (!auto) return;
+      let L = setTimeout(() => latest.current(), 900);
+      return () => clearTimeout(L);
+    }, [auto, c.chapter]));
+  let
     Z = Object.entries(g).filter(([, L]) => L > 0);
   return (0, jsxRuntime.jsxs)(jsxRuntime.Fragment, {
     children: [
@@ -183,10 +197,15 @@ function CampaignPanel({
                 (0, jsxRuntime.jsx)('span', {
                   children: c.settled
                     ? `${c.population} settlers \xB7 ${ACTS[p].title}`
-                    : `First fleet \xB7 Day ${c.convoyDay}`,
+                    : c.missed
+                      ? `${fleetLanding(c.missed).settlers} of 12 still wait \xB7 next try Day ${c.convoyDay}`
+                      : `First fleet \xB7 by Day ${c.convoyDay}`,
                 }),
                 !c.settled &&
-                  (0, jsxRuntime.jsxs)('b', { children: [Math.max(0, c.convoyDay - h), 'd left'] }),
+                  (0, jsxRuntime.jsxs)('b', {
+                    className: c.missed || c.convoyDay - h <= 5 ? 'is-late' : '',
+                    children: [Math.max(0, c.convoyDay - h), 'd left'],
+                  }),
               ],
             }),
           ],
@@ -228,7 +247,7 @@ function CampaignPanel({
             }),
             (0, jsxRuntime.jsx)('p', {
               children:
-                'Inspired by the Norse crossing of 985, when twenty-five ships sailed west with Erik the Red and only fourteen arrived, your fictional fleet must build a new home. Reunite by Day 30, endure four seasons, guard the harbor, and forge a covenant across 48 chapters.',
+                'Inspired by the Norse crossing of 985, when twenty-five ships sailed west with Erik the Red and only fourteen arrived, your fictional fleet must build a new home. Bring the fleet in before its families give up, endure four seasons, guard the harbor, and forge a covenant across 48 chapters.',
             }),
             (0, jsxRuntime.jsxs)('div', {
               className: 'briefing-forecast',
@@ -262,9 +281,32 @@ function CampaignPanel({
                 onClick: e.onResume,
                 children: [e.label, ' ', (0, jsxRuntime.jsx)(qn, { size: 18 })],
               }),
+            // v18: how hard the expedition is, chosen before it begins (progression/difficulty.js).
+            (0, jsxRuntime.jsxs)('div', {
+              className: 'difficulty-choice',
+              role: 'radiogroup',
+              'aria-label': 'Difficulty',
+              children: [
+                Object.entries(DIFFICULTY).map(([L, N]) =>
+                  (0, jsxRuntime.jsx)(
+                    'button',
+                    {
+                      type: 'button',
+                      role: 'radio',
+                      'aria-checked': diff === L,
+                      className: diff === L ? 'is-on' : '',
+                      onClick: () => setDiff(L),
+                      children: N.name,
+                    },
+                    L,
+                  ),
+                ),
+                (0, jsxRuntime.jsx)('small', { children: DIFFICULTY[diff].text }),
+              ],
+            }),
             (0, jsxRuntime.jsxs)('button', {
               className: `begin-expedition ${e ? 'secondary-begin' : ''}`,
-              onClick: o,
+              onClick: () => o(diff),
               children: [
                 e ? 'Begin a new expedition' : 'Begin expedition',
                 ' ',
@@ -467,7 +509,7 @@ function CampaignPanel({
                                 onClick: () => {
                                   (s(c.incident), n(!1));
                                 },
-                                children: [(0, jsxRuntime.jsx)(I0, { size: 17 }), 'Locate spill on island'],
+                                children: [(0, jsxRuntime.jsx)(I0, { size: 17 }), 'Locate the wreck on the island'],
                               }),
                             Z.length > 0 &&
                               (0, jsxRuntime.jsxs)('div', {
@@ -641,7 +683,7 @@ function CampaignPanel({
                         (0, jsxRuntime.jsx)('summary', { children: 'Weather & expedition log' }),
                         (0, jsxRuntime.jsx)('p', {
                           children:
-                            'Every season lasts 12 island days: spring rain, summer dry spells, autumn leaves and winter snow. After the first arrival, food, guard pay and winter fuel are consumed daily. Threats give at least three days of warning in Army & seasons. Chapters 18 and 22 still bring four-day weather challenges. A lighthouse reduces storm disruption. Missed fleet dates retry after three days without losing your island.',
+                            'Every season lasts 12 island days: spring rain, summer dry spells, autumn leaves and winter snow. After the first arrival, food, guard pay and winter fuel are consumed daily. Threats give at least three days of warning in Army & seasons. Chapters 18 and 22 still bring four-day weather challenges. A fire-tower reduces storm disruption. Missed fleet dates retry after three days without losing your island.',
                         }),
                         c.events
                           .slice(-12)

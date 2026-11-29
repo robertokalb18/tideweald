@@ -39,3 +39,7 @@ New rules from Milestone 1:
 - v17.1: sizes of plants, animals and map decor live in `render/scale.js` (a leaf) and are held to the proportion
   rules in `docs/SCALE.md` by `tests/scale.test.js`. After changing a sprite sheet or rectangle, re-run
   `tools/measure-sprites.py`. Do not give a new sprite a size anywhere else.
+- v18 (`docs/V18.md`): difficulty lives in `progression/difficulty.js` (a leaf; saved as story.difficulty, absent means
+  steady). The campaign test names every chapter goal and council decision changed since v16.11 (`V18_GOALS`,
+  `V18_ADDED`, `V18_COUNCIL`); change chapters only that way. In the campaign, Clear ground must not change
+  terrain or remove buildings.

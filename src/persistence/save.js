@@ -121,6 +121,7 @@ var gt = z.number().finite().min(0).max(1e12),
       battle: BATTLE.optional(),
       // v17: high water out of season, from a River flood threat (day numbers).
       surge: z.object({ from: xe, until: xe }).optional(),
+      sweptDay: xe.optional(),
       // Milestone 7: the Red Sail jarl.
       rival: z
         .object({
@@ -305,6 +306,7 @@ var SaveSchema = z.object({
     collected: Ji,
     reserves: Ji,
     convoyDay: xe,
+    difficulty: z.enum(['gentle', 'hard']).optional(),
     missed: xe,
     settled: z.boolean(),
     events: z.array(z.object({ day: xe, title: z.string().max(200), text: z.string().max(1e3) })).max(60),

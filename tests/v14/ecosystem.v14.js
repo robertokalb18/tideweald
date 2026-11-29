@@ -217,7 +217,8 @@ test("a complete expedition can be earned through play; chapters and reserves ca
   put("cottage", 35.5, 40.5);
   put("cottage", 34.5, 42.5);
   put("market", 31.5, 43.5);
-  advanceWorld(w, 2);
+  // Adapted for v18: chapter 3 now asks for 30 stone (15 in v14), which takes this quarry a third day.
+  advanceWorld(w, 3);
   collectGoods(w);
   assert.equal(completeChapter(w), true);
   const before = { ...w.wallet };

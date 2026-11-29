@@ -108,6 +108,8 @@ function step(e, t) {
     let A = t;
     // v17: a building standing in the flood does nothing, and the water takes what it held.
     if (isFlooded(e, b)) {
+      // v18: remember the day goods were last swept away (a chapter goal asks for a flood without loss).
+      b.stored > 0.5 && (e.frontier.sweptDay = Math.floor(e.time + 1e-8) + 1);
       b.stored = 0;
       continue;
     }

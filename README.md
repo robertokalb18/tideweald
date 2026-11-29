@@ -115,3 +115,11 @@ before-and-after table and what resizing cannot fix: `docs/SCALE.md`.
 
 The longhouse is the first card in the Build menu, and finished buildings are drawn a little more colourful
 (30% more saturation, on the map and on their cards).
+
+## v18: acting on the review
+
+Every critique in the magazine-style review of v17.2.2 was acted on, or left with a reason. The first act has
+stakes (the fleet deadline costs families, the charter stops paying, surplus food spoils), the flood leaves
+mud, the campaign's Build menu is a settler's menu, the setting's anachronisms are renamed and the cross is
+painted off the rune stone and hof, two council decisions come in the first act, and there is a difficulty
+choice. Point by point: `docs/V18.md`.

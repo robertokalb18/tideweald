@@ -6,7 +6,11 @@
 //                                   fishing is at its best; longships row far upstream, so raids land close.
 //   low water   (summer day 10 – autumn day 1)   fishing slows; longships ground downstream, so raids land far.
 //   ice         (winter days 3–12)  no longship can row: no raids; fishing is half (through the ice).
-// The bank that floods is the bank the river waters: farms there bear 30% more (silt), at the price of the flood.
+// The bank that floods is the bank the river waters: it is the wettest ground on the island, and the silt adds a
+// tenth more for farms (30% in v17, when the flood cost only three idle days), at the price of the flood.
+// v18: the flood also costs something after it falls. For four days the bank is mud: farms there must re-sow and
+// bear nothing, and other buildings on it work at half. A bank farm still ends the year about a fifth ahead of
+// one just off the bank, with a hungry week every spring: more food, or steadier food (tests/river.test.js).
 // A "River flood" threat brings two more days of high water out of season (frontier.surge).
 //
 // Nothing here is saved except that surge: the level is a function of island time, so a reload, a skip ahead
@@ -24,11 +28,12 @@ export const RIVER_YEAR = [
 export const RIVER = {
   plain: 2.3, // tiles from the river that flood (and that its silt enriches)
   reach: 4.2, // tiles within which a fishing dock or pier fishes the river
-  silt: 1.3, // farms on the floodplain
+  silt: 1.1, // farms on the floodplain (on top of the wet ground itself)
   fishing: { high: 1.25, normal: 1, low: 0.75, ice: 0.5 },
   landing: { high: { min: 5, ideal: 9 }, normal: { min: 9, ideal: 16 }, low: { min: 18, ideal: 26 } },
   warnDays: 2,
   surgeDays: 2,
+  dryDays: 4, // days after high water in which the low bank is mud
 };
 /** Buildings made for the water: they do not flood. */
 export const WATERSIDE = new Set(['fishery', 'pier', 'harbor', 'shipyard', 'watermill']);
@@ -42,12 +47,19 @@ const surgeOn = (w, dayIndex) => {
   const s = w.frontier?.surge;
   return !!s && dayIndex >= s.from - 1 && dayIndex < s.until - 1; // surge days are 1-based day numbers
 };
+// v18: two council decisions change the river (progression/council.js, 'weirs'). Read from the save's own
+// decisions so this module keeps its two leaf imports.
+const councilChose = (w, id) => w.story?.decisions?.find((d) => d.id === id)?.choice;
+/** How many days the low bank stays mud after a flood. */
+export const dryDays = (w) => (councilChose(w, 'weirs') === 'b' ? 2 : RIVER.dryDays);
+
 /** The level on a whole day (dayIndex = floor(island time)). */
 export function levelOnDay(w, dayIndex) {
   if (!riverActive(w)) return 'normal';
   if (surgeOn(w, dayIndex)) return 'high';
-  const d = ((dayIndex % YEAR_DAYS) + YEAR_DAYS) % YEAR_DAYS;
-  for (const p of RIVER_YEAR) if (d >= p.from && d < p.to) return p.level;
+  const d = ((dayIndex % YEAR_DAYS) + YEAR_DAYS) % YEAR_DAYS,
+    longer = councilChose(w, 'weirs') === 'a' ? 1 : 0; // weirs hold every flood a day longer
+  for (const p of RIVER_YEAR) if (d >= p.from && d < p.to + (p.level === 'high' ? longer : 0)) return p.level;
   return 'normal';
 }
 export const riverLevel = (w, time = w.time) => levelOnDay(w, Math.floor(time + 1e-8));
@@ -71,12 +83,17 @@ export function riverForecast(w) {
 
 /** How strongly to draw each state, 0–1, easing in and out over a quarter of a day. */
 export function riverAmounts(w) {
-  const out = { high: 0, low: 0, ice: 0 };
+  const out = { high: 0, low: 0, ice: 0, mud: 0 };
   if (!riverActive(w)) return out;
   const t = w.time,
     today = Math.floor(t + 1e-8),
     level = levelOnDay(w, today);
-  if (level === 'normal') return out;
+  if (level === 'normal') {
+    // The mud left by the flood fades as the bank dries.
+    const dry = bankDryOn(w);
+    if (dry) out.mud = Math.max(0.15, Math.min(1, (dry - 1 - t) / dryDays(w) + 0.15));
+    return out;
+  }
   let a = today,
     b = today + 1;
   while (a > today - YEAR_DAYS && levelOnDay(w, a - 1) === level) a--;
@@ -124,6 +141,19 @@ const bit = (w, x, y, b) => {
 export const onFloodplain = (w, x, y) => bit(w, x, y, 2);
 export const fishesRiver = (w, x, y) => bit(w, x, y, 4);
 
+/**
+ * The first day (1-based) on which the low bank is dry again after a flood, or 0 when it is not drying now.
+ * Like the level, worked out from the calendar: nothing is saved.
+ */
+export function bankDryOn(w) {
+  if (!riverActive(w)) return 0;
+  const today = Math.floor(w.time + 1e-8);
+  if (levelOnDay(w, today) === 'high') return 0;
+  const n = dryDays(w);
+  for (let back = 1; back <= n; back++) if (levelOnDay(w, today - back) === 'high') return today - back + n + 2;
+  return 0;
+}
+
 /** A building standing in the flood right now. */
 export const isFlooded = (w, b) =>
   !WATERSIDE.has(b.kind) && riverLevel(w) === 'high' && onFloodplain(w, b.x, b.y);
@@ -137,6 +167,11 @@ export function riverEffect(w, kind, x, y, preview = false) {
     const f = riverForecast(w);
     if (level === 'high' && !preview)
       return { factor: 0, note: `Flooded \xB7 the river falls on Day ${f.until}`, flooded: true };
+    const dry = preview ? 0 : bankDryOn(w);
+    if (dry)
+      return kind === 'farm'
+        ? { factor: 0, note: `Re-sowing after the flood \xB7 bears again on Day ${dry}`, plain: true, drying: true }
+        : { factor: 0.5, note: `Drying out after the flood \xB7 half work until Day ${dry}`, plain: true, drying: true };
     const flood = `under water at high water (next: Day ${nextHigh(w)})`;
     return kind === 'farm'
       ? { factor: RIVER.silt, note: `River silt +${Math.round((RIVER.silt - 1) * 100)}% \xB7 ${flood}`, plain: true }
@@ -169,15 +204,18 @@ export const raidWater = (w, dueDay) => {
 export const raidPossible = (w, dueDay) => levelOnDay(w, dueDay - 1) !== 'ice';
 
 const MESSAGES = {
-  warn: (day) => [
+  warn: (day, days = 3) => [
     'The river is rising',
-    `The thaw is coming down from the hills. On Day ${day} the river will cover its low bank for three days. Whatever stands there will stop work and lose what it holds, so collect it first. The longships ride high water: a raid then lands close.`,
+    `The thaw is coming down from the hills. On Day ${day} the river will cover its low bank for ${['no', 'one', 'two', 'three', 'four', 'five'][days] ?? days} days. Whatever stands there will stop work and lose what it holds, so collect it first, and the bank stays mud for four days after. The longships ride high water: a raid then lands close.`,
   ],
   high: (until) => [
     'The river is over its banks',
-    `The low bank is under water until Day ${until}. Fishing docks and piers are built for it, and the fish are running. When it falls it leaves silt: farms on that bank bear a third more.`,
+    `The low bank is under water until Day ${until}. Fishing docks and piers are built for it, and the fish are running. When it falls it leaves silt: farms on that bank must re-sow, then bear better than any other ground.`,
   ],
-  fallen: () => ['The river has fallen', 'The water is back in its bed, and the low bank is dark with silt.'],
+  fallen: (dry) => [
+    'The river has fallen',
+    `The water is back in its bed and the low bank is mud. Farms there are re-sowing and bear again on Day ${dry}; other buildings on the bank work at half until then.`,
+  ],
   low: (until) => [
     'Low water',
     `The river runs thin until Day ${until}. Fishing slows, and longships ground far downstream: raiders must march further to reach us.`,
@@ -206,10 +244,19 @@ export function stepRiver(w, dt, say) {
     if (now === 'high') say(...MESSAGES.high(f.until));
     else if (now === 'low') say(...MESSAGES.low(f.until));
     else if (now === 'ice') say(...MESSAGES.ice(f.until));
-    else if (was === 'high') say(...MESSAGES.fallen());
+    else if (was === 'high') say(...MESSAGES.fallen(bankDryOn(w)));
     else if (was === 'ice') say(...MESSAGES.thaw());
   } else if (ahead === 'high' && now !== 'high' && levelOnDay(w, today + RIVER.warnDays - 1) !== 'high')
-    say(...MESSAGES.warn(today + RIVER.warnDays + 1));
+    say(
+      ...MESSAGES.warn(
+        today + RIVER.warnDays + 1,
+        (() => {
+          let n = 0;
+          while (n < 12 && levelOnDay(w, today + RIVER.warnDays + n) === 'high') n++;
+          return n;
+        })(),
+      ),
+    );
 }
 
 /**
@@ -233,6 +280,8 @@ export function riverHeadline(w) {
   if (f.level === 'high') return `Flood \xB7 ${days(f.next.inDays)}`;
   if (f.level === 'ice') return `Ice \xB7 ${days(f.next.inDays)}`;
   if (f.level === 'low') return `Low \xB7 ${days(f.next.inDays)}`;
+  const dry = bankDryOn(w);
+  if (dry) return `Mud \xB7 ${days(dry - 1 - Math.floor(w.time + 1e-8))}`;
   if (f.event.inDays <= 3) return `${{ high: 'Flood', low: 'Low', ice: 'Ice' }[f.event.level]} in ${days(f.event.inDays)}`;
   return '';
 }
@@ -244,6 +293,8 @@ export function riverLine(w) {
   if (f.level === 'high') return `River in flood until Day ${f.until}`;
   if (f.level === 'ice') return `River frozen until Day ${f.until}`;
   if (f.level === 'low') return `Low water until Day ${f.until}`;
+  const dry = bankDryOn(w);
+  if (dry) return `River fallen \xB7 the low bank is mud until Day ${dry}`;
   return `River steady \xB7 ${{ high: 'flood', low: 'low water', ice: 'ice' }[f.event.level]} on Day ${f.event.day}`;
 }
 

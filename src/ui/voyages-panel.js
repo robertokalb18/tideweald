@@ -14,7 +14,7 @@ export function VoyagesPanel({ world, onChange }) {
       h('h3', { children: fleet ? `Knarrs: ${fleet - out.length} in harbor, ${out.length} at sea` : 'No knarrs yet' }),
       h('p', {
         children:
-          'Learn Knarr building (Lore, tier III) and finish a merchant harbor: each harbor can send one knarr at a time. The cargo leaves now; the knarr comes home with silver after the voyage.',
+          'Learn Knarr building (Lore, tier III) and finish a knarr harbor: each harbor can send one knarr at a time. The cargo leaves now; the knarr comes home with silver after the voyage.',
       }),
       ...out.map((v, i) =>
         h('p', { className: 'voyage-out', children: `At sea: ${ROUTE_BY_ID[v.route].name}, home on Day ${v.back}.` }, `out${i}`),

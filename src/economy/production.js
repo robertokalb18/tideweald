@@ -3,7 +3,7 @@ import { WORKSHOPS } from './workshops.js';
 import { CHAINS, GOODS, SUPPLY_RANGE, goodsBonus, islandGoods, supplyOf } from './chains.js';
 import { TIERS, houseNeeds, houseRent, houseResidents, nextNeed } from './needs.js';
 import { knows } from '../progression/lore.js';
-import { riverEffect } from '../world/river.js';
+import { fishesRiver, riverEffect } from '../world/river.js';
 import { DEFENSE_ITEMS, moraleMultiplier } from '../military/frontier.js';
 import { buildingResource, charterRate, hasLandmark, tradeMultiplier } from '../progression/campaign.js';
 import { councilEffects } from '../progression/council.js';
@@ -192,6 +192,12 @@ function production(e, t, a = !1) {
   let river = riverEffect(e, t.kind, t.x, t.y, a);
   if (river.flooded) return { ...o, resource: u, rate: 0, reason: river.note, flooded: !0, plain: !0 };
   c > 0 && river.factor !== 1 && ((c *= river.factor), d === 'Working' && river.note && (d = river.note));
+  // v18: the council's weirs (progression/council.js) add to what river docks catch, in every season.
+  c > 0 &&
+    (t.kind === 'fishery' || t.kind === 'pier') &&
+    councilEffects(e).riverFish !== 1 &&
+    fishesRiver(e, t.x, t.y) &&
+    (c *= councilEffects(e).riverFish);
   d === 'Working' && river.plain && (d = river.note);
   // Milestone 4: chains. A chain workshop without a supplier nearby works at half rate; boats and tools
   // from supplied workshops raise fishing, farming, sawing and quarrying.
@@ -260,7 +266,7 @@ function collectGoods(e, t = !1) {
           ? `Collected ${Object.entries(a)
               .filter(([, r]) => r > 0)
               .map(([r, o]) => `${o} ${r}`)
-              .join(', ')}. Trade goods in the Market for gold.`
+              .join(', ')}. Sell goods under Trade for gold.`
           : 'Nothing ready yet. Let time pass while your settlement produces goods.',
       ),
     a

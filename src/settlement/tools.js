@@ -50,7 +50,7 @@ function addItem(e, t, a, n, r = 0) {
   let u = c.cost;
   if (e.wallet.gold < u)
     return s(
-      `Not enough gold. ${o.name} costs ${o.cost}; you have ${Math.floor(e.wallet.gold)}. Collect and trade goods in the Market.`,
+      `Not enough gold. ${o.name} costs ${o.cost}; you have ${Math.floor(e.wallet.gold)}. Collect goods and sell them under Trade.`,
     );
   let d =
       BUILDING_SIZES[t]?.radius ??
@@ -103,7 +103,7 @@ function addItem(e, t, a, n, r = 0) {
     if (l.pond || l.rock || l.elevation > 12) return s('Buildings need flat, dry ground.');
     if (m) return s('Leave a little more room between buildings.');
     if (e.plants.some((p) => p.health > 0 && Math.hypot(p.x - a, p.y - n) < 1.1))
-      return s('Clear these plants before building here.');
+      return s('Clear these plants first: Build \u2192 Mending \u2192 Clear ground, or pick a spot without plants.');
     if (
       ['fishery', 'harbor', 'watermill', 'shipyard', 'pier'].includes(t) &&
       !nearby(e, a, n, 4, !1).some((p) => isWater(p) && (t !== 'watermill' || (p.land && p.pond)))
@@ -331,11 +331,15 @@ function addItem(e, t, a, n, r = 0) {
       t === 'erase')
     ) {
       ((e.plants = e.plants.filter((g) => Math.hypot(g.x - a, g.y - n) > 1.8)),
-        (e.animals = e.animals.filter((g) => Math.hypot(g.x - a, g.y - n) > 1.8)),
-        (e.buildings = e.buildings.filter((g) => Math.hypot(g.x - a, g.y - n) > 1.8)),
-        (e.features = e.features.filter((g) => Math.hypot(g.x - a, g.y - n) > 2.4)));
-      for (let g of nearby(e, a, n, 2.5))
-        ((g.rock = !1), (g.pond = !1), (g.waterType = null), (g.elevation = 0), (g.road = !1), (g.fire = 0));
+        (e.animals = e.animals.filter((g) => Math.hypot(g.x - a, g.y - n) > 1.8)));
+      // v18: in the campaign this is a settler's "Clear ground": it fells and clears what grows and roams there,
+      // and leaves buildings (they have Demolish, with its refund), water, rock and hills alone.
+      if (e.story.mode !== 'campaign') {
+        ((e.buildings = e.buildings.filter((g) => Math.hypot(g.x - a, g.y - n) > 1.8)),
+          (e.features = e.features.filter((g) => Math.hypot(g.x - a, g.y - n) > 2.4)));
+        for (let g of nearby(e, a, n, 2.5))
+          ((g.rock = !1), (g.pond = !1), (g.waterType = null), (g.elevation = 0), (g.road = !1), (g.fire = 0));
+      }
     }
     announce(
       e,
@@ -343,7 +347,9 @@ function addItem(e, t, a, n, r = 0) {
         ? 'Tanner\u2019s vat placed. Its taint will seep into nearby ground.'
         : t === 'cleanup'
           ? 'Spills and waste removed. The lingering taint takes time to fade.'
-          : `${o.name} added. ${o.description}`,
+          : t === 'erase' && e.story.mode === 'campaign'
+            ? 'Ground cleared. You can build here now.'
+            : `${o.name} added. ${o.description}`,
     );
   }
   e.wallet.gold -= u;

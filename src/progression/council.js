@@ -1,20 +1,58 @@
 // Recovered from the Tideweald v16.11 build. Module: progression/council
 
 var COUNCIL_DECISIONS = [
+    // v18: two decisions in the first act, so the council is not silent until chapter 19. Both are about the
+    // river's year and the raids that ride it (docs/DIRECTION.md, pillars 1 and 3).
+    {
+      id: 'watch',
+      chapter: 5,
+      title: 'The watch on the river',
+      voice: 'Skipper Astrid \xB7 harbor watch',
+      prompt:
+        'The Red Sails row up the river on high water. We can keep a watch-fire on the river mouth every night of the year, or put every hand to the fields and trust the walls when they come.',
+      options: {
+        a: {
+          title: 'Keep the watch-fire',
+          effect: 'Raids that come on high water land as far off as on steady water. The fire costs the charter 1 gold a day.',
+        },
+        b: {
+          title: 'Every hand to the fields',
+          effect: 'Farms produce 10% more; raids are 10% stronger.',
+        },
+      },
+    },
+    {
+      id: 'weirs',
+      chapter: 9,
+      title: 'Weirs or ditches',
+      voice: 'Ivar \xB7 keeper of the woods',
+      prompt:
+        'The thaw brings the fish up the river. We could stake weirs across it and take them as they come. Or we dig ditches along the low bank, so the flood drains away as fast as it came.',
+      options: {
+        a: {
+          title: 'Stake the weirs',
+          effect: 'Docks and piers on the river catch 25% more all year, but the weirs hold the water: every flood lasts a day longer.',
+        },
+        b: {
+          title: 'Dig the ditches',
+          effect: 'After a flood the low bank is dry in two days instead of four.',
+        },
+      },
+    },
     {
       id: 'market',
       chapter: 18,
-      title: 'The market charter',
-      voice: 'Skipper Elin \xB7 traders\u2019 council',
+      title: 'The trading law',
+      voice: 'Skipper Astrid \xB7 traders\u2019 council',
       prompt:
-        'The neighboring crews will trade with us, but on whose terms? The craftsmen want a guild law; the boat crews want open scales.',
+        'The neighboring crews will trade with us, but on whose terms? The craftsmen want a craft law; the boat crews want open scales.',
       options: {
         a: {
           title: 'Open scales',
           effect: 'Sale prices +10%, and buyers absorb 50% more before prices dip.',
         },
         b: {
-          title: 'A guild law',
+          title: 'A craft law',
           effect: 'Workshops produce 15% more; each working workshop pays 1 gold a day in dues.',
         },
       },
@@ -23,7 +61,7 @@ var COUNCIL_DECISIONS = [
       id: 'stores',
       chapter: 27,
       title: 'Sharing the stores',
-      voice: 'Mara \xB7 council of the valleys',
+      voice: 'Thora \xB7 council of the valleys',
       prompt:
         'Coast and valleys must agree how grain is kept. One common granary, or every family its own plot and loft?',
       options: {
@@ -39,7 +77,7 @@ var COUNCIL_DECISIONS = [
       id: 'timber',
       chapter: 30,
       title: 'The shipbuilder\u2019s offer',
-      voice: 'Ivo \xB7 keeper of the woods',
+      voice: 'Ivar \xB7 keeper of the woods',
       prompt:
         'The shipbuilder offers iron saws and wedges for our timber. Faster work, but the woods will feel it.',
       options: {
@@ -57,7 +95,7 @@ var COUNCIL_DECISIONS = [
       id: 'redsail',
       chapter: 32,
       title: 'Answer to the Red Sails',
-      voice: 'Skipper Elin \xB7 harbor watch',
+      voice: 'Skipper Astrid \xB7 harbor watch',
       prompt: 'The Red Sail captain offers to spare us for a yearly toll. Do we pay, or build walls?',
       options: {
         a: {
@@ -74,7 +112,7 @@ var COUNCIL_DECISIONS = [
       id: 'council',
       chapter: 36,
       title: 'Who sits at the council',
-      voice: 'Mara \xB7 council of shores',
+      voice: 'Thora \xB7 council of shores',
       prompt:
         'The delegates ask who should hold the seats: the master craftsmen, or one elder from every family?',
       options: {
@@ -89,7 +127,7 @@ var COUNCIL_DECISIONS = [
       id: 'water',
       chapter: 40,
       title: 'Water rights',
-      voice: 'Ivo \xB7 keeper of the woods',
+      voice: 'Ivar \xB7 keeper of the woods',
       prompt: 'The wells are failing. Dig deep wells for the fields, or dike the marsh for fish ponds?',
       options: {
         a: { title: 'Deep wells', effect: 'Farms never lose more than 20% to dry soil or drought.' },
@@ -100,7 +138,7 @@ var COUNCIL_DECISIONS = [
       id: 'winter',
       chapter: 42,
       title: 'The winter law',
-      voice: 'Mara \xB7 village council',
+      voice: 'Thora \xB7 village council',
       prompt: 'This winter the stores must last. Strict rations, or open hearths so nobody sits in the cold?',
       options: {
         a: { title: 'Strict rations', effect: 'Settlers eat 20% less; morale recovers half as fast.' },
@@ -114,7 +152,7 @@ var COUNCIL_DECISIONS = [
       id: 'legacy',
       chapter: 46,
       title: 'What we leave behind',
-      voice: 'Mara \xB7 keeper of the charter',
+      voice: 'Thora \xB7 keeper of the charter',
       prompt:
         'The charter allows one last great work. A school for the children, or an infirmary for the hard years?',
       options: {
@@ -142,15 +180,17 @@ function computeEffects(e) {
     workshopDues: t('market') === 'b' ? 1 : 0,
     spoilage: t('stores') === 'a' ? 0.5 : 1,
     foodUpkeep: (t('stores') === 'a' ? 1.1 : 1) * (t('winter') === 'a' ? 0.8 : 1),
-    farmRate: t('stores') === 'b' ? 1.15 : 1,
+    farmRate: (t('stores') === 'b' ? 1.15 : 1) * (t('watch') === 'b' ? 1.1 : 1),
+    riverFish: t('weirs') === 'a' ? 1.25 : 1,
+    riverWatch: t('watch') === 'a',
     extractRate: t('timber') === 'a' ? 1.25 : 1,
     treeGrowth: t('timber') === 'b' ? 1.25 : 1,
     wildlife: t('timber') === 'b' ? 2 : 1,
     moraleGain: (t('timber') === 'a' ? -1 : 0) + (t('winter') === 'b' ? 2 : 0),
     moraleGainScale: t('winter') === 'a' ? 0.5 : 1,
     structureDefense: t('redsail') === 'a' ? 1.5 : 1,
-    raidStrength: t('redsail') === 'b' ? 0.75 : 1,
-    charter: (t('redsail') === 'b' ? -2 : 0) + (t('legacy') === 'a' ? 4 : 0),
+    raidStrength: (t('redsail') === 'b' ? 0.75 : 1) * (t('watch') === 'b' ? 1.1 : 1),
+    charter: (t('redsail') === 'b' ? -2 : 0) + (t('legacy') === 'a' ? 4 : 0) + (t('watch') === 'a' ? -1 : 0),
     construction: t('council') === 'a' ? 1.2 : 1,
     moraleFloor: t('council') === 'b' ? 80 : 0,
     dryFloor: t('water') === 'a' ? 0.8 : 0,
