@@ -13,6 +13,7 @@ var MUSIC_TRACKS = [
     scoring: 'Original harmony \xB7 4 independent voices',
     scoreUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1691',
     license: 'Public domain edition',
+    midi: true,
   },
   {
     id: 'el-grillo',
@@ -22,6 +23,7 @@ var MUSIC_TRACKS = [
     scoring: 'Original harmony \xB7 4 independent voices',
     scoreUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=339',
     license: 'Public domain edition',
+    midi: true,
   },
   {
     id: 'belle',
@@ -31,6 +33,7 @@ var MUSIC_TRACKS = [
     scoring: 'Original harmony \xB7 4 independent voices',
     scoreUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1',
     license: 'Public domain edition',
+    midi: true,
   },
   {
     id: 'saltarello',
@@ -40,6 +43,7 @@ var MUSIC_TRACKS = [
     scoring: 'Original chordal writing',
     scoreUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=110',
     license: 'Public domain edition',
+    midi: true,
   },
   {
     id: 'tmeiskin',
@@ -49,6 +53,7 @@ var MUSIC_TRACKS = [
     scoring: 'Original harmony \xB7 4 independent voices',
     scoreUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1734',
     license: 'Public domain edition',
+    midi: true,
   },
   {
     id: 'unquiet-thoughts',
@@ -58,6 +63,7 @@ var MUSIC_TRACKS = [
     scoring: 'Original harmony \xB7 4 independent voices',
     scoreUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=21',
     license: 'Public domain edition',
+    midi: true,
   },
   {
     id: 'bonne-heure',
@@ -67,6 +73,7 @@ var MUSIC_TRACKS = [
     scoring: 'Original harmony \xB7 4 independent voices',
     scoreUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=198',
     license: 'Public domain edition',
+    midi: true,
   },
   {
     id: 'pavan-two',
@@ -76,6 +83,7 @@ var MUSIC_TRACKS = [
     scoring: 'Original chordal writing',
     scoreUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=24',
     license: 'Public domain edition',
+    midi: true,
   },
   {
     id: 'amor',
@@ -85,6 +93,7 @@ var MUSIC_TRACKS = [
     scoring: 'Original harmony \xB7 3 independent voices',
     scoreUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1903',
     license: 'CC BY 4.0',
+    midi: true,
   },
   {
     id: 'beata',
@@ -94,6 +103,7 @@ var MUSIC_TRACKS = [
     scoring: 'Original harmony \xB7 3 independent voices',
     scoreUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1904',
     license: 'CC BY 4.0',
+    midi: true,
   },
   {
     id: 'pesci',
@@ -103,6 +113,7 @@ var MUSIC_TRACKS = [
     scoring: 'Original harmony \xB7 3 independent voices',
     scoreUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1909',
     license: 'CC BY 4.0',
+    midi: true,
   },
   {
     id: 'vago-monte',
@@ -112,6 +123,7 @@ var MUSIC_TRACKS = [
     scoring: 'Original harmony \xB7 3 independent voices',
     scoreUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1910',
     license: 'CC BY 4.0',
+    midi: true,
   },
   {
     id: 'volentier',
@@ -121,6 +133,7 @@ var MUSIC_TRACKS = [
     scoring: 'Original harmony \xB7 3 independent voices',
     scoreUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1914',
     license: 'CC BY 4.0',
+    midi: true,
   },
   {
     id: 'nuz-my-dzis',
@@ -130,6 +143,7 @@ var MUSIC_TRACKS = [
     scoring: 'Original harmony \xB7 3 independent voices',
     scoreUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=856',
     license: 'Public domain edition',
+    midi: true,
   },
   {
     id: 'o-nata-lux',
@@ -139,6 +153,7 @@ var MUSIC_TRACKS = [
     scoring: 'Original harmony \xB7 5 independent voices',
     scoreUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=949',
     license: 'Public domain edition',
+    midi: true,
   },
   {
     id: 'silver-swan',
@@ -229,6 +244,182 @@ var MUSIC_TRACKS = [
     scoring: 'Original harmony \xB7 3 independent voices',
     scoreUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1926',
     license: 'CC BY 4.0',
+  },
+  {
+    id: 'polska-norrbotten',
+    title: 'Polska from Norrbotten',
+    mood: 'Swedish folk dance · Traditioner af Swenska Folk-Dansar, 1814',
+    instruments: 'Fiddle · Lyre · Low bowed strings',
+    scoring: 'Written melody and accompaniment · 422 notes, played 3×',
+    scoreUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=815',
+    license: 'CC BY 2.5 edition',
+    midi: true,
+    northern: true,
+  },
+  {
+    id: 'polska-dalarna',
+    title: 'Polska from Dalarna',
+    mood: 'Swedish folk dance · Traditioner af Swenska Folk-Dansar, 1814',
+    instruments: 'Willow flute · Harp · Low bowed strings',
+    scoring: 'Written melody and accompaniment · 691 notes, played 2×',
+    scoreUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=831',
+    license: 'CC BY 2.5 edition',
+    midi: true,
+    northern: true,
+  },
+  {
+    id: 'polska-uppland',
+    title: 'Polska from Uppland',
+    mood: 'Swedish folk dance · Traditioner af Swenska Folk-Dansar, 1814',
+    instruments: 'Fiddle · Harp · Low bowed strings',
+    scoring: 'Written melody and accompaniment · 648 notes, played 2×',
+    scoreUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=858',
+    license: 'CC BY 2.5 edition',
+    midi: true,
+    northern: true,
+  },
+  {
+    id: 'polska-ostergotland',
+    title: 'Polska from Östergötland',
+    mood: 'Swedish folk dance · Traditioner af Swenska Folk-Dansar, 1814',
+    instruments: 'Willow flute · Lyre · Low bowed strings',
+    scoring: 'Written melody and accompaniment · 736 notes, played 2×',
+    scoreUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=824',
+    license: 'CC BY 2.5 edition',
+    midi: true,
+    northern: true,
+  },
+  {
+    id: 'polska-bright',
+    title: 'Polska in D',
+    mood: 'Östergötland · Traditioner af Swenska Folk-Dansar, 1814',
+    instruments: 'Fiddle · Lyre · Low bowed strings',
+    scoring: 'Written melody and accompaniment · 1036 notes, played 2×',
+    scoreUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=839',
+    license: 'CC BY 2.5 edition',
+    midi: true,
+    northern: true,
+  },
+  {
+    id: 'ganglat-dalarna',
+    title: 'Gånglåt from Dalarna',
+    mood: 'Swedish walking tune · Traditioner af Swenska Folk-Dansar, 1815',
+    instruments: 'Willow flute · Lyre · Low bowed strings',
+    scoring: 'Written melody and accompaniment · 362 notes, played 2×',
+    scoreUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=881',
+    license: 'CC BY 2.5 edition',
+    midi: true,
+    northern: true,
+  },
+  {
+    id: 'polska-halsingland',
+    title: 'Polska from Hälsingland',
+    mood: 'Swedish folk dance · Traditioner af Swenska Folk-Dansar, 1815',
+    instruments: 'Fiddle · Harp · Low bowed strings',
+    scoring: 'Written melody and accompaniment · 326 notes, played 2×',
+    scoreUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=870',
+    license: 'CC BY 2.5 edition',
+    midi: true,
+    northern: true,
+  },
+  {
+    id: 'polska-lappland',
+    title: 'Polska from Lappland',
+    mood: 'Swedish folk dance · Traditioner af Swenska Folk-Dansar, 1815',
+    instruments: 'Willow flute · Harp · Low bowed strings',
+    scoring: 'Written melody and accompaniment · 130 notes, played 4×',
+    scoreUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=871',
+    license: 'CC BY 2.5 edition',
+    midi: true,
+    northern: true,
+  },
+  {
+    id: 'polska-varmland',
+    title: 'Polska from Värmland',
+    mood: 'Swedish folk dance · Traditioner af Swenska Folk-Dansar, 1815',
+    instruments: 'Fiddle · Lyre · Low bowed strings',
+    scoring: 'Written melody and accompaniment · 160 notes, played 4×',
+    scoreUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=873',
+    license: 'CC BY 2.5 edition',
+    midi: true,
+    northern: true,
+  },
+  {
+    id: 'polska-smaland',
+    title: 'Polska from Småland',
+    mood: 'Swedish folk dance · Traditioner af Swenska Folk-Dansar, 1815',
+    instruments: 'Willow flute · Lyre · Low bowed strings',
+    scoring: 'Written melody and accompaniment · 708 notes, played 2×',
+    scoreUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=842',
+    license: 'CC BY 2.5 edition',
+    midi: true,
+    northern: true,
+  },
+  {
+    id: 'lindormen',
+    title: 'Lindormen',
+    mood: 'Swedish ballad · Svenska fornsånger, 1837',
+    instruments: 'Viol · Harp · Low bowed strings',
+    scoring: 'Written melody and accompaniment · 232 notes, played 2×',
+    scoreUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=883',
+    license: 'CC BY-SA 2.5 edition',
+    midi: true,
+    northern: true,
+  },
+  {
+    id: 'halling',
+    title: 'Halling',
+    mood: 'Norwegian folk dance · arr. Johan Halvorsen, 1895',
+    instruments: 'Fiddle · Lyre · Low bowed strings',
+    scoring: 'Written melody and accompaniment · 608 notes, played 3×',
+    scoreUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1889',
+    license: 'CC BY-SA 3.0 edition',
+    midi: true,
+    northern: true,
+  },
+  {
+    id: 'bruralaat',
+    title: 'Bruralåt (bridal march)',
+    mood: 'Norwegian folk tune · arr. Johan Halvorsen, 1895',
+    instruments: 'Fiddle · Harp · Low bowed strings',
+    scoring: 'Written melody and accompaniment · 462 notes, played 3×',
+    scoreUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1890',
+    license: 'CC BY-SA 3.0 edition',
+    midi: true,
+    northern: true,
+  },
+  {
+    id: 'lualat',
+    title: 'Lualåt (The Mountaineer’s Song)',
+    mood: 'Edvard Grieg · Moods, Op. 73 No. 7, 1905',
+    instruments: 'Horn · Low bowed strings',
+    scoring: 'Written melody and accompaniment · 925 notes',
+    scoreUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1628',
+    license: 'Public domain edition',
+    midi: true,
+    northern: true,
+  },
+  {
+    id: 'ase',
+    title: 'Åse’s Death',
+    mood: 'Edvard Grieg · Peer Gynt, 1875 · Op. 46 No. 2',
+    instruments: 'Viol · Harp · Low bowed strings',
+    scoring: 'Written melody and accompaniment · 604 notes',
+    scoreUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=246',
+    license: 'Public domain edition',
+    midi: true,
+    northern: true,
+  },
+  {
+    id: 'mountain-king',
+    title: 'In the Hall of the Mountain King',
+    mood: 'Edvard Grieg · Peer Gynt, 1875 · Op. 46 No. 4',
+    instruments: 'Viol · Lyre · Low bowed strings',
+    scoring: 'Written melody and accompaniment · 1411 notes',
+    scoreUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1888',
+    license: 'Public domain edition',
+    midi: true,
+    northern: true,
   },
 ];
 function Soundtrack() {
@@ -342,7 +533,7 @@ function Soundtrack() {
         className: `icon-button music-toggle ${a ? 'music-on' : ''}`,
         'aria-label': 'Open soundtrack',
         onClick: () => t(!0),
-        title: a ? 'Music playing' : '25-piece island soundtrack',
+        title: a ? 'Music playing' : `${MUSIC_TRACKS.length}-piece island soundtrack`,
         children: [(0, jsxRuntime.jsx)(es, { size: 20 }), a && (0, jsxRuntime.jsx)('i', {})],
       }),
       (0, jsxRuntime.jsx)(Dialog, {
@@ -353,23 +544,30 @@ function Soundtrack() {
           children: [
             (0, jsxRuntime.jsx)(DialogTitle, { children: 'The northern consort' }),
             (0, jsxRuntime.jsx)(DialogDescription, {
-              children: '25 existing Renaissance and early-Baroque pieces from published scores.',
+              children: `${MUSIC_TRACKS.length} existing pieces from published scores: Renaissance consort music, and northern folk dances, ballads and Grieg.`,
             }),
             (0, jsxRuntime.jsxs)('div', {
               className: 'music-hero',
               children: [
                 (0, jsxRuntime.jsx)(es, { size: 32 }),
-                (0, jsxRuntime.jsx)('span', { children: 'DOWLAND \xB7 JOSQUIN \xB7 ARBEAU \xB7 TALLIS' }),
-                (0, jsxRuntime.jsx)('h3', { children: 'Twenty-five pieces. Written harmony.' }),
+                (0, jsxRuntime.jsx)('span', { children: 'DOWLAND \xB7 TALLIS \xB7 SWEDISH POLSKAS \xB7 GRIEG' }),
+                (0, jsxRuntime.jsx)('h3', { children: 'Forty-one pieces. Written harmony.' }),
                 (0, jsxRuntime.jsx)('p', {
                   children:
-                    'Harp, harpsichord, recorder, flute, bowed strings, plucked instruments, and occasional soft drums. Every selection has independent written voices or original chordal writing. The complete published parts play together, with varied instrumental colors. No newly composed melodies or accompaniment.',
+                    'Fiddle, lyre, harp, harpsichord, recorder, flute, horn, bowed strings and occasional soft drums. Every selection plays the notes of a published score: independent written voices, or a written melody with its own written accompaniment. No newly composed melodies or accompaniment.',
                 }),
               ],
             }),
             (0, jsxRuntime.jsx)('div', {
               className: 'track-list',
-              children: MUSIC_TRACKS.map((y, k) =>
+              children: MUSIC_TRACKS.map((y, k) => [
+                y.northern &&
+                  !MUSIC_TRACKS[k - 1]?.northern &&
+                  (0, jsxRuntime.jsx)(
+                    'p',
+                    { className: 'track-group', children: 'Northern dances and songs \xB7 Sweden and Norway, 1814\u20131905' },
+                    'northern-heading',
+                  ),
                 (0, jsxRuntime.jsxs)(
                   'button',
                   {
@@ -403,7 +601,7 @@ function Soundtrack() {
                   },
                   y.id,
                 ),
-              ),
+              ]),
             }),
             (0, jsxRuntime.jsxs)('div', {
               className: 'music-play-row',
@@ -458,7 +656,7 @@ function Soundtrack() {
                 (0, jsxRuntime.jsx)('summary', { children: 'Music sources & MIDI downloads' }),
                 (0, jsxRuntime.jsxs)('p', {
                   children: [
-                    'Existing Renaissance and early-1600s compositions (c. 1470\u20131612), realized from complete published scores. Instruments, tempo and exact repetitions vary; no harmony has been added. These pieces accompany a fictional Norse world of the 980s and were written centuries later. Fifteen ',
+                    'Existing compositions realized from complete published scores: Renaissance and early-1600s pieces (c. 1470\u20131612), and sixteen northern pieces \u2014 Swedish polskas from Traditioner af Swenska Folk-Dansar (1814\u201315), the ballad Lindormen (1837), two Norwegian tunes arranged by Johan Halvorsen (1895) and three pieces by Edvard Grieg. Instruments, tempo and exact repetitions vary; no harmony has been added. All of it was written long after the Norse world of the 980s it accompanies. Fifteen ',
                     (0, jsxRuntime.jsx)('a', {
                       href: 'https://www.mutopiaproject.org/',
                       target: '_blank',
@@ -472,9 +670,9 @@ function Soundtrack() {
                       rel: 'noreferrer',
                       children: 'CC BY 4.0',
                     }),
-                    '. For ten pieces, the MIDI was derived from the editions\u2019 LilyPond sources. Our sample-free MIDI/audio realizations also use CC BY 4.0. ',
+                    '. The northern editions are public domain or carry their editors\u2019 Creative Commons licences (CC BY 2.5, CC BY-SA 2.5 and 3.0), listed with each piece. For ten Renaissance pieces and all the northern ones, the notes were read from the editions\u2019 LilyPond sources. Our sample-free MIDI/audio realizations use CC BY 4.0, or the edition\u2019s ShareAlike licence where it has one. ',
                     (0, jsxRuntime.jsx)('a', {
-                      href: './music/credits.txt?v=15',
+                      href: './music/credits.txt?v=16',
                       target: '_blank',
                       children: 'Full credits and edition details',
                     }),
@@ -482,7 +680,7 @@ function Soundtrack() {
                   ],
                 }),
                 (0, jsxRuntime.jsx)('div', {
-                  children: MUSIC_TRACKS.map((y) =>
+                  children: MUSIC_TRACKS.filter((y) => y.midi).map((y) =>
                     (0, jsxRuntime.jsxs)(
                       'a',
                       {
@@ -495,9 +693,9 @@ function Soundtrack() {
                   ),
                 }),
                 (0, jsxRuntime.jsx)('a', {
-                  href: './music/tideweald-midi.zip?v=15',
+                  href: './music/tideweald-midi.zip?v=16',
                   download: !0,
-                  children: 'Download all 25 MIDI files + sources & credits',
+                  children: `Download all ${MUSIC_TRACKS.filter((y) => y.midi).length} MIDI files + sources & credits`,
                 }),
               ],
             }),

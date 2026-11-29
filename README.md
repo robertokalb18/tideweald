@@ -35,7 +35,7 @@ Open `http://localhost:8080/?diagnostics` to see the performance overlay. It sho
 | `src/render` | Canvas renderer: terrain tiles, sprite atlases, chart ornaments, roads, the v16.11 folio sprites |
 | `src/ui` | React UI: the `Home` screen, panels, island canvas, dialogs, settings |
 | `src/persistence` | Save format, compression (in a worker), backups, native-app file helpers |
-| `src/audio` | Soundtrack player and sound effects |
+| `src/audio` | Soundtrack player and sound effects (41 pieces; see `docs/MUSIC.md`) |
 | `src/vendor` | Recovered third-party code (see `src/vendor/LICENSES.md`) |
 | `public` | `index.html`, `compact.css`, `extras.css`, art atlases, music, fonts, icons |
 | `src/styles` | `app.css` source: Tailwind's frozen output plus the game's own CSS (`game.css`) |

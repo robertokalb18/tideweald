@@ -1,0 +1,119 @@
+{
+  "repository": "https://github.com/MutopiaProject/MutopiaProject",
+  "commit": "2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+  "note": "Unmodified copies of the Mutopia LilyPond sources, read by tools/music/ly2notes.py.",
+  "pieces": {
+    "traditioner_af_swenska_folk_dansar.1.1.ly": {
+      "path": "ftp/Traditional/traditioner_af_swenska_folk_dansar.1.1/traditioner_af_swenska_folk_dansar.1.1.ly",
+      "mutopiaId": 815,
+      "license": "Creative Commons Attribution 2.5",
+      "maintainer": "Erik Sjölund",
+      "source": "Traditioner af Swenska Folk-Dansar, 1st part, 1814"
+    },
+    "traditioner_af_swenska_folk_dansar.1.9.ly": {
+      "path": "ftp/Traditional/traditioner_af_swenska_folk_dansar.1.9/traditioner_af_swenska_folk_dansar.1.9.ly",
+      "mutopiaId": 831,
+      "license": "Creative Commons Attribution 2.5",
+      "maintainer": "Erik Sjölund",
+      "source": "Traditioner af Swenska Folk-Dansar, 1st part, 1814"
+    },
+    "traditioner_af_swenska_folk_dansar.1.17.ly": {
+      "path": "ftp/Traditional/traditioner_af_swenska_folk_dansar.1.17/traditioner_af_swenska_folk_dansar.1.17.ly",
+      "mutopiaId": 858,
+      "license": "Creative Commons Attribution 2.5",
+      "maintainer": "Erik Sjölund",
+      "source": "Traditioner af Swenska Folk-Dansar, 1st part, 1814"
+    },
+    "traditioner_af_swenska_folk_dansar.1.31.ly": {
+      "path": "ftp/Traditional/traditioner_af_swenska_folk_dansar.1.31/traditioner_af_swenska_folk_dansar.1.31.ly",
+      "mutopiaId": 824,
+      "license": "Creative Commons Attribution 2.5",
+      "maintainer": "Erik Sjölund",
+      "source": "Traditioner af Swenska Folk-Dansar, 1st part, 1814"
+    },
+    "traditioner_af_swenska_folk_dansar.2.30.ly": {
+      "path": "ftp/Traditional/traditioner_af_swenska_folk_dansar.2.30/traditioner_af_swenska_folk_dansar.2.30.ly",
+      "mutopiaId": 839,
+      "license": "Creative Commons Attribution 2.5",
+      "maintainer": "Erik Sjölund",
+      "source": "Traditioner af Swenska Folk-Dansar, 2nd part, 1814"
+    },
+    "traditioner_af_swenska_folk_dansar.3.8.ly": {
+      "path": "ftp/Traditional/traditioner_af_swenska_folk_dansar.3.8/traditioner_af_swenska_folk_dansar.3.8.ly",
+      "mutopiaId": 881,
+      "license": "Creative Commons Attribution 2.5",
+      "maintainer": "Erik Sjölund",
+      "source": "Traditioner af Swenska Folk-Dansar, 3rd part, 1815"
+    },
+    "traditioner_af_swenska_folk_dansar.3.12.ly": {
+      "path": "ftp/Traditional/traditioner_af_swenska_folk_dansar.3.12/traditioner_af_swenska_folk_dansar.3.12.ly",
+      "mutopiaId": 870,
+      "license": "Creative Commons Attribution 2.5",
+      "maintainer": "Erik Sjölund",
+      "source": "Traditioner af Swenska Folk-Dansar, 3rd part, 1815"
+    },
+    "traditioner_af_swenska_folk_dansar.3.13.ly": {
+      "path": "ftp/Traditional/traditioner_af_swenska_folk_dansar.3.13/traditioner_af_swenska_folk_dansar.3.13.ly",
+      "mutopiaId": 871,
+      "license": "Creative Commons Attribution 2.5",
+      "maintainer": "Erik Sjölund",
+      "source": "Traditioner af Swenska Folk-Dansar, 3rd part, 1815"
+    },
+    "traditioner_af_swenska_folk_dansar.3.16.ly": {
+      "path": "ftp/Traditional/traditioner_af_swenska_folk_dansar.3.16/traditioner_af_swenska_folk_dansar.3.16.ly",
+      "mutopiaId": 873,
+      "license": "Creative Commons Attribution 2.5",
+      "maintainer": "Erik Sjölund",
+      "source": "Traditioner af Swenska Folk-Dansar, 3rd part, 1815"
+    },
+    "traditioner_af_swenska_folk_dansar.3.18.ly": {
+      "path": "ftp/Traditional/traditioner_af_swenska_folk_dansar.3.18/traditioner_af_swenska_folk_dansar.3.18.ly",
+      "mutopiaId": 842,
+      "license": "Creative Commons Attribution 2.5",
+      "maintainer": "Erik Sjölund",
+      "source": "Traditioner af Swenska Folk-Dansar, 3rd part, 1815"
+    },
+    "lindormen.ly": {
+      "path": "ftp/Traditional/lindormen/lindormen.ly",
+      "mutopiaId": 883,
+      "license": "Creative Commons Attribution-ShareAlike 2.5",
+      "maintainer": "Erik Sjölund",
+      "source": "Svenska fornsånger, 2nd part, 1837"
+    },
+    "no1Halling.ly": {
+      "path": "ftp/Traditional/no1Halling/no1Halling.ly",
+      "mutopiaId": 1889,
+      "license": "Creative Commons Attribution-ShareAlike 3.0",
+      "maintainer": "Helge Hafting",
+      "source": "Carl Warmuths Musikforlag"
+    },
+    "no2Bruralaat.ly": {
+      "path": "ftp/Traditional/no2Bruralaat/no2Bruralaat.ly",
+      "mutopiaId": 1890,
+      "license": "Creative Commons Attribution-ShareAlike 3.0",
+      "maintainer": "Helge Hafting",
+      "source": "Carl Warmuths Musikforlag"
+    },
+    "7-MountaineersSong.ly": {
+      "path": "ftp/GriegE/O73/7-MountaineersSong/7-MountaineersSong.ly",
+      "mutopiaId": 1628,
+      "license": "Public Domain",
+      "maintainer": "Ted Stanion",
+      "source": "C.F. Peters, 1907"
+    },
+    "02-lamortdase.ly": {
+      "path": "ftp/GriegE/O46/02-lamortdase/02-lamortdase.ly",
+      "mutopiaId": 246,
+      "license": "Public Domain",
+      "maintainer": "Deborah Lowrey",
+      "source": "Kunkel Brothers 1891 - Kunkel's Musical Review, May 1893"
+    },
+    "Dans_l_antre_du_roi_de_la_montagne.ly": {
+      "path": "ftp/GriegE/O46/Dans_l_antre_du_roi_de_la_montagne/Dans_l_antre_du_roi_de_la_montagne.ly",
+      "mutopiaId": 1888,
+      "license": "Public Domain",
+      "maintainer": "Coyau",
+      "source": "The University Society, 1918"
+    }
+  }
+}

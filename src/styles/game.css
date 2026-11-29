@@ -4151,6 +4151,18 @@ html.app-shell svg {
   :root[data-art] body .game-dialog-shell .track-list button.chosen {
     background: var(--shell-fill) !important;
   }
+  :root[data-art] body .game-dialog-shell .track-list .track-group {
+    margin: 0;
+    padding: 14px 14px 8px;
+    border-top: 1px solid var(--shell-sep);
+    font: 600 calc(12px * var(--fs,1))/1.3 var(--ui-font);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--shell-ink-3);
+  }
+  :root[data-art] body .game-dialog-shell .track-list .track-group + button {
+    border-top: 0 !important;
+  }
   :root[data-art] body .game-dialog-shell .track-list strong {
     font: 600 calc(15px * var(--fs,1))/1.3 var(--ui-font);
   }

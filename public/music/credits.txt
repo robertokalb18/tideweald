@@ -1,3 +1,6 @@
+TIDEWEALD — SOUNDTRACK · forty-one pieces in two sets: the Renaissance consort (25,
+below, 29 September 2026) and the northern set (16, at the end, 29 November 2026).
+
 TIDEWEALD — RENAISSANCE CONSORT · 29 September 2026
 
 Twenty-five existing works, composed between c. 1470 and 1612. The compositions are in
@@ -176,3 +179,119 @@ CC BY 4.0 · Aaron Dalton http://perlkonig.com/about/masters-thesis
 https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1926
 Source MIDI: renaissance-sources/1926-01-3-24.ly2midi.mid (derived from renaissance-sources/1926-01-3-24.ly with scripts/ly2midi.py)
 Recorder · Psaltery · Bass viol
+
+========
+THE NORTHERN SET · added 29 November 2026 · 16 pieces
+
+Scandinavian folk dances and songs, and three pieces by Edvard Grieg, from Mutopia
+LilyPond editions. The tunes and Grieg's music are in the public domain. The notes,
+melody and accompaniment alike, are the editions' own; nothing is added. Each piece
+is played from a piano or violin-and-piano score: on a piano staff the highest note
+at each moment goes to the melody instrument and the other notes of that staff to a
+plucked one. Tempo, instruments, balance and exact whole-piece repeats are ours.
+
+The LilyPond sources are unmodified copies from https://github.com/MutopiaProject/MutopiaProject
+(commit 2144afd6f52d56c5b6995b8b589ef1268b3139f0), kept in tools/music/sources/ with a manifest. They
+were read by tools/music/ly2notes.py, which reproduces the publisher MIDI of ten of
+the Renaissance editions above note for note (tools/music/verify.py). LilyPond's own
+MIDI files could not be downloaded here.
+
+Licences: the realization of a ShareAlike edition carries that edition's licence;
+the others are CC BY 4.0. Changes: instrumental timbres, tempo, velocity, the split
+of each piano staff between two instruments, whole-piece repetition and synthesis.
+
+Polska from Norrbotten — Swedish folk dance · Traditioner af Swenska Folk-Dansar, 1814
+Edition: Creative Commons Attribution 2.5 · Erik Sjölund · source: Traditioner af Swenska Folk-Dansar, 1st part, 1814
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=815
+LilyPond: tools/music/sources/traditioner_af_swenska_folk_dansar.1.1.ly
+Fiddle · Lyre · Low bowed strings · realization CC BY 4.0
+
+Polska from Dalarna — Swedish folk dance · Traditioner af Swenska Folk-Dansar, 1814
+Edition: Creative Commons Attribution 2.5 · Erik Sjölund · source: Traditioner af Swenska Folk-Dansar, 1st part, 1814
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=831
+LilyPond: tools/music/sources/traditioner_af_swenska_folk_dansar.1.9.ly
+Willow flute · Harp · Low bowed strings · realization CC BY 4.0
+
+Polska from Uppland — Swedish folk dance · Traditioner af Swenska Folk-Dansar, 1814
+Edition: Creative Commons Attribution 2.5 · Erik Sjölund · source: Traditioner af Swenska Folk-Dansar, 1st part, 1814
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=858
+LilyPond: tools/music/sources/traditioner_af_swenska_folk_dansar.1.17.ly
+Fiddle · Harp · Low bowed strings · realization CC BY 4.0
+
+Polska from Östergötland — Swedish folk dance · Traditioner af Swenska Folk-Dansar, 1814
+Edition: Creative Commons Attribution 2.5 · Erik Sjölund · source: Traditioner af Swenska Folk-Dansar, 1st part, 1814
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=824
+LilyPond: tools/music/sources/traditioner_af_swenska_folk_dansar.1.31.ly
+Willow flute · Lyre · Low bowed strings · realization CC BY 4.0
+
+Polska in D — Östergötland · Traditioner af Swenska Folk-Dansar, 1814
+Edition: Creative Commons Attribution 2.5 · Erik Sjölund · source: Traditioner af Swenska Folk-Dansar, 2nd part, 1814
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=839
+LilyPond: tools/music/sources/traditioner_af_swenska_folk_dansar.2.30.ly
+Fiddle · Lyre · Low bowed strings · realization CC BY 4.0
+
+Gånglåt from Dalarna — Swedish walking tune · Traditioner af Swenska Folk-Dansar, 1815
+Edition: Creative Commons Attribution 2.5 · Erik Sjölund · source: Traditioner af Swenska Folk-Dansar, 3rd part, 1815
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=881
+LilyPond: tools/music/sources/traditioner_af_swenska_folk_dansar.3.8.ly
+Willow flute · Lyre · Low bowed strings · realization CC BY 4.0
+
+Polska from Hälsingland — Swedish folk dance · Traditioner af Swenska Folk-Dansar, 1815
+Edition: Creative Commons Attribution 2.5 · Erik Sjölund · source: Traditioner af Swenska Folk-Dansar, 3rd part, 1815
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=870
+LilyPond: tools/music/sources/traditioner_af_swenska_folk_dansar.3.12.ly
+Fiddle · Harp · Low bowed strings · realization CC BY 4.0
+
+Polska from Lappland — Swedish folk dance · Traditioner af Swenska Folk-Dansar, 1815
+Edition: Creative Commons Attribution 2.5 · Erik Sjölund · source: Traditioner af Swenska Folk-Dansar, 3rd part, 1815
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=871
+LilyPond: tools/music/sources/traditioner_af_swenska_folk_dansar.3.13.ly
+Willow flute · Harp · Low bowed strings · realization CC BY 4.0
+
+Polska from Värmland — Swedish folk dance · Traditioner af Swenska Folk-Dansar, 1815
+Edition: Creative Commons Attribution 2.5 · Erik Sjölund · source: Traditioner af Swenska Folk-Dansar, 3rd part, 1815
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=873
+LilyPond: tools/music/sources/traditioner_af_swenska_folk_dansar.3.16.ly
+Fiddle · Lyre · Low bowed strings · realization CC BY 4.0
+
+Polska from Småland — Swedish folk dance · Traditioner af Swenska Folk-Dansar, 1815
+Edition: Creative Commons Attribution 2.5 · Erik Sjölund · source: Traditioner af Swenska Folk-Dansar, 3rd part, 1815
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=842
+LilyPond: tools/music/sources/traditioner_af_swenska_folk_dansar.3.18.ly
+Willow flute · Lyre · Low bowed strings · realization CC BY 4.0
+
+Lindormen — Swedish ballad · Svenska fornsånger, 1837
+Edition: Creative Commons Attribution-ShareAlike 2.5 · Erik Sjölund · source: Svenska fornsånger, 2nd part, 1837
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=883
+LilyPond: tools/music/sources/lindormen.ly
+Viol · Harp · Low bowed strings · realization CC BY-SA 2.5 (as the edition)
+
+Halling — Norwegian folk dance · arr. Johan Halvorsen, 1895
+Edition: Creative Commons Attribution-ShareAlike 3.0 · Helge Hafting · source: Carl Warmuths Musikforlag
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1889
+LilyPond: tools/music/sources/no1Halling.ly
+Fiddle · Lyre · Low bowed strings · realization CC BY-SA 3.0 (as the edition)
+
+Bruralåt (bridal march) — Norwegian folk tune · arr. Johan Halvorsen, 1895
+Edition: Creative Commons Attribution-ShareAlike 3.0 · Helge Hafting · source: Carl Warmuths Musikforlag
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1890
+LilyPond: tools/music/sources/no2Bruralaat.ly
+Fiddle · Harp · Low bowed strings · realization CC BY-SA 3.0 (as the edition)
+
+Lualåt (The Mountaineer’s Song) — Edvard Grieg · Moods, Op. 73 No. 7, 1905
+Edition: Public Domain · Ted Stanion · source: C.F. Peters, 1907
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1628
+LilyPond: tools/music/sources/7-MountaineersSong.ly
+Horn · Low bowed strings · realization CC BY 4.0
+
+Åse’s Death — Edvard Grieg · Peer Gynt, 1875 · Op. 46 No. 2
+Edition: Public Domain · Deborah Lowrey · source: Kunkel Brothers 1891 - Kunkel's Musical Review, May 1893
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=246
+LilyPond: tools/music/sources/02-lamortdase.ly
+Viol · Harp · Low bowed strings · realization CC BY 4.0
+
+In the Hall of the Mountain King — Edvard Grieg · Peer Gynt, 1875 · Op. 46 No. 4
+Edition: Public Domain · Coyau · source: The University Society, 1918
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1888
+LilyPond: tools/music/sources/Dans_l_antre_du_roi_de_la_montagne.ly
+Viol · Lyre · Low bowed strings · realization CC BY 4.0
