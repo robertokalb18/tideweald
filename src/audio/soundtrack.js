@@ -679,23 +679,10 @@ function Soundtrack() {
                     '.',
                   ],
                 }),
-                (0, jsxRuntime.jsx)('div', {
-                  children: MUSIC_TRACKS.filter((y) => y.midi).map((y) =>
-                    (0, jsxRuntime.jsxs)(
-                      'a',
-                      {
-                        href: `./music/${y.id}.mid?v=12`,
-                        download: !0,
-                        children: [(0, jsxRuntime.jsx)(z4, { size: 14 }), y.title, ' \xB7 MIDI'],
-                      },
-                      y.id,
-                    ),
-                  ),
-                }),
-                (0, jsxRuntime.jsx)('a', {
-                  href: './music/tideweald-midi.zip?v=16',
-                  download: !0,
-                  children: `Download all ${MUSIC_TRACKS.filter((y) => y.midi).length} MIDI files + sources & credits`,
+                // v19.1: the hosted game serves audio only; MIDI files, the LilyPond sources and the tools that read
+                // them live in the repository (public/music/*.mid, tools/music), not behind download links.
+                (0, jsxRuntime.jsx)('p', {
+                  children: `MIDI files for ${MUSIC_TRACKS.filter((y) => y.midi).length} pieces, the LilyPond sources of the northern set and the tools that read them are kept with the game\u2019s source (public/music and tools/music).`,
                 }),
               ],
             }),

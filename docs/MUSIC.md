@@ -7,7 +7,8 @@ repeats are the interpretive choices. Full provenance is in `public/music/credit
 **The Renaissance consort (25 pieces, unchanged since v16.11).** Dowland, Josquin, Arbeau, Tallis, de Monte and
 others, c. 1470–1612. Fifteen of them have their MIDI in `public/music/*.mid` again (restored from the v14
 realizations whose audio is byte-identical to the current files); the other ten never had MIDI in this repository,
-so the dialog lists MIDI only for pieces that have a file (`midi: true` in `MUSIC_TRACKS`).
+so only pieces with a file carry `midi: true` in `MUSIC_TRACKS`. The hosted artifact serves audio only (it refuses
+.mid and .zip), so the dialog points to the repository for MIDI and sources instead of offering download links.
 
 **The northern set (16 pieces, new).** Chosen for an island of Norse settlers: ten Swedish polskas and a gånglåt
 from *Traditioner af Swenska Folk-Dansar* (1814–15), the ballad *Lindormen* (*Svenska fornsånger*, 1837), the
