@@ -29,6 +29,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from ly2notes import read_score  # noqa: E402
 import midi  # noqa: E402
+import synth  # noqa: E402
 
 ROOT = HERE.parents[1]
 OUT = ROOT / 'public/music'
@@ -237,7 +238,11 @@ def main(only):
         score = {'title': title, 'bpm': bpm, 'beats': length * loops, 'voices': voices}
         midi.write(OUT / f'{pid}.mid', 480, bpm, [[(s, d, p, ROLE[r][0]) for s, d, p in n] for r, _, n in voices],
                    names=[NAMES[i] for _, i, _ in voices], programs=[PROGRAM[i] for _, i, _ in voices])
-        secs = render(score, OUT / f'{pid}.mp3')
+        # v19.4: the instrument models in synth.py (the additive render() below is kept for comparison only)
+        secs = synth.render(
+            [{'ins': i, 'notes': [(s, d, p, ROLE[r][0]) for s, d, p in n], 'gain': ROLE[r][1], 'pan': ROLE[r][2]}
+             for r, i, n in voices],
+            bpm, length * loops, OUT / f'{pid}.mp3', title, seed=sum(map(ord, pid)))
         print(f'{pid}: {written} written notes, {loops}x, {secs:.0f} s', flush=True)
     (HERE / 'second-set-tracks.json').write_text(json.dumps(entries, ensure_ascii=False, indent=2) + '\n')
     write_credits(entries, manifest)

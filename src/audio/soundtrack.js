@@ -504,7 +504,7 @@ function Soundtrack() {
     children: [
       (0, jsxRuntime.jsx)('audio', {
         ref: h,
-        src: `./music/${MUSIC_TRACKS[r].id}.mp3?v=13`,
+        src: `./music/${MUSIC_TRACKS[r].id}.mp3?v=14`,
         preload: 'auto',
         onPlaying: () => {
           (n(!0), m(`Playing \xB7 ${MUSIC_TRACKS[r].title}`));

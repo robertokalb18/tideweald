@@ -247,6 +247,7 @@ function Home() {
     th = (0, React.useRef)(null),
     spoilTold = (0, React.useRef)(null),
     reachTold = (0, React.useRef)(null),
+    ordersTold = (0, React.useRef)(null),
     ah = (0, React.useRef)({ ready: !1, built: 0, threat: -1, chapter: 0, notice: 0, report: -1 }),
     [rl, nh] = (0, React.useState)(null),
     [E9, cg] = (0, React.useState)(!1),
@@ -609,7 +610,13 @@ function Home() {
             : `Construction finished after ${ke}. Time paused so you can plan the next step.`,
         );
       if (ae.threat !== B.threat && ae.threat !== -1)
-        return un(`${S.frontier.pending?.title ?? 'A threat'} sighted. Time paused: open Army to prepare.`);
+        return un(
+          // v19.4: when the chapter asks for a guard hall that is not built, say so where the raid is announced.
+          S.frontier.pending?.kind === 'raid' &&
+            campaignObjectives(S).some((o) => o.label === 'Build a guard hall' && !o.done)
+            ? `${S.frontier.pending.title} sighted. Time paused: build the guard hall this chapter asks for (Build \u2192 Defense), then train two soldiers in it under Army.`
+            : `${S.frontier.pending?.title ?? 'A threat'} sighted. Time paused: open Army to prepare.`,
+        );
       if (ae.battle !== B.battle && ae.battle !== -1)
         return un('Raiders are coming ashore. Time paused: press play to watch the fight, or open Army to change formation.');
       if (ae.report !== B.report)
@@ -644,13 +651,16 @@ function Home() {
           (spoilTold.current = S.time),
           un(
             spoiling && stopped
-              ? 'Stores are full: food is spoiling and timber or stone work has stopped. Time paused: sell under Trade, deliver, or build a granary or storehouse.'
+              ? 'Stores are full: food is spoiling and timber or stone work has stopped. Time paused: spend them on defenses or great works, sell under Trade, or build a granary or storehouse.'
               : spoiling
                 ? 'Food is spoiling in full stores. Time paused: sell surplus under Trade, deliver it, or build a granary.'
-                : 'Timber or stone stores are full and that work has stopped. Time paused: build a storehouse, sell or deliver.',
+                : 'Timber or stone stores are full and that work has stopped. Time paused: spend it on defenses or great works, build a storehouse, or sell under Trade.',
           )
         );
-      if (ae.orders > B.orders) return un('An order is ready to hand over. Time paused: open Orders.');
+      // v19.4: a ready order stops a skip when the first one becomes ready, at most once a season; after that the
+      // Orders badge counts them (five stops in thirty days in the fourth review).
+      if (ae.orders > 0 && B.orders === 0 && S.time - (ordersTold.current ?? -1e9) >= 12)
+        return ((ordersTold.current = S.time), un('An order is ready to hand over. Time paused: open Orders.'));
       if (ae.reach && !ae.danger && reachTold.current !== `${ae.chapter}:${ae.reach}`) {
         let item = goalWithinReach(S);
         return (

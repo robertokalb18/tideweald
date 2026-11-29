@@ -1,6 +1,13 @@
 TIDEWEALD — SOUNDTRACK · forty-one pieces in two sets: the Renaissance consort (25,
 below, 29 September 2026) and the second set (16, at the end, 29 November 2026).
 
+All forty-one were re-rendered on 29 November 2026 (v19.4) with new instrument models
+(tools/music/synth.py): plucked strings are Karplus-Strong strings, bowed strings have a
+wooden body and a delayed vibrato, recorder and flute have breath, cornett and sackbut lip
+up to pitch, and everything plays in one computed hall. Still no samples; the notes are
+unchanged. The 25 consort scores are frozen in tools/music/consort/; the LilyPond sources of
+ten of them are in tools/music/consort-sources/.
+
 TIDEWEALD — RENAISSANCE CONSORT · 29 September 2026
 
 Twenty-five existing works, composed between c. 1470 and 1612. The compositions are in

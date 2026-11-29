@@ -67,9 +67,9 @@ var CHAPTERS = [
   ],
   // v18: the opening asks for more than a single day's output (60/20/15 before), and the deadline now costs.
   // v19: the harbor stock and the deadline are set so that a player who reads the goals lands the fleet with a
-  // few days to spare, not three weeks (Steady: Day 20; the fleet cannot land before Day 12).
+  // few days to spare, not three weeks (Steady: Day 15 since v19.4; the fleet cannot land before Day 12).
   FLEET_DELIVERY = { gold: 0, food: 250, timber: 80, stone: 40 },
-  FLEET_DEADLINE = 20,
+  FLEET_DEADLINE = 15, // v19.4 (20 in v19): the steady deadline, as in difficulty.js
   /** What the landing is worth after `missed` passages turned back: settlers, gold and the arrivals' morale. */
   fleetLanding = (missed) => ({
     settlers: Math.max(6, 12 - 2 * missed),
@@ -139,7 +139,10 @@ function harvestWouldFinish(e) {
  * what it costs. Returns that building's catalog entry, or null. Skip ahead stops on it once, with a nudge. */
 function goalWithinReach(e) {
   if (e.story.mode !== 'campaign' || !e.story.settled || e.time - (e.story.levelStarted ?? e.time) < 10) return null;
-  for (let g of currentChapter(e)?.goals ?? []) {
+  let goals = [...(currentChapter(e)?.goals ?? [])];
+  // v19.4: with raiders on the way, the guard hall comes before anything else the chapter asks for.
+  raidNear(e) && goals.sort((a, b) => (b.metric === 'guardhall') - (a.metric === 'guardhall'));
+  for (let g of goals) {
     let item = CATALOG[g.metric];
     if (!item?.cost) continue;
     let built = e.buildings.filter((b) => b.kind === g.metric && isBuilt(b)).length;
@@ -149,6 +152,14 @@ function goalWithinReach(e) {
     return item;
   }
   return null;
+}
+/** v19.4: raiders sighted or ashore. */
+const raidNear = (e) => e.frontier?.pending?.kind === 'raid' || !!e.frontier?.battle;
+/** v19.4: the goal the quest card shows: the first unfinished one, except that with raiders on the way an unfinished
+ * guard hall comes first (the fourth review saw a raid land while the card still said "Complete a great granary"). */
+function nextGoal(e, objectives = campaignObjectives(e)) {
+  let open = objectives.filter((o) => !o.done);
+  return (raidNear(e) && open.find((o) => o.label === 'Build a guard hall')) || open[0];
 }
 function campaignObjectives(e, t = e.story.chapter) {
   let a = (u) => e.buildings.filter((d) => d.kind === u && isBuilt(d)).length,
@@ -635,7 +646,7 @@ function cancelConstruction(e, t) {
   );
 }
 
-export { CHAPTERS, FLEET_DEADLINE, goalWithinReach, harvestWouldFinish, FLEET_DELIVERY, charterLapsed, fleetLanding, enterChapter, beginCampaign, buildingResource, campaignObjectives, cancelConstruction, chapterDelivery, charterRate, completeChapter, constructionRate, continueFreebuild, currentChapter, hasLandmark, placementPreview, stockHarbor, tradeMultiplier, updateCampaign,
+export { CHAPTERS, FLEET_DEADLINE, goalWithinReach, nextGoal, harvestWouldFinish, FLEET_DELIVERY, charterLapsed, fleetLanding, enterChapter, beginCampaign, buildingResource, campaignObjectives, cancelConstruction, chapterDelivery, charterRate, completeChapter, constructionRate, continueFreebuild, currentChapter, hasLandmark, placementPreview, stockHarbor, tradeMultiplier, updateCampaign,
   FINALE_TEXT,
   covenantFinale,
   openFreeBuild,

@@ -214,6 +214,7 @@ class Parser:
         text = self.path.read_text(encoding='utf-8', errors='replace')
         self.sc = Scanner(self.expand_includes(text, self.path.parent), path)
         self.vars = {}
+        self.functions = {}
         self.scores = []
         self.default_dur = F(1, 4)
         self.english = '\\language "english"' in text or 'english.ly' in text
@@ -284,7 +285,22 @@ class Parser:
                             sc.i = save
                             self.vars[name] = self.music()
                     else:
+                        # A music function defined in Scheme (an incipit, a layout helper): note how many arguments
+                        # it takes, so that a call skips them. Its body is not interpreted and nothing it gets sounds.
+                        m = re.match(r"#\(define-music-function\s*\(([^)]*)\)\s*\(([^)]*)\)", sc.s[sc.i:sc.i + 400])
+                        start = sc.i
                         sc.value()
+                        if m:
+                            params = [x for x in m.group(1).split() if x not in ('parser', 'location')]
+                            types = m.group(2).split()
+                            body = sc.s[start:sc.i]
+                            # A music argument sounds if the function hands it back; one that only goes into a
+                            # score drawn as a markup (an incipit) does not.
+                            shown = 'make-score' in body or '#:score' in body
+                            self.functions[name] = [
+                                ('music' if 'music' in ty else 'value', 'music' in ty and not shown)
+                                for _, ty in zip(params, types + ['ly:music?'] * len(params))
+                            ]
         return self
 
     def score_block(self):
@@ -478,6 +494,15 @@ class Parser:
             return None
         if cmd in self.vars:
             return ('var', cmd)
+        if cmd in self.functions:
+            kept = []
+            for kind, sounds in self.functions[cmd]:
+                if kind == 'music':
+                    m = self.music()
+                    sounds and m is not None and kept.append(m)
+                else:
+                    sc.value()
+            return ('seq', kept) if kept else None
         if cmd == 'unfoldRepeats':
             return ('unfold', self.music())
         if cmd == 'transposition':
@@ -807,10 +832,12 @@ class Ev:
             kind, name, body = node[1], node[2], node[3]
             if kind in STAVES or kind == 'Staff':
                 self.voice_n += 1
-                st = dict(st, part=self.part_id(kind, name), voice=self.voice_n)
-            elif kind == 'Voice':
+                st = dict(st, part=self.part_id(kind, name), voice=self.voice_n, staffed=True)
+            elif kind.endswith('Voice'):
                 self.voice_n += 1
                 st = dict(st, voice=self.voice_n)
+                if not st.get('staffed'):  # a voice outside any staff gets a staff of its own, as in LilyPond
+                    st = dict(st, part=self.part_id('Staff', f'voice:{name or self.voice_n}'), staffed=True)
             return self.run(body, t, st)
         if k == 'transposition':
             self.part_offset[st.get('part', 0)] = node[1]

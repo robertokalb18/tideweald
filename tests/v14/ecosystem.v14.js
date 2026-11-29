@@ -244,7 +244,7 @@ test("a complete expedition can be earned through play; chapters and reserves ca
 test("scenario weather, delayed passage, and free build preserve a recoverable world", () => {
   const w = createWorld("campaign");
   delete w.sight; // v16.17: new campaigns start under fog; these checks are about the campaign, not the fog
-  beginCampaign(w);
+  beginCampaign(w, "gentle"); // v19.4: Steady's fleet waits until Day 15 now; Gentle (Day 28) keeps this test's single missed passage
   addItem(w, "farm", 34.5 + 124, 31.5 + 104);
   w.time = 14.99;
   advanceWorld(w, 0.025);

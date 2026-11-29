@@ -229,20 +229,8 @@ function FrontierPanel({
                 ],
               }),
               (0, jsxRuntime.jsx)('h3', { children: u.title }),
-              (0, jsxRuntime.jsxs)('p', {
-                children: [
-                  e.frontier.battle ? 'Landed Day ' : 'Arrives Day ',
-                  u.dueDay,
-                  '. ',
-                  THREAT_ADVICE[u.kind],
-                ],
-              }),
-              // v19: what the village has against this threat, in numbers the player can change.
-              u.kind !== 'raid' &&
-                (0, jsxRuntime.jsx)('p', { className: 'raid-intel', children: threatReadiness(e, u) }),
-              ...(I?.lines ?? [])
-                .filter(Boolean)
-                .map((w, y) => (0, jsxRuntime.jsx)('p', { className: 'raid-intel', children: w }, `intel${y}`)),
+              // v19.4: the numbers first (protection, their strength, your defense, the forecast), then the advice: on a
+              // sideways phone the numbers sat below a paragraph and out of sight (fourth review).
               (0, jsxRuntime.jsxs)('div', {
                 className: 'watch-metrics',
                 children: [
@@ -285,6 +273,20 @@ function FrontierPanel({
                         : '. Your stores and defenses on arrival determine the final losses.',
                     ],
               }),
+              (0, jsxRuntime.jsxs)('p', {
+                children: [
+                  e.frontier.battle ? 'Landed Day ' : 'Arrives Day ',
+                  u.dueDay,
+                  '. ',
+                  THREAT_ADVICE[u.kind],
+                ],
+              }),
+              // v19: what the village has against this threat, in numbers the player can change.
+              u.kind !== 'raid' &&
+                (0, jsxRuntime.jsx)('p', { className: 'raid-intel', children: threatReadiness(e, u) }),
+              ...(I?.lines ?? [])
+                .filter(Boolean)
+                .map((w, y) => (0, jsxRuntime.jsx)('p', { className: 'raid-intel', children: w }, `intel${y}`)),
               u.kind === 'raid' &&
                 (0, jsxRuntime.jsxs)('button', {
                   className: 'watch-build',

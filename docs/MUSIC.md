@@ -46,3 +46,22 @@ every piece of the second set.
 
 No one has listened to these renders on a device yet; the notes were checked against the scores by reading
 (first bars of several pieces), not by ear.
+
+## v19.4: richer instruments, same size
+
+All 41 pieces were re-rendered with `tools/music/synth.py` (`consort.py` for the first 25, `second_set.py` for the
+rest). The MP3s keep their length and bit rate, so the download and the memory in play are unchanged (85.8 MB of
+audio before, 86.0 after: each render's tail is half a second longer); only the rendering takes longer (about four
+and a half minutes for all of them). The models: Karplus-Strong plucked strings (a harpsichord sounds two unison
+strings a few cents apart), bowed strings through fixed body resonances with bow noise and a delayed vibrato, breath
+noise around the note for recorder and flute, a lip-up and growing brightness for cornett and sackbut, a chiff for
+the organ, a computed small-hall reverberation, and a few milliseconds and per cent of seeded humanising. A soft
+knee above 0.55 keeps plucked attacks from setting a solo piece's level (it peaked first and left lute and harp
+pieces 2 dB quiet).
+
+The first 25 scores are frozen in `tools/music/consort/*.json`: fifteen from the v14 arrangement of the publishers'
+MIDI, ten read once from the Mutopia LilyPond sources in `tools/music/consort-sources/` with the tempo recovered from
+each v16 MP3's length (every new render is the old length plus half a second). `ly2notes.py` gained two things for
+them: a voice outside any staff gets a staff of its own (the de Monte editions), and a Scheme music function's
+arguments are skipped unless it hands its music back (the incipits). It now reproduces 16 of the 17 publisher MIDI
+files note for note (the 17th notates guitar harmonics).

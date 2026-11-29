@@ -11,15 +11,17 @@ export const DIFFICULTY = {
   },
   steady: {
     name: 'Steady',
-    deadline: 20,
+    // v19.4: Day 15 (20 in v19): with Skip ahead stopping for ripe harvests the fleet landed on Day 12 with days to
+    // spare, and the first act's race was gone (fourth review).
+    deadline: 15,
     raids: 1,
-    text: 'The fleet can wait until Day 20. The game as it is meant to be played.',
+    text: 'The fleet can wait until Day 15. The game as it is meant to be played.',
   },
   hard: {
     name: 'Hard',
-    deadline: 16,
+    deadline: 13, // the fleet cannot land before Day 12 (campaign.js)
     raids: 1.2,
-    text: 'The fleet can wait only until Day 16, and raids are a fifth stronger.',
+    text: 'The fleet can wait only until Day 13, and raids are a fifth stronger.',
   },
 };
 /** @param {{ story?: { difficulty?: string } }} w */

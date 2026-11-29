@@ -53,3 +53,7 @@ New rules from Milestone 1:
 - v19.3 (`docs/V19-3.md`): fixes from the third review. Skip ahead also stops for a harvest that would finish a Collect
   goal (`harvestWouldFinish`) and once for an affordable building goal left ten days (`goalWithinReach`); chapter 5 asks
   for a guard hall (`V19_3_ADDED` in the campaign test); the raider count comes from `bandSize` in `battle.js`.
+- v19.4 (`docs/V19-4.md`): Steady's fleet deadline is Day 15 (Hard 13, Gentle 28). With a raid near, `nextGoal` puts an
+  unbuilt guard hall first. All 41 MP3s are rendered by `tools/music/synth.py` (consort.py for the 25, second_set.py for
+  the 16); change instruments there, keep the MP3 bit rate and lengths, and never change the frozen scores in
+  `tools/music/consort/`.

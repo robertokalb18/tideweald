@@ -42,13 +42,13 @@ test('the opening asks for more than a day of work, and nothing is ticked before
   assert.deepEqual(FLEET_DELIVERY, { gold: 0, food: 250, timber: 80, stone: 40 });
 });
 
-test('the charter pays until the deadline (Day 20 on Steady since v19): an outpost still waiting after it earns nothing', () => {
+test('the charter pays until the deadline (Day 15 on Steady since v19.4): an outpost still waiting after it earns nothing', () => {
   const w = fresh();
   assert.equal(charterRate(w), 6);
-  run(w, 19);
+  run(w, 14);
   assert.equal(charterLapsed(w), false);
   const gold = w.wallet.gold;
-  run(w, 2); // into Day 22
+  run(w, 2); // into Day 17
   assert.ok(w.time >= FLEET_DEADLINE);
   assert.equal(charterLapsed(w), true);
   assert.equal(charterRate(w), 0);
@@ -60,7 +60,7 @@ test('the charter pays until the deadline (Day 20 on Steady since v19): an outpo
 
 test('every passage turned back is told, costs a family, and the fleet still lands when the village is ready', () => {
   const w = fresh();
-  run(w, 26); // Day 27: the fleet tried on Days 20, 23 and 26 (v19; 30, 33, 36 in v18)
+  run(w, 21); // Day 22: the fleet tried on Days 15, 18 and 21 (v19.4; 20, 23, 26 in v19; 30, 33, 36 in v18)
   assert.equal(w.story.missed, 3);
   assert.equal(w.story.settled, false);
   const told = w.story.events.filter((e) => e.title === 'The Wayfarer turns back');
@@ -159,10 +159,10 @@ test('difficulty sets how long the fleet waits and how hard raids hit, and only 
     return x;
   };
   assert.equal(w('steady').story.difficulty, undefined, 'steady is the default and is not written');
-  // v19: Day 16 / 20 / 28 (24 / 30 / 40 in v18)
-  assert.equal(w('hard').story.convoyDay, 16);
+  // v19.4: Day 13 / 15 / 28 (16 / 20 / 28 in v19, 24 / 30 / 40 in v18)
+  assert.equal(w('hard').story.convoyDay, 13);
   assert.equal(w('gentle').story.convoyDay, 28);
-  assert.equal(w(undefined).story.convoyDay, 20);
+  assert.equal(w(undefined).story.convoyDay, 15);
   assert.equal(difficultyOf(w('hard')).raids, 1.2);
   const again = await readIslandText(serializeWorld(w('gentle')));
   assert.equal(again.story.difficulty, 'gentle');

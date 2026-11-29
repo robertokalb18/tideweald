@@ -4,6 +4,7 @@ import * as jsxRuntime from 'react/jsx-runtime';
 import {
   CHAPTERS,
   campaignObjectives,
+  nextGoal,
   chapterDelivery,
   completeChapter,
   continueFreebuild,
@@ -91,7 +92,7 @@ function CampaignPanel({
                         : 'Fleet on its way'
                       : `Complete & continue \xB7 +${u.reward} gold`
                     : (() => {
-                        let L = d.find((N) => !N.done);
+                        let L = nextGoal(t, d);
                         return L
                           ? `${L.label}${L.target > 1 ? ` \xB7 ${Math.min(L.value, L.target)}/${L.target}` : ''}`
                           : '';
@@ -144,7 +145,7 @@ function CampaignPanel({
                   ? c.chapter === 3
                     ? 'Ready for the next passage'
                     : 'Complete chapter \xB7 claim reward'
-                  : `Next: ${d.find((L) => !L.done)?.label}`,
+                  : `Next: ${nextGoal(t, d)?.label}`,
                 (0, jsxRuntime.jsx)(qn, { size: 14 }),
               ],
             }),
@@ -375,7 +376,7 @@ function CampaignPanel({
                                 ? h < 12
                                   ? 'Ready: the fleet arrives on Day 12'
                                   : 'Ready: the fleet is on its way'
-                                : `Next: ${d.find((L) => !L.done)?.label}`,
+                                : `Next: ${nextGoal(t, d)?.label}`,
                             }),
                       ],
                     }),
