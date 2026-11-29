@@ -1,5 +1,5 @@
 TIDEWEALD — SOUNDTRACK · forty-one pieces in two sets: the Renaissance consort (25,
-below, 29 September 2026) and the northern set (16, at the end, 29 November 2026).
+below, 29 September 2026) and the second set (16, at the end, 29 November 2026).
 
 TIDEWEALD — RENAISSANCE CONSORT · 29 September 2026
 
@@ -181,14 +181,17 @@ Source MIDI: renaissance-sources/1926-01-3-24.ly2midi.mid (derived from renaissa
 Recorder · Psaltery · Bass viol
 
 ========
-THE NORTHERN SET · added 29 November 2026 · 16 pieces
+THE SECOND SET · added 29 November 2026 · 16 pieces
 
-Scandinavian folk dances and songs, and three pieces by Edvard Grieg, from Mutopia
-LilyPond editions. The tunes and Grieg's music are in the public domain. The notes,
-melody and accompaniment alike, are the editions' own; nothing is added. Each piece
-is played from a piano or violin-and-piano score: on a piano staff the highest note
-at each moment goes to the melody instrument and the other notes of that staff to a
-plucked one. Tempo, instruments, balance and exact whole-piece repeats are ours.
+Seventeenth-century and earlier music (1605–1690): divisions from Playford's Division
+Violin, brass sonatas by Pezel and Speer, Banchieri's organ fugues, North German organ
+music by Scheidemann, Weckmann and Buxtehude, Muffat, and Sanz. Every edition is marked
+Public Domain by Mutopia; every composition is centuries out of copyright. The notes,
+melody and accompaniment alike, are the editions' own; nothing is added. Where one
+keyboard staff is shared between two instruments, the highest note at each moment goes
+to one and the rest of the staff to the other. In the two Division Violin grounds, the
+bass printed once in the book is played under each division, as the book intends.
+Tempo, instruments, balance and exact whole-piece repeats are ours.
 
 The LilyPond sources are unmodified copies from https://github.com/MutopiaProject/MutopiaProject
 (commit 2144afd6f52d56c5b6995b8b589ef1268b3139f0), kept in tools/music/sources/ with a manifest. They
@@ -196,102 +199,102 @@ were read by tools/music/ly2notes.py, which reproduces the publisher MIDI of ten
 the Renaissance editions above note for note (tools/music/verify.py). LilyPond's own
 MIDI files could not be downloaded here.
 
-Licences: the realization of a ShareAlike edition carries that edition's licence;
-the others are CC BY 4.0. Changes: instrumental timbres, tempo, velocity, the split
-of each piano staff between two instruments, whole-piece repetition and synthesis.
+Tideweald's synthetic realizations of these pieces are released under CC BY 4.0.
+Changes: instrumental timbres, tempo, velocity, the split of keyboard staves between
+instruments, whole-piece repetition and synthesis.
 
-Polska from Norrbotten — Swedish folk dance · Traditioner af Swenska Folk-Dansar, 1814
-Edition: Creative Commons Attribution 2.5 · Erik Sjölund · source: Traditioner af Swenska Folk-Dansar, 1st part, 1814
-https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=815
-LilyPond: tools/music/sources/traditioner_af_swenska_folk_dansar.1.1.ly
-Fiddle · Lyre · Low bowed strings · realization CC BY 4.0
+Old Simon the King — Anonymous · The Division Violin (Playford, 1685)
+Edition: Public Domain · Allen Garvin · source: Facsimile from 1685 edition of Playford's Division Violin, Bodleian Library
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1632
+LilyPond: tools/music/sources/division-violin-04.ly
+Fiddle · Bass viol
 
-Polska from Dalarna — Swedish folk dance · Traditioner af Swenska Folk-Dansar, 1814
-Edition: Creative Commons Attribution 2.5 · Erik Sjölund · source: Traditioner af Swenska Folk-Dansar, 1st part, 1814
-https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=831
-LilyPond: tools/music/sources/traditioner_af_swenska_folk_dansar.1.9.ly
-Willow flute · Harp · Low bowed strings · realization CC BY 4.0
+Division on a Ground — Mr Powlwheel · The Division Violin (Playford, 1685)
+Edition: Public Domain · Allen Garvin · source: Facsimile from 1685 edition of Playford's Division Violin, Bodleian Library
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1631
+LilyPond: tools/music/sources/division-violin-03.ly
+Fiddle · Bass viol
 
-Polska from Uppland — Swedish folk dance · Traditioner af Swenska Folk-Dansar, 1814
-Edition: Creative Commons Attribution 2.5 · Erik Sjölund · source: Traditioner af Swenska Folk-Dansar, 1st part, 1814
-https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=858
-LilyPond: tools/music/sources/traditioner_af_swenska_folk_dansar.1.17.ly
-Fiddle · Harp · Low bowed strings · realization CC BY 4.0
+A Prelude for the Violin — Thomas Baltzar · 1650s
+Edition: Public Domain · Allen Garvin · source: Facsimile from 1685 edition of Playford's Division Violin, Bodleian Library
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=95
+LilyPond: tools/music/sources/division-violin-13.ly
+Fiddle
 
-Polska from Östergötland — Swedish folk dance · Traditioner af Swenska Folk-Dansar, 1814
-Edition: Creative Commons Attribution 2.5 · Erik Sjölund · source: Traditioner af Swenska Folk-Dansar, 1st part, 1814
-https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=824
-LilyPond: tools/music/sources/traditioner_af_swenska_folk_dansar.1.31.ly
-Willow flute · Lyre · Low bowed strings · realization CC BY 4.0
+Preludio — Gaspar Sanz · 1674
+Edition: Public Domain · Stan Sanderson · source: not stated
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=380
+LilyPond: tools/music/sources/sanz-1.ly
+Lute-like plucked strings
 
-Polska in D — Östergötland · Traditioner af Swenska Folk-Dansar, 1814
-Edition: Creative Commons Attribution 2.5 · Erik Sjölund · source: Traditioner af Swenska Folk-Dansar, 2nd part, 1814
-https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=839
-LilyPond: tools/music/sources/traditioner_af_swenska_folk_dansar.2.30.ly
-Fiddle · Lyre · Low bowed strings · realization CC BY 4.0
+Sonata 21 — Johann Pezel · Hora decima, 1670
+Edition: Public Domain · U. Weigelt · source: Frommann, Leipzig 1670
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1649
+LilyPond: tools/music/sources/PezeliusJ-sonata21.ly
+Cornett · Sackbut
 
-Gånglåt from Dalarna — Swedish walking tune · Traditioner af Swenska Folk-Dansar, 1815
-Edition: Creative Commons Attribution 2.5 · Erik Sjölund · source: Traditioner af Swenska Folk-Dansar, 3rd part, 1815
-https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=881
-LilyPond: tools/music/sources/traditioner_af_swenska_folk_dansar.3.8.ly
-Willow flute · Lyre · Low bowed strings · realization CC BY 4.0
+Sonata 24 — Johann Pezel · Hora decima, 1670
+Edition: Public Domain · U. Weigelt · source: Frommann, Leipzig 1670
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1648
+LilyPond: tools/music/sources/PezeliusJ-sonata24.ly
+Cornett · Sackbut
 
-Polska from Hälsingland — Swedish folk dance · Traditioner af Swenska Folk-Dansar, 1815
-Edition: Creative Commons Attribution 2.5 · Erik Sjölund · source: Traditioner af Swenska Folk-Dansar, 3rd part, 1815
-https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=870
-LilyPond: tools/music/sources/traditioner_af_swenska_folk_dansar.3.12.ly
-Fiddle · Harp · Low bowed strings · realization CC BY 4.0
+Sonata in A minor — Daniel Speer · 1685
+Edition: Public Domain · U. Weigelt · source: http://icking-music-archive.org/scores/speer/son_a/01_A_Speer_Partitur_B.pdf
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1640
+LilyPond: tools/music/sources/sonata-speer.ly
+Cornett · Sackbut
 
-Polska from Lappland — Swedish folk dance · Traditioner af Swenska Folk-Dansar, 1815
-Edition: Creative Commons Attribution 2.5 · Erik Sjölund · source: Traditioner af Swenska Folk-Dansar, 3rd part, 1815
-https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=871
-LilyPond: tools/music/sources/traditioner_af_swenska_folk_dansar.3.13.ly
-Willow flute · Harp · Low bowed strings · realization CC BY 4.0
+Suonata terza, fuga grave — Adriano Banchieri · 1605
+Edition: Public Domain · Giampaolo Orrigo · source: Ricciardo Amadino, Venezia, 1605
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=33
+LilyPond: tools/music/sources/Reg1_Suon3.ly
+Recorder · Viol · Bass viol
 
-Polska from Värmland — Swedish folk dance · Traditioner af Swenska Folk-Dansar, 1815
-Edition: Creative Commons Attribution 2.5 · Erik Sjölund · source: Traditioner af Swenska Folk-Dansar, 3rd part, 1815
-https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=873
-LilyPond: tools/music/sources/traditioner_af_swenska_folk_dansar.3.16.ly
-Fiddle · Lyre · Low bowed strings · realization CC BY 4.0
+Suonata quarta, fuga cromatica — Adriano Banchieri · 1605
+Edition: Public Domain · Giampaolo Orrigo · source: Ricciardo Amadino, Venezia, 1605
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=34
+LilyPond: tools/music/sources/Reg1_Suon4.ly
+Flute · Harp · Bass viol
 
-Polska from Småland — Swedish folk dance · Traditioner af Swenska Folk-Dansar, 1815
-Edition: Creative Commons Attribution 2.5 · Erik Sjölund · source: Traditioner af Swenska Folk-Dansar, 3rd part, 1815
-https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=842
-LilyPond: tools/music/sources/traditioner_af_swenska_folk_dansar.3.18.ly
-Willow flute · Lyre · Low bowed strings · realization CC BY 4.0
+Suonata quinta, fuga harmonica — Adriano Banchieri · 1605
+Edition: Public Domain · Giampaolo Orrigo · source: Ricciardo Amadino, Venezia, 1605
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=35
+LilyPond: tools/music/sources/Reg1_Suon5.ly
+Chamber organ · Organ pedal
 
-Lindormen — Swedish ballad · Svenska fornsånger, 1837
-Edition: Creative Commons Attribution-ShareAlike 2.5 · Erik Sjölund · source: Svenska fornsånger, 2nd part, 1837
-https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=883
-LilyPond: tools/music/sources/lindormen.ly
-Viol · Harp · Low bowed strings · realization CC BY-SA 2.5 (as the edition)
+Suonata sesta, fuga triplicata — Adriano Banchieri · 1605
+Edition: Public Domain · Giampaolo Orrigo · source: Ricciardo Amadino, Venezia, 1605
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=36
+LilyPond: tools/music/sources/Reg1_Suon6.ly
+Recorder · Psaltery · Bass viol
 
-Halling — Norwegian folk dance · arr. Johan Halvorsen, 1895
-Edition: Creative Commons Attribution-ShareAlike 3.0 · Helge Hafting · source: Carl Warmuths Musikforlag
-https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1889
-LilyPond: tools/music/sources/no1Halling.ly
-Fiddle · Lyre · Low bowed strings · realization CC BY-SA 3.0 (as the edition)
+Praeambulum in D minor — Heinrich Scheidemann · c. 1630
+Edition: Public Domain · Tim Knigge · source: Baerenreiter
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=133
+LilyPond: tools/music/sources/HSpre4.ly
+Chamber organ · Organ pedal
 
-Bruralåt (bridal march) — Norwegian folk tune · arr. Johan Halvorsen, 1895
-Edition: Creative Commons Attribution-ShareAlike 3.0 · Helge Hafting · source: Carl Warmuths Musikforlag
-https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1890
-LilyPond: tools/music/sources/no2Bruralaat.ly
-Fiddle · Harp · Low bowed strings · realization CC BY-SA 3.0 (as the edition)
+Praeambulum in D minor (no. 5) — Heinrich Scheidemann · c. 1630
+Edition: Public Domain · Tim Knigge · source: Baerenreiter
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=112
+LilyPond: tools/music/sources/HSpre5.ly
+Flute · Viol · Bass viol
 
-Lualåt (The Mountaineer’s Song) — Edvard Grieg · Moods, Op. 73 No. 7, 1905
-Edition: Public Domain · Ted Stanion · source: C.F. Peters, 1907
-https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1628
-LilyPond: tools/music/sources/7-MountaineersSong.ly
-Horn · Low bowed strings · realization CC BY 4.0
+Fantasia in D minor — Matthias Weckmann · c. 1650
+Edition: Public Domain · Tim Knigge · source: Breitkopf
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=131
+LilyPond: tools/music/sources/MWfan.ly
+Chamber organ · Organ pedal
 
-Åse’s Death — Edvard Grieg · Peer Gynt, 1875 · Op. 46 No. 2
-Edition: Public Domain · Deborah Lowrey · source: Kunkel Brothers 1891 - Kunkel's Musical Review, May 1893
-https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=246
-LilyPond: tools/music/sources/02-lamortdase.ly
-Viol · Harp · Low bowed strings · realization CC BY 4.0
+Toccata in D minor — Dieterich Buxtehude · BuxWV 155, c. 1680
+Edition: Public Domain · Pierre Masson · source: Leipzig: Breitkopf & Härtel (1888, rev. 1903-04)
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2075
+LilyPond: tools/music/sources/BuxWv155.ly
+Chamber organ · Organ pedal
 
-In the Hall of the Mountain King — Edvard Grieg · Peer Gynt, 1875 · Op. 46 No. 4
-Edition: Public Domain · Coyau · source: The University Society, 1918
-https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1888
-LilyPond: tools/music/sources/Dans_l_antre_du_roi_de_la_montagne.ly
-Viol · Lyre · Low bowed strings · realization CC BY 4.0
+Toccata prima — Georg Muffat · 1690
+Edition: Public Domain · Tim Knigge · source: Apparatus musico-organisticus
+https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=303
+LilyPond: tools/music/sources/GMT1.ly
+Chamber organ · Organ pedal

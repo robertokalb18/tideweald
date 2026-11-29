@@ -17,6 +17,8 @@ from pathlib import Path
 STEPS = {'c': 0, 'd': 1, 'e': 2, 'f': 3, 'g': 4, 'a': 5, 'b': 6}
 SEMIS = [0, 2, 4, 5, 7, 9, 11]
 NOTE_RE = re.compile(r"([a-g])((?:isis|eses|is|es|s)*)(?![A-Za-z])")
+ITALIANO_RE = re.compile(r"(do|re|mi|fa|sol|la|si)(dd|bb|d|b)?(?![A-Za-z])")
+SOLFEGE = {'do': 0, 're': 1, 'mi': 2, 'fa': 3, 'sol': 4, 'la': 5, 'si': 6}
 DEUTSCH_RE = re.compile(r"([a-h])((?:isis|eses|is|es|s)*)(?![A-Za-z])")
 ENGLISH_RE = re.compile(r"([a-g])((?:ss|ff|s|f|x|-sharp|-flat|sharp|flat)*)(?![A-Za-z])")
 DUR_RE = re.compile(r"(\\breve|\\longa|\\maxima|128|64|32|16|8|4|2|1)?(\.*)((?:\*\d+(?:/\d+)?)*)")
@@ -216,6 +218,7 @@ class Parser:
         self.default_dur = F(1, 4)
         self.english = '\\language "english"' in text or 'english.ly' in text
         self.deutsch = '\\language "deutsch"' in text or 'deutsch.ly' in text
+        self.italiano = bool(re.search(r'\\language\s+"(italiano|francais|español|espanol)"|(italiano|francais|espanol)\.ly', text))
         v = re.search(r'\\version\s+"(\d+)\.(\d+)', text)
         self.version = (int(v.group(1)), int(v.group(2))) if v else (2, 18)
         self.last_chord = None
@@ -567,6 +570,8 @@ class Parser:
             sc.command()
 
     def note_re(self):
+        if self.italiano:
+            return ITALIANO_RE
         if self.english:
             return ENGLISH_RE
         return DEUTSCH_RE if self.deutsch else NOTE_RE
@@ -585,6 +590,9 @@ class Parser:
         if not m:
             raise ValueError(f'pitch expected at {sc.s[sc.i:sc.i + 30]!r} in {self.path}')
         sc.i = m.end()
+        if self.italiano:
+            step, acc, alter = SOLFEGE[m.group(1)], None, {'dd': 2, 'd': 1, 'bb': -2, 'b': -1, None: 0}[m.group(2)]
+            return self._octaves(Pitch(step, 0, alter))
         step = 6 if m.group(1) == 'h' else STEPS[m.group(1)]
         acc = m.group(2)
         if self.deutsch and m.group(1) == 'b' and not acc:
@@ -595,6 +603,10 @@ class Parser:
             alter = acc.count('is') - acc.count('es') - (1 if acc.replace('is', '').replace('es', '') == 's' else 0)
             if acc and acc[0] == 's' and not acc.startswith('is'):  # 'as', 'es' style
                 alter = -1 - acc[1:].count('es')
+        return self._octaves(Pitch(step, 0, alter))
+
+    def _octaves(self, p):
+        sc = self.sc
         octs = 0
         while sc.i < len(sc.s) and sc.s[sc.i] in "',":
             octs += 1 if sc.s[sc.i] == "'" else -1
@@ -605,7 +617,8 @@ class Parser:
             sc.i += 1
             while sc.i < len(sc.s) and sc.s[sc.i] in "',":
                 sc.i += 1
-        return Pitch(step, octs, alter)
+        p.octave = octs
+        return p
 
     def duration(self, required=False):
         sc = self.sc

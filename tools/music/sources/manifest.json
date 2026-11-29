@@ -3,117 +3,117 @@
   "commit": "2144afd6f52d56c5b6995b8b589ef1268b3139f0",
   "note": "Unmodified copies of the Mutopia LilyPond sources, read by tools/music/ly2notes.py.",
   "pieces": {
-    "traditioner_af_swenska_folk_dansar.1.1.ly": {
-      "path": "ftp/Traditional/traditioner_af_swenska_folk_dansar.1.1/traditioner_af_swenska_folk_dansar.1.1.ly",
-      "mutopiaId": 815,
-      "license": "Creative Commons Attribution 2.5",
-      "maintainer": "Erik Sjölund",
-      "source": "Traditioner af Swenska Folk-Dansar, 1st part, 1814"
-    },
-    "traditioner_af_swenska_folk_dansar.1.9.ly": {
-      "path": "ftp/Traditional/traditioner_af_swenska_folk_dansar.1.9/traditioner_af_swenska_folk_dansar.1.9.ly",
-      "mutopiaId": 831,
-      "license": "Creative Commons Attribution 2.5",
-      "maintainer": "Erik Sjölund",
-      "source": "Traditioner af Swenska Folk-Dansar, 1st part, 1814"
-    },
-    "traditioner_af_swenska_folk_dansar.1.17.ly": {
-      "path": "ftp/Traditional/traditioner_af_swenska_folk_dansar.1.17/traditioner_af_swenska_folk_dansar.1.17.ly",
-      "mutopiaId": 858,
-      "license": "Creative Commons Attribution 2.5",
-      "maintainer": "Erik Sjölund",
-      "source": "Traditioner af Swenska Folk-Dansar, 1st part, 1814"
-    },
-    "traditioner_af_swenska_folk_dansar.1.31.ly": {
-      "path": "ftp/Traditional/traditioner_af_swenska_folk_dansar.1.31/traditioner_af_swenska_folk_dansar.1.31.ly",
-      "mutopiaId": 824,
-      "license": "Creative Commons Attribution 2.5",
-      "maintainer": "Erik Sjölund",
-      "source": "Traditioner af Swenska Folk-Dansar, 1st part, 1814"
-    },
-    "traditioner_af_swenska_folk_dansar.2.30.ly": {
-      "path": "ftp/Traditional/traditioner_af_swenska_folk_dansar.2.30/traditioner_af_swenska_folk_dansar.2.30.ly",
-      "mutopiaId": 839,
-      "license": "Creative Commons Attribution 2.5",
-      "maintainer": "Erik Sjölund",
-      "source": "Traditioner af Swenska Folk-Dansar, 2nd part, 1814"
-    },
-    "traditioner_af_swenska_folk_dansar.3.8.ly": {
-      "path": "ftp/Traditional/traditioner_af_swenska_folk_dansar.3.8/traditioner_af_swenska_folk_dansar.3.8.ly",
-      "mutopiaId": 881,
-      "license": "Creative Commons Attribution 2.5",
-      "maintainer": "Erik Sjölund",
-      "source": "Traditioner af Swenska Folk-Dansar, 3rd part, 1815"
-    },
-    "traditioner_af_swenska_folk_dansar.3.12.ly": {
-      "path": "ftp/Traditional/traditioner_af_swenska_folk_dansar.3.12/traditioner_af_swenska_folk_dansar.3.12.ly",
-      "mutopiaId": 870,
-      "license": "Creative Commons Attribution 2.5",
-      "maintainer": "Erik Sjölund",
-      "source": "Traditioner af Swenska Folk-Dansar, 3rd part, 1815"
-    },
-    "traditioner_af_swenska_folk_dansar.3.13.ly": {
-      "path": "ftp/Traditional/traditioner_af_swenska_folk_dansar.3.13/traditioner_af_swenska_folk_dansar.3.13.ly",
-      "mutopiaId": 871,
-      "license": "Creative Commons Attribution 2.5",
-      "maintainer": "Erik Sjölund",
-      "source": "Traditioner af Swenska Folk-Dansar, 3rd part, 1815"
-    },
-    "traditioner_af_swenska_folk_dansar.3.16.ly": {
-      "path": "ftp/Traditional/traditioner_af_swenska_folk_dansar.3.16/traditioner_af_swenska_folk_dansar.3.16.ly",
-      "mutopiaId": 873,
-      "license": "Creative Commons Attribution 2.5",
-      "maintainer": "Erik Sjölund",
-      "source": "Traditioner af Swenska Folk-Dansar, 3rd part, 1815"
-    },
-    "traditioner_af_swenska_folk_dansar.3.18.ly": {
-      "path": "ftp/Traditional/traditioner_af_swenska_folk_dansar.3.18/traditioner_af_swenska_folk_dansar.3.18.ly",
-      "mutopiaId": 842,
-      "license": "Creative Commons Attribution 2.5",
-      "maintainer": "Erik Sjölund",
-      "source": "Traditioner af Swenska Folk-Dansar, 3rd part, 1815"
-    },
-    "lindormen.ly": {
-      "path": "ftp/Traditional/lindormen/lindormen.ly",
-      "mutopiaId": 883,
-      "license": "Creative Commons Attribution-ShareAlike 2.5",
-      "maintainer": "Erik Sjölund",
-      "source": "Svenska fornsånger, 2nd part, 1837"
-    },
-    "no1Halling.ly": {
-      "path": "ftp/Traditional/no1Halling/no1Halling.ly",
-      "mutopiaId": 1889,
-      "license": "Creative Commons Attribution-ShareAlike 3.0",
-      "maintainer": "Helge Hafting",
-      "source": "Carl Warmuths Musikforlag"
-    },
-    "no2Bruralaat.ly": {
-      "path": "ftp/Traditional/no2Bruralaat/no2Bruralaat.ly",
-      "mutopiaId": 1890,
-      "license": "Creative Commons Attribution-ShareAlike 3.0",
-      "maintainer": "Helge Hafting",
-      "source": "Carl Warmuths Musikforlag"
-    },
-    "7-MountaineersSong.ly": {
-      "path": "ftp/GriegE/O73/7-MountaineersSong/7-MountaineersSong.ly",
-      "mutopiaId": 1628,
+    "division-violin-04.ly": {
+      "path": "ftp/Anonymous/division-violin-04/division-violin-04.ly",
+      "mutopiaId": 1632,
       "license": "Public Domain",
-      "maintainer": "Ted Stanion",
-      "source": "C.F. Peters, 1907"
+      "maintainer": "Allen Garvin",
+      "source": "Facsimile from 1685 edition of Playford's Division Violin, Bodleian Library"
     },
-    "02-lamortdase.ly": {
-      "path": "ftp/GriegE/O46/02-lamortdase/02-lamortdase.ly",
-      "mutopiaId": 246,
+    "division-violin-03.ly": {
+      "path": "ftp/Powlwheel/division-violin-03/division-violin-03.ly",
+      "mutopiaId": 1631,
       "license": "Public Domain",
-      "maintainer": "Deborah Lowrey",
-      "source": "Kunkel Brothers 1891 - Kunkel's Musical Review, May 1893"
+      "maintainer": "Allen Garvin",
+      "source": "Facsimile from 1685 edition of Playford's Division Violin, Bodleian Library"
     },
-    "Dans_l_antre_du_roi_de_la_montagne.ly": {
-      "path": "ftp/GriegE/O46/Dans_l_antre_du_roi_de_la_montagne/Dans_l_antre_du_roi_de_la_montagne.ly",
-      "mutopiaId": 1888,
+    "division-violin-13.ly": {
+      "path": "ftp/BaltzarT/division-violin-13/division-violin-13.ly",
+      "mutopiaId": 95,
       "license": "Public Domain",
-      "maintainer": "Coyau",
-      "source": "The University Society, 1918"
+      "maintainer": "Allen Garvin",
+      "source": "Facsimile from 1685 edition of Playford's Division Violin, Bodleian Library"
+    },
+    "sanz-1.ly": {
+      "path": "ftp/SanzG/sanz-1/sanz-1.ly",
+      "mutopiaId": 380,
+      "license": "Public Domain",
+      "maintainer": "Stan Sanderson",
+      "source": ""
+    },
+    "PezeliusJ-sonata21.ly": {
+      "path": "ftp/PezeliusJ/PezeliusJ-sonata21/PezeliusJ-sonata21.ly",
+      "mutopiaId": 1649,
+      "license": "Public Domain",
+      "maintainer": "U. Weigelt",
+      "source": "Frommann, Leipzig 1670"
+    },
+    "PezeliusJ-sonata24.ly": {
+      "path": "ftp/PezeliusJ/PezeliusJ-sonata24/PezeliusJ-sonata24.ly",
+      "mutopiaId": 1648,
+      "license": "Public Domain",
+      "maintainer": "U. Weigelt",
+      "source": "Frommann, Leipzig 1670"
+    },
+    "sonata-speer.ly": {
+      "path": "ftp/SpeerD/sonata-speer/sonata-speer.ly",
+      "mutopiaId": 1640,
+      "license": "Public Domain",
+      "maintainer": "U. Weigelt",
+      "source": "http://icking-music-archive.org/scores/speer/son_a/01_A_Speer_Partitur_B.pdf"
+    },
+    "Reg1_Suon3.ly": {
+      "path": "ftp/BanchieriA/Reg1_Suon3/Reg1_Suon3.ly",
+      "mutopiaId": 33,
+      "license": "Public Domain",
+      "maintainer": "Giampaolo Orrigo",
+      "source": "Ricciardo Amadino, Venezia, 1605"
+    },
+    "Reg1_Suon4.ly": {
+      "path": "ftp/BanchieriA/Reg1_Suon4/Reg1_Suon4.ly",
+      "mutopiaId": 34,
+      "license": "Public Domain",
+      "maintainer": "Giampaolo Orrigo",
+      "source": "Ricciardo Amadino, Venezia, 1605"
+    },
+    "Reg1_Suon5.ly": {
+      "path": "ftp/BanchieriA/Reg1_Suon5/Reg1_Suon5.ly",
+      "mutopiaId": 35,
+      "license": "Public Domain",
+      "maintainer": "Giampaolo Orrigo",
+      "source": "Ricciardo Amadino, Venezia, 1605"
+    },
+    "Reg1_Suon6.ly": {
+      "path": "ftp/BanchieriA/Reg1_Suon6/Reg1_Suon6.ly",
+      "mutopiaId": 36,
+      "license": "Public Domain",
+      "maintainer": "Giampaolo Orrigo",
+      "source": "Ricciardo Amadino, Venezia, 1605"
+    },
+    "HSpre4.ly": {
+      "path": "ftp/ScheidemannH/HSpre4/HSpre4.ly",
+      "mutopiaId": 133,
+      "license": "Public Domain",
+      "maintainer": "Tim Knigge",
+      "source": "Baerenreiter"
+    },
+    "HSpre5.ly": {
+      "path": "ftp/ScheidemannH/HSpre5/HSpre5.ly",
+      "mutopiaId": 112,
+      "license": "Public Domain",
+      "maintainer": "Tim Knigge",
+      "source": "Baerenreiter"
+    },
+    "MWfan.ly": {
+      "path": "ftp/WeckmannM/MWfan/MWfan.ly",
+      "mutopiaId": 131,
+      "license": "Public Domain",
+      "maintainer": "Tim Knigge",
+      "source": "Breitkopf"
+    },
+    "BuxWv155.ly": {
+      "path": "ftp/BuxtehudeD/Wx155/BuxWv155/BuxWv155.ly",
+      "mutopiaId": 2075,
+      "license": "Public Domain",
+      "maintainer": "Pierre Masson",
+      "source": "Leipzig: Breitkopf & Härtel (1888, rev. 1903-04)"
+    },
+    "GMT1.ly": {
+      "path": "ftp/MuffatG/GMT1/GMT1.ly",
+      "mutopiaId": 303,
+      "license": "Public Domain",
+      "maintainer": "Tim Knigge",
+      "source": "Apparatus musico-organisticus"
     }
   }
 }

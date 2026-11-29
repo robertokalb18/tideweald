@@ -1,4 +1,4 @@
-# The soundtrack (v19.1)
+# The soundtrack (v19.2)
 
 Forty-one pieces in two sets. Both play only notes written in a published score: nothing is composed, no harmony
 or bass line is added, and no sampled recording is used. Tempo, instruments, balance and exact whole-piece
@@ -10,31 +10,38 @@ realizations whose audio is byte-identical to the current files); the other ten 
 so only pieces with a file carry `midi: true` in `MUSIC_TRACKS`. The hosted artifact serves audio only (it refuses
 .mid and .zip), so the dialog points to the repository for MIDI and sources instead of offering download links.
 
-**The northern set (16 pieces, new).** Chosen for an island of Norse settlers: ten Swedish polskas and a gånglåt
-from *Traditioner af Swenska Folk-Dansar* (1814–15), the ballad *Lindormen* (*Svenska fornsånger*, 1837), the
-Norwegian *Halling* and *Bruralåt* in Johan Halvorsen's 1895 settings, and Grieg's *Lualåt*, *Åse's Death* and
-*In the Hall of the Mountain King*. All are Mutopia editions; licences are per piece (public domain, CC BY 2.5,
-CC BY-SA 2.5, CC BY-SA 3.0). A realization of a ShareAlike edition carries that licence.
+**The second set (16 pieces, v19.2).** Music written before 1700, from editions Mutopia marks Public Domain only:
+*Old Simon the King*, Mr Powlwheel's *Division on a Ground* and Thomas Baltzar's *Prelude* from Playford's *Division
+Violin* (1685); Gaspar Sanz's *Preludio* (1674); two sonatas from Johann Pezel's *Hora decima* (1670) and Daniel
+Speer's brass sonata (1685); Banchieri's *Suonate* 3–6 from *L'organo suonarino* (1605, after the two already in
+the consort); Scheidemann's *Praeambula* 4 and 5, Weckmann's *Fantasia*, Buxtehude's *Toccata* BuxWV 155 and Muffat's
+*Toccata prima* (1690). Realizations are CC BY 4.0.
 
-## How the northern set is made
+v19.1 briefly had a northern set (Swedish polskas of 1814, Halvorsen, Grieg). The owner asked for public domain and
+old: several of those editions were Creative Commons and the music was 19th-century, so v19.2 replaced all sixteen.
+`tests/music.test.js` now holds the second set to public-domain editions and pre-1700 dates.
+
+## How the second set is made
 
     python3 tools/music/verify.py <dir of Renaissance .ly + publisher .mid>   # checks the reader
-    python3 tools/music/nordic.py [id ...]                                    # reads, arranges, renders
+    python3 tools/music/second_set.py [id ...]                                # reads, arranges, renders
 
 - `tools/music/sources/` holds unmodified copies of the LilyPond files and `manifest.json` (Mutopia commit,
   piece numbers, licences, maintainers).
 - `tools/music/ly2notes.py` reads the LilyPond subset these editions use. Against the fifteen Renaissance
   editions that ship publisher MIDI it reproduces ten note for note; five more differ only where two voices of a
   staff share a note (now merged, as LilyPond does) and one where a guitar harmonic is notated. Things that took
-  care: `\relative` is resolved in written order before repeats unfold; grace notes take no time but move the
+  care: Italian note names; `\relative` is resolved in written order before repeats unfold; grace notes take no time but move the
   relative reference; pitched rests move it too; `\transposition`, `\partcombine`, German note names.
-- `tools/music/nordic.py` splits each piano staff: the highest note at each moment goes to the melody instrument,
-  the other notes of the staff to a plucked one, the lower staff to low strings. A test inside makes sure every
-  written note lands in exactly one part. Short pieces repeat whole until they last at least 95 seconds.
+- `tools/music/second_set.py` gives ensemble parts one instrument each; on a keyboard staff the highest note at each
+  moment goes to the melody instrument and the rest of the staff to another, the lower (and pedal) staff to the bass.
+  In the two Division Violin grounds the bass, printed once in the book, is played under each division. An assertion
+  makes sure every written note lands in exactly one part, and that every edition is marked Public Domain. Short
+  pieces repeat whole until they last at least 95 seconds.
 - Audio is numpy additive synthesis at 32 kHz, 112 kbit/s MP3, loudness matched to the consort (about −17.5 LUFS).
 
-`tests/music.test.js` checks that every listed piece has its MP3, every MIDI link has its file, the credits name
-every northern piece and ShareAlike licences are carried through.
+`tests/music.test.js` checks that every listed piece has its MP3, every MIDI link has its file and the credits name
+every piece of the second set.
 
 No one has listened to these renders on a device yet; the notes were checked against the scores by reading
 (first bars of several pieces), not by ear.

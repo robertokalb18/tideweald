@@ -46,6 +46,7 @@ New rules from Milestone 1:
 - v19 (`docs/V19.md`): store limits are `storeCapacity` in `military/frontier.js` (campaign only). Chapter changes since
   v16.11 are named in the campaign test (`V18_GOALS`, `V19_GOALS`, `V18_ADDED`); keep adding them there. The hof,
   great hof and threshing floor sprites come from `tools/art-edits-v19.py` (run once on the v18 sheets).
-- v19.1 (`docs/MUSIC.md`): 16 northern pieces follow the 25, made by `tools/music/nordic.py` from the LilyPond copies in
-  `tools/music/sources`. Keep every written note and add none; keep each edition's licence (ShareAlike stays ShareAlike);
+- v19.2 (`docs/MUSIC.md`): 16 pieces from before 1700 follow the 25, made by `tools/music/second_set.py` from the
+  LilyPond copies in `tools/music/sources`. The owner wants public domain and old: new pieces must come from editions
+  marked Public Domain and be written before 1700 (`tests/music.test.js`). Keep every written note and add none;
   re-run `tools/music/verify.py` after changing `ly2notes.py`.

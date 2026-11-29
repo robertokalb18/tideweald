@@ -1,0 +1,162 @@
+[
+  {
+    "id": "old-simon",
+    "title": "Old Simon the King",
+    "mood": "Anonymous · The Division Violin (Playford, 1685)",
+    "instruments": "Fiddle · Bass viol",
+    "scoring": "Divisions over the printed ground",
+    "scoreUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1632",
+    "license": "Public domain edition",
+    "midi": true
+  },
+  {
+    "id": "powlwheel",
+    "title": "Division on a Ground",
+    "mood": "Mr Powlwheel · The Division Violin (Playford, 1685)",
+    "instruments": "Fiddle · Bass viol",
+    "scoring": "Divisions over the printed ground",
+    "scoreUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1631",
+    "license": "Public domain edition",
+    "midi": true
+  },
+  {
+    "id": "baltzar-prelude",
+    "title": "A Prelude for the Violin",
+    "mood": "Thomas Baltzar · 1650s",
+    "instruments": "Fiddle",
+    "scoring": "Original solo writing",
+    "scoreUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=95",
+    "license": "Public domain edition",
+    "midi": true
+  },
+  {
+    "id": "sanz-preludio",
+    "title": "Preludio",
+    "mood": "Gaspar Sanz · 1674",
+    "instruments": "Lute-like plucked strings",
+    "scoring": "Original solo writing",
+    "scoreUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=380",
+    "license": "Public domain edition",
+    "midi": true
+  },
+  {
+    "id": "pezel-21",
+    "title": "Sonata 21",
+    "mood": "Johann Pezel · Hora decima, 1670",
+    "instruments": "Cornett · Sackbut",
+    "scoring": "Original harmony · 3 independent parts",
+    "scoreUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1649",
+    "license": "Public domain edition",
+    "midi": true
+  },
+  {
+    "id": "pezel-24",
+    "title": "Sonata 24",
+    "mood": "Johann Pezel · Hora decima, 1670",
+    "instruments": "Cornett · Sackbut",
+    "scoring": "Original harmony · 3 independent parts",
+    "scoreUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1648",
+    "license": "Public domain edition",
+    "midi": true
+  },
+  {
+    "id": "speer-sonata",
+    "title": "Sonata in A minor",
+    "mood": "Daniel Speer · 1685",
+    "instruments": "Cornett · Sackbut",
+    "scoring": "Original harmony · 4 independent parts",
+    "scoreUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1640",
+    "license": "Public domain edition",
+    "midi": true
+  },
+  {
+    "id": "suonata-terza",
+    "title": "Suonata terza, fuga grave",
+    "mood": "Adriano Banchieri · 1605",
+    "instruments": "Recorder · Viol · Bass viol",
+    "scoring": "Original keyboard writing, shared between players",
+    "scoreUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=33",
+    "license": "Public domain edition",
+    "midi": true
+  },
+  {
+    "id": "suonata-quarta",
+    "title": "Suonata quarta, fuga cromatica",
+    "mood": "Adriano Banchieri · 1605",
+    "instruments": "Flute · Harp · Bass viol",
+    "scoring": "Original keyboard writing, shared between players",
+    "scoreUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=34",
+    "license": "Public domain edition",
+    "midi": true
+  },
+  {
+    "id": "suonata-quinta",
+    "title": "Suonata quinta, fuga harmonica",
+    "mood": "Adriano Banchieri · 1605",
+    "instruments": "Chamber organ · Organ pedal",
+    "scoring": "Original keyboard writing, shared between players",
+    "scoreUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=35",
+    "license": "Public domain edition",
+    "midi": true
+  },
+  {
+    "id": "suonata-sesta",
+    "title": "Suonata sesta, fuga triplicata",
+    "mood": "Adriano Banchieri · 1605",
+    "instruments": "Recorder · Psaltery · Bass viol",
+    "scoring": "Original keyboard writing, shared between players",
+    "scoreUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=36",
+    "license": "Public domain edition",
+    "midi": true
+  },
+  {
+    "id": "scheidemann-4",
+    "title": "Praeambulum in D minor",
+    "mood": "Heinrich Scheidemann · c. 1630",
+    "instruments": "Chamber organ · Organ pedal",
+    "scoring": "Original keyboard writing, shared between players",
+    "scoreUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=133",
+    "license": "Public domain edition",
+    "midi": true
+  },
+  {
+    "id": "scheidemann-5",
+    "title": "Praeambulum in D minor (no. 5)",
+    "mood": "Heinrich Scheidemann · c. 1630",
+    "instruments": "Flute · Viol · Bass viol",
+    "scoring": "Original keyboard writing, shared between players",
+    "scoreUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=112",
+    "license": "Public domain edition",
+    "midi": true
+  },
+  {
+    "id": "weckmann-fantasia",
+    "title": "Fantasia in D minor",
+    "mood": "Matthias Weckmann · c. 1650",
+    "instruments": "Chamber organ · Organ pedal",
+    "scoring": "Original keyboard writing, shared between players",
+    "scoreUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=131",
+    "license": "Public domain edition",
+    "midi": true
+  },
+  {
+    "id": "buxtehude-toccata",
+    "title": "Toccata in D minor",
+    "mood": "Dieterich Buxtehude · BuxWV 155, c. 1680",
+    "instruments": "Chamber organ · Organ pedal",
+    "scoring": "Original keyboard writing, shared between players",
+    "scoreUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2075",
+    "license": "Public domain edition",
+    "midi": true
+  },
+  {
+    "id": "muffat-toccata",
+    "title": "Toccata prima",
+    "mood": "Georg Muffat · 1690",
+    "instruments": "Chamber organ · Organ pedal",
+    "scoring": "Original keyboard writing, shared between players",
+    "scoreUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=303",
+    "license": "Public domain edition",
+    "midi": true
+  }
+]
