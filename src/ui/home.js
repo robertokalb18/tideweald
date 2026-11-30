@@ -1455,13 +1455,16 @@ function Home() {
                     children: [
                       (0, jsxRuntime.jsxs)('button', {
                         className: `order-horn ${hornOn ? 'sounding' : ''}`,
-                        disabled: bt.hornAt != null,
+                        // v19.7: heard at the next step (time may be paused); until then it shows as called
+                        disabled: bt.hornAt != null || !!t.current.frontier.horn,
                         title: 'Once per fight: every guard charges the nearest raider and strikes harder for a short while, then is winded. Best when the band is close.',
                         onClick: () => {
                           ((t.current.frontier.horn = !0), t.current.revision++, sfx('horn'), ze());
                         },
                         children: [
-                          (0, jsxRuntime.jsx)('b', { children: bt.hornAt != null ? 'Horn sounded' : 'Sound the horn' }),
+                          (0, jsxRuntime.jsx)('b', {
+                            children: bt.hornAt != null ? 'Horn sounded' : t.current.frontier.horn ? 'Horn called: press play' : 'Sound the horn',
+                          }),
                           of?.horn && (0, jsxRuntime.jsx)('small', { children: say(of.horn) }),
                         ],
                       }),
