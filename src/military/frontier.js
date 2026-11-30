@@ -230,16 +230,31 @@ function holdingPlan(e, t) {
   if (c?.key === key) return c.value;
   let value = null,
     plan = raidPlan(e, t);
-  search: for (let g = 0; g <= (e.frontier.garrison ?? 0) + 12; g++)
+  for (let g = 0; g <= (e.frontier.garrison ?? 0) + 12 && !value; g++)
+    // v19.6: of the formations that hold with the fewest guards, the one that does best (sixth review: the advice
+    // named a shield line that let two raiders row away while a patrol, with the same two guards, felled all three).
     for (let f of ['line', 'patrol', 'column']) {
       let w = { ...e, frontier: { ...e.frontier, formation: f, garrison: g } },
         o = forecastBattle(w, startBattle(w, t, plan, battleOpts(e)), battleOpts(e));
-      if (o.repelled) {
+      if (o.repelled && (!value || forecastValue(o, t.strength) > forecastValue(value.outcome, t.strength)))
         value = { guards: g, formation: f, outcome: o };
-        break search;
-      }
     }
   return (holdingCache.set(e, { key, value }), value);
+}
+/** v19.6: what a forecast is worth in gold, to compare formations: the silver of the fallen, less about what a
+ * guard costs to train for each one lost, less a heavy charge for stores taken. Not holding is worth nothing. */
+function forecastValue(o, strength) {
+  if (!o?.repelled) return -Infinity;
+  return raiderSilver(strength, o.fell) - 45 * guardsLost(o) - 300 * o.lost;
+}
+/** v19.6: the formation that does best with the guards there are now, among those that hold; null if none hold. */
+function bestFormation(e, t) {
+  if ((e.frontier.garrison ?? 0) === 0) return null;
+  let fc = formationForecasts(e, t),
+    best = null;
+  for (let f of ['line', 'patrol', 'column'])
+    if (fc[f].repelled && (!best || forecastValue(fc[f], t.strength) > forecastValue(fc[best], t.strength))) best = f;
+  return best;
 }
 const FORMATION_LABEL = { patrol: 'patrol', line: 'shield line', column: 'marching column' };
 /** v19.5: one sentence: what would hold the coming raid, in guards and formation, against what there is now. */
@@ -250,8 +265,14 @@ function holdingAdvice(e, t) {
     beds = guardCapacity(e);
   if (!h) return 'No number of guards alone would hold them: add a watchtower or a palisade gate beside the stores.';
   if (h.guards === 0) return 'Your towers and gates can hold them without guards (the forecast).';
-  if (h.guards <= have)
-    return `${h.guards} guard${h.guards === 1 ? '' : 's'} in a ${FORMATION_LABEL[h.formation]} would drive them off, and you have ${have} (the forecast).`;
+  if (h.guards <= have) {
+    // v19.6: with enough guards, name the formation that does best with all of them, and why.
+    let b = bestFormation(e, t) ?? h.formation,
+      o = formationForecasts(e, t)[b],
+      silver = raiderSilver(t.strength, o.fell),
+      why = o.fell === o.raiders ? `all ${o.raiders} fall` : o.fell ? `${o.fell} of ${o.raiders} fall` : 'none fall, but nothing is taken';
+    return `Your ${have} guard${have === 1 ? '' : 's'} can drive them off. Best: ${FORMATION_LABEL[b]} (${why}${silver ? `, +${silver} gold from the fallen` : ''}${guardsLost(o) ? `, ${guardsLost(o)} guard${guardsLost(o) === 1 ? '' : 's'} lost` : ''}). The forecast.`;
+  }
   let more = h.guards - have,
     need = `To drive them off: ${h.guards} guard${h.guards === 1 ? '' : 's'} in a ${FORMATION_LABEL[h.formation]} (the forecast).`;
   if (beds === 0)
@@ -380,12 +401,32 @@ function lossCaps(e, t, a) {
         timber: Math.ceil(Math.min(e.wallet.timber * 0.25, 160 + t.strength * 6) * a),
         stone: Math.ceil(Math.min(e.wallet.stone * 0.15, 80 + t.strength * 3) * a),
       }
-    : {
-        gold: Math.ceil(Math.min(e.wallet.gold * 0.07, 50) * a),
-        food: Math.ceil(Math.min(e.wallet.food * 0.26, 100 + t.strength) * a),
-        timber: Math.ceil(Math.min(e.wallet.timber * 0.2, 75) * a),
-        stone: Math.ceil(Math.min(e.wallet.stone * 0.03, 30) * a),
-      };
+    : (() => {
+        // v19.6: each kind of weather takes most of what it would take, and each one comes harder or milder (sixth
+        // review: two frosts eight days apart cost exactly the same). Fixed by the threat's number, so the forecast
+        // and the loss agree and a replay gives the same result.
+        let k = WEATHER_TAKES[t.kind] ?? WEATHER_TAKES.gale,
+          v = a * weatherSeverity(t);
+        return {
+          gold: Math.ceil(Math.min(e.wallet.gold * 0.07, 50) * v * k.gold),
+          food: Math.ceil(Math.min(e.wallet.food * 0.26, 100 + t.strength) * v * k.food),
+          timber: Math.ceil(Math.min(e.wallet.timber * 0.2, 75) * v * k.timber),
+          stone: Math.ceil(Math.min(e.wallet.stone * 0.03, 30) * v * k.stone),
+        };
+      })();
+}
+/** v19.6: what each kind of weather takes more or less of: frost burns timber, flood soaks food, fire takes wood
+ * and fields, a gale scatters a little of everything. */
+const WEATHER_TAKES = {
+  blizzard: { gold: 0.6, food: 0.8, timber: 1.5, stone: 0.5 },
+  flood: { gold: 0.8, food: 1.4, timber: 0.9, stone: 1.3 },
+  wildfire: { gold: 0.7, food: 1.1, timber: 1.5, stone: 0.3 },
+  gale: { gold: 1, food: 1, timber: 1, stone: 1 },
+};
+/** v19.6: from 0.7 (mild) to 1.3 (hard), fixed by the threat's number. */
+function weatherSeverity(t) {
+  let x = Math.sin((t.id ?? 0) * 12.9898 + (t.strength ?? 0) * 78.233) * 43758.5453;
+  return 0.7 + 0.6 * (x - Math.floor(x));
 }
 var trainingPairs = (e) => {
     let t = e.frontier;
@@ -491,9 +532,10 @@ function resolveThreat(e, t) {
   }
   let l = Object.values(n).reduce((u, d) => u + d, 0);
   ((a.morale = Math.max(50, a.morale - (l ? 6 : 0))), a.resolved++);
-  let s = r ? 'The harbor holds' : t.kind === 'raid' ? 'Raiders take supplies' : `${t.title} passes`,
+  let sev = t.kind === 'raid' ? 1 : weatherSeverity(t),
+    s = r ? 'The harbor holds' : t.kind === 'raid' ? 'Raiders take supplies' : `${t.title} passes`,
     c = l
-      ? `Lost ${Object.entries(n)
+      ? `${sev > 1.12 ? 'It came hard. ' : sev < 0.88 ? 'It came milder than feared. ' : ''}Lost ${Object.entries(n)
           .filter(([, u]) => u > 0)
           .map(([u, d]) => `${Math.ceil(d)} ${u}`)
           .join(
@@ -654,6 +696,7 @@ export {
   formationForecasts,
   holdingPlan,
   holdingAdvice,
+  bestFormation,
   raiderSilver,
   DEFENSE_ITEMS,
   THREAT_ADVICE,

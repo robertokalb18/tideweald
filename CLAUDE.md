@@ -63,3 +63,7 @@ New rules from Milestone 1:
   (`raiderSilver`). The fight's pace (`battlePace`) and camera (`watch`) are UI only; the world still steps fixed.
 - v19.5.1: the owner asked for the Cobblestone road back by name (v18 had renamed it Flagstone). It stays "Cobblestone"
   in the catalog and the chapter goals; the v18 anachronism test no longer bans it.
+- v19.6 (`docs/V19-6.md`): the advice names the best formation (`bestFormation`, `forecastValue` in `frontier.js`).
+  Weather severity is fixed by the threat's number (`weatherSeverity`, `WEATHER_TAKES`); never random. Paused notices
+  that name a place carry a button (`noticeAction` in `home.js`); add a pattern there for a new "open X" notice. Clear &
+  build is campaign only (Clear patch levels ground elsewhere).

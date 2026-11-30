@@ -98,7 +98,8 @@ test('the first raid is sighted six days out, and a village with no defense is t
   assert.ok(p.dueDay - 19 >= 6, `due Day ${p.dueDay}`);
   const told = w.story.events.at(-1);
   // v19.5: the warning says how many guards the forecast needs, in which formation (the first raid is a scouting party).
-  assert.match(told.text, /To drive them off: 2 guards in a shield line \(the forecast\)\. Nothing guards the village yet: build a Guard hall now/);
+  // v19.6: the advice names the formation that does best at the fewest guards (a patrol here), not the first found.
+  assert.match(told.text, /To drive them off: 2 guards in a (patrol|shield line|marching column) \(the forecast\)\. Nothing guards the village yet: build a Guard hall now/);
   assert.equal(p.title, 'Red Sail scouts');
 });
 

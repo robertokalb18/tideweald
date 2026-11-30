@@ -170,6 +170,30 @@ function noticeKind(w, text = '') {
   if (text.startsWith('Folio:')) return { kind: 'quiet', text };
   return { kind: ALERT.test(text) ? 'alert' : 'plain', text };
 }
+/** v19.6: a paused notice that names a place to go gets a button that goes there (sixth review: "Time paused: open
+ * Build → Great works" left the player to find the tab). The first match wins. */
+const NOTICE_ACTIONS = [
+  [/Great works/, 'Open Great works', 'works'],
+  [/Build \u2192 Defense|Build → Defense/, 'Open Defense', 'defense'],
+  [/open Army/i, 'Open Army', 'army'],
+  [/Chapter goals reached/, 'Complete chapter', 'journal'],
+  [/open the journal|Open the journal/, 'Open journal', 'journal'],
+  [/open Orders/, 'Open Orders', 'orders'],
+  [/under Trade/, 'Open Trade', 'trade'],
+  [/tap the harvest button/, 'Collect', 'collect'],
+];
+function noticeAction(text = '') {
+  if (!/Time paused|time paused/.test(text) && !/Open the journal/.test(text)) return null;
+  const hit = NOTICE_ACTIONS.find(([re]) => re.test(text));
+  return hit ? { label: hit[1], key: hit[2] } : null;
+}
+/** v19.6: one line on each road card: what it adds to the buildings beside it. */
+const ROAD_WHY = {
+  path: 'Cheapest · +5% to buildings near it',
+  road: 'Laid stone · +15% to buildings near it',
+  paved: 'Best street · +25% to buildings near it',
+  remove_road: 'Lifts one tile · buildings stay',
+};
 /** v19.5: a fight plays at 1x only while blows are struck: the long march from the beach and the run back to the
  * boats pass six and three times faster (a raid took nearly a minute of marching before the first blow). The world
  * still advances in its fixed steps, so the result is the same at any pace (tests/raid.test.js). */
@@ -571,6 +595,16 @@ function Home() {
     dh = (S = 'buildings') => {
       (ga(), c(S), Ft('all'), x('all'), d(0), W(null), O(!1), l(!0));
     },
+    // v19.6: what a notice's button does (noticeAction above).
+    runNoticeAction = (key) => {
+      if (key === 'works') dh('landmarks');
+      else if (key === 'defense') (dh('buildings'), x('defense'));
+      else if (key === 'army') (ga(), l(!1), re(!0));
+      else if (key === 'journal') (l(!1), Re(!0));
+      else if (key === 'orders') (l(!1), Fe(!0));
+      else if (key === 'trade') (ga(), l(!1), M('trade'), g(!0));
+      else if (key === 'collect') (Nt.coin(), collectGoods(t.current), ze());
+    },
     Eg = () => {
       let S = t.current,
         B = S.story.mode === 'campaign' ? campaignObjectives(S) : [],
@@ -645,12 +679,19 @@ function Home() {
         );
       if (ae.battle !== B.battle && ae.battle !== -1)
         return un('Raiders are coming ashore. Time paused: press play to watch the fight, or open Army to change formation.');
-      if (ae.report !== B.report)
-        return un(
-          S.frontier.lastReport?.title
-            ? `${S.frontier.lastReport.title}. Time paused.`
-            : 'An event resolved. Time paused.',
-        );
+      if (ae.report !== B.report) {
+        // v19.6: the notice says how it went, not only that it is over (the whole report is in the journal).
+        let rep = S.frontier.lastReport,
+          bt = rep?.battle,
+          lost = rep ? Object.entries(rep.losses ?? {}).filter(([, v]) => v > 0) : [],
+          silver = bt ? Number(rep.text.match(/carried (\d+) gold in hacksilver/)?.[1] ?? 0) : 0,
+          how = bt
+            ? `${bt.fell} of ${bt.raiders} raiders fell${silver ? `, +${silver} gold` : ''}${bt.guardsLost ? `, ${bt.guardsLost} guard${bt.guardsLost === 1 ? '' : 's'} lost` : ''}${lost.length ? '; stores were taken' : ''}. `
+            : lost.length
+              ? `Lost ${lost.map(([k, v]) => `${Math.ceil(v)} ${k}`).join(', ')}. `
+              : '';
+        return un(rep?.title ? `${rep.title}. ${how}Time paused.` : 'An event resolved. Time paused.');
+      }
       // v17.2.2: a flood about to sweep goods waiting on the low bank stops the skip, once per flood.
       let fw = !S.autoCollect && floodWatch(S); // v19: with Auto-collect on, nothing waits to be swept
       if (fw && fw !== B.flood)
@@ -678,7 +719,9 @@ function Home() {
       // a threat is coming or raiders are ashore (that notice would hide the more urgent one).
       let spoiling = ae.spoiled - B.spoiled > 60,
         stopped = ae.stuck > B.stuck || (ae.stuck > 0 && spoiling);
-      if ((spoiling || ae.stuck > B.stuck) && !ae.danger && S.time - (spoilTold.current ?? -1e9) >= 12)
+      // v19.6: and then not again for three seasons: the stores' red "full" label stays in sight, and the notice has a
+      // button to Trade (four stops in 27 days in the sixth review, while a great work waited).
+      if ((spoiling || ae.stuck > B.stuck) && !ae.danger && S.time - (spoilTold.current ?? -1e9) >= 36)
         return (
           (spoilTold.current = S.time),
           un(
@@ -1522,6 +1565,10 @@ function Home() {
                                   className: 'card-why',
                                   children: (shown(S)[1] ?? '').split('. ')[0].replace(/\.$/, ''),
                                 }),
+                              // v19.6: the road cards say what sets them apart (sixth review: "Stone road" and
+                              // "Cobblestone" read alike).
+                              ROAD_WHY[S.id] &&
+                                (0, jsxRuntime.jsx)('em', { className: 'card-why', children: ROAD_WHY[S.id] }),
                               isBridge(S.id) &&
                                 (0, jsxRuntime.jsx)('em', {
                                   className: 'build-duration',
@@ -2110,14 +2157,40 @@ function Home() {
                         // the padded paragraph showed half of the next line in its bottom padding (third review).
                         // v19.3.1: no text, no box: the paragraph must stay :empty so the CSS hides it (an always-present
                         // inner span left an empty white bubble over the map).
-                        children: !(S.title || S.text) ? null : (0, jsxRuntime.jsxs)('span', {
-                          className: 'notice-body',
-                          children: [
-                            S.title && (0, jsxRuntime.jsx)('b', { children: S.title }),
-                            S.title ? ' ' : '',
-                            S.text,
-                          ],
-                        }),
+                        children: !(S.title || S.text)
+                          ? null
+                          : [
+                              (0, jsxRuntime.jsxs)(
+                                'span',
+                                {
+                                  className: 'notice-body',
+                                  children: [
+                                    S.title && (0, jsxRuntime.jsx)('b', { children: S.title }),
+                                    S.title ? ' ' : '',
+                                    S.text,
+                                  ],
+                                },
+                                'body',
+                              ),
+                              // v19.6: one tap to the place the notice names.
+                              (() => {
+                                let act = noticeAction(cn.text);
+                                return (
+                                  act &&
+                                  (0, jsxRuntime.jsx)(
+                                    'button',
+                                    {
+                                      className: 'notice-action',
+                                      onClick: () => {
+                                        (haptic(), Nt.tap(), runNoticeAction(act.key));
+                                      },
+                                      children: act.label,
+                                    },
+                                    'act',
+                                  )
+                                );
+                              })(),
+                            ],
                       },
                       cn.id,
                     );
@@ -2377,7 +2450,20 @@ function Home() {
               'aria-pressed': w === 1,
               children: [(0, jsxRuntime.jsx)(V0, { size: 17 }), 'Turn'],
             }),
-            (0, jsxRuntime.jsxs)('button', {
+            // v19.6: where only plants stand in the way, one tap clears the patch (Clear ground, 2 gold) and builds
+            // (sixth review: a longhouse refused with "Clear the plants first" sent the player to another tab and back).
+            !sr.ok && t.current.story.mode === 'campaign' && /^Clear the plants first/.test(sr.reason ?? '')
+              ? (0, jsxRuntime.jsxs)('button', {
+                  className: 'confirm-build clear-build',
+                  onClick: () => {
+                    let x = j.p.x,
+                      y = j.p.y,
+                      id = j.id;
+                    ch('erase', x, y).ok && ch(id, x, y).ok && (ga(), dg(''), cg(!0), setTimeout(() => cg(!1), 450));
+                  },
+                  children: [(0, jsxRuntime.jsx)(Er, { size: 18 }), 'Clear & build'],
+                })
+              : (0, jsxRuntime.jsxs)('button', {
               className: `confirm-build ${ph ? 'confirm-warn' : ''}`,
               disabled: !sr.ok,
               onClick: () => {

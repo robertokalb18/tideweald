@@ -624,7 +624,9 @@ function placementPreview(e, t, a, n, r = 0) {
   if (isBuildingItem(o) && !WATERSIDE.has(t) && riverLevel(e) === 'high' && onFloodplain(e, a, n))
     return c(`The low bank is under water until Day ${riverForecast(e).until}`);
   if (e.plants.some((m) => m.health > 0 && Math.hypot(m.x - a, m.y - n) < 1.1))
-    return c('Clear the plants first (Mending \u2192 Clear ground)');
+    // v19.6: in the campaign the placement bar has a Clear & build button (home.js); elsewhere Clear patch also
+    // levels the ground, so it stays a separate step.
+    return c(e.story?.mode === 'campaign' ? 'Clear the plants first: Clear & build fells them for 2 gold' : 'Clear the plants first (Mending \u2192 Clear ground)');
   if (
     ['fishery', 'harbor', 'watermill', 'shipyard', 'pier'].includes(t) &&
     !nearby(e, a, n, 4, !1).some((m) => isWater(m) && (t !== 'watermill' || (m.land && m.pond)))

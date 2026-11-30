@@ -13130,7 +13130,7 @@ canvas:focus-visible {
 }
 .formation-forecast button {
   display: grid;
-  grid-template-columns: 8.5em 1fr;
+  grid-template-columns: minmax(8.5em, max-content) 1fr;
   gap: 8px;
   align-items: baseline;
   text-align: left;
@@ -13154,10 +13154,48 @@ canvas:focus-visible {
   background: #fff;
 }
 
+/* v19.6: the formation that does best with these guards. */
+.formation-forecast .best-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #2f6b3f;
+  color: #fff;
+  font-size: 0.72em;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: 1px;
+}
+
 /* v19.5: a defense's distance from what the raiders want, in the placement bar. */
 .placement-bar .raid-note.far {
   color: #a3412a;
 }
 .placement-bar .raid-note.covers {
   color: #2f6b3f;
+}
+
+/* v19.6: the button on a paused notice that goes where the notice says. */
+.island-notice .notice-action,
+:root[data-art] body .sandbox .island-notice .notice-action {
+  display: inline-flex;
+  align-items: center;
+  margin: 6px auto 0;
+  padding: 5px 14px;
+  min-height: 32px;
+  border: 0;
+  border-radius: 999px;
+  background: #b34b2a;
+  color: #fff;
+  font: 700 calc(13px * var(--fs, 1)) / 1 var(--ui-font, inherit);
+  pointer-events: auto;
+  cursor: pointer;
+}
+:root[data-art] body .sandbox .island-notice:has(.notice-action) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }

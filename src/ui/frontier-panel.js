@@ -16,6 +16,7 @@ import {
   formationForecasts,
   holdingPlan,
   holdingAdvice,
+  bestFormation,
   raiderSilver,
   reliefAvailable,
   requestRelief,
@@ -301,7 +302,8 @@ function FrontierPanel({
                 !hidden &&
                 (c.garrison ?? 0) > 0 &&
                 (() => {
-                  let fc = formationForecasts(e, u);
+                  let fc = formationForecasts(e, u),
+                    best = bestFormation(e, u);
                   return (0, jsxRuntime.jsx)('div', {
                     className: 'formation-forecast',
                     role: 'group',
@@ -315,12 +317,15 @@ function FrontierPanel({
                         'button',
                         {
                           'aria-pressed': (c.formation ?? 'patrol') === f,
-                          className: fc[f].repelled ? 'holds' : 'loses',
+                          className: (fc[f].repelled ? 'holds' : 'loses') + (best === f ? ' best' : ''),
                           onClick: () => {
                             ((c.formation = f), e.revision++, n());
                           },
                           children: [
-                            (0, jsxRuntime.jsx)('b', { children: label }),
+                            (0, jsxRuntime.jsxs)('b', {
+                              // v19.6: the formation that does best with these guards says so (sixth review).
+                              children: [label, best === f && (0, jsxRuntime.jsx)('em', { className: 'best-tag', children: 'Best' })],
+                            }),
                             (0, jsxRuntime.jsx)('span', {
                               children:
                                 shortForecast(fc[f], buildingName(e, e.frontier.battle?.target ?? u.target)) +
