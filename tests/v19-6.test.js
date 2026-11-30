@@ -39,7 +39,7 @@ test('full stores stop a skip once in three seasons, not once a season', () => {
 
 test('a paused notice that names a place has a button that goes there', () => {
   assert.match(home, /className: 'notice-action'/);
-  for (const k of ['works', 'defense', 'army', 'journal', 'orders', 'trade', 'collect']) assert.match(home, new RegExp(`key === '${k}'`));
+  for (const k of ['works', 'defense', 'army', 'journal', 'orders', 'trade', 'collect', 'build']) assert.match(home, new RegExp(`key === '${k}'`));
 });
 
 test('two frosts in a row do not cost the same, and each kind of weather takes what it would', async () => {

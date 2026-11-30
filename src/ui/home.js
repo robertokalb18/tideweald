@@ -181,6 +181,7 @@ const NOTICE_ACTIONS = [
   [/open Orders/, 'Open Orders', 'orders'],
   [/under Trade/, 'Open Trade', 'trade'],
   [/tap the harvest button/, 'Collect', 'collect'],
+  [/open Build/, 'Open Build', 'build'],
 ];
 function noticeAction(text = '') {
   if (!/Time paused|time paused/.test(text) && !/Open the journal/.test(text)) return null;
@@ -604,6 +605,7 @@ function Home() {
       else if (key === 'orders') (l(!1), Fe(!0));
       else if (key === 'trade') (ga(), l(!1), M('trade'), g(!0));
       else if (key === 'collect') (Nt.coin(), collectGoods(t.current), ze());
+      else if (key === 'build') dh('buildings');
     },
     Eg = () => {
       let S = t.current,
@@ -749,13 +751,20 @@ function Home() {
         rk = `${ae.chapter}:${ae.reach}`;
       if (ae.reach && !ae.danger && (rt?.key !== rk || (rt.times < 2 && S.time - rt.at >= 12))) {
         let item = goalWithinReach(S),
-          again = rt?.key === rk;
+          again = rt?.key === rk,
+          // v19.6: name the tab, so the notice's button opens the right one.
+          where = (it) =>
+            it.category === 'landmarks'
+              ? ' \u2192 Great works'
+              : ['guardhall', 'watchtower', 'palisade', 'beacon'].includes(it.id)
+                ? ' \u2192 Defense'
+                : '';
         return (
           (reachTold.current = { key: rk, at: S.time, times: again ? 2 : 1 }),
           un(
             again
-              ? `The ${item.name.toLowerCase()} is still waiting, and your stores can still pay for it. The chapter cannot close without it. Time paused: open Build${item.category === 'landmarks' ? ' \u2192 Great works' : ''}.`
-              : `Your stores can pay for the ${item.name.toLowerCase()} this chapter asks for. Time paused: open Build${item.category === 'landmarks' ? ' \u2192 Great works' : ''} to raise it.`,
+              ? `The ${item.name.toLowerCase()} is still waiting, and your stores can still pay for it. The chapter cannot close without it. Time paused: open Build${where(item)}.`
+              : `Your stores can pay for the ${item.name.toLowerCase()} this chapter asks for. Time paused: open Build${where(item)} to raise it.`,
           )
         );
       }
