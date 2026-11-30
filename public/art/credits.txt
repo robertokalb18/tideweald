@@ -1,0 +1,18 @@
+Tideweald: credits for the chapter portraits (v19.7)
+
+The three medallion portraits in characters.webp (the expedition leader Thora, the forester Ivar and Skipper
+Astrid) are cartoons made from pen drawings in the public domain. The pen lines are the illustrators'; the
+colours, flat fills, cel shading, thick outlines, cheeks and one mouth line were added by
+tools/portraits/cartoon.py, which documents every region it fills.
+
+Source book: Snorri Sturluson, "The Sagas of Olaf Tryggvason and of Harald the Tyrant (Harald Haardraade)",
+translated by Ethel Harriet Hearn, London: Williams and Norgate, 1911. Its illustrations are from the 1899
+Norwegian Heimskringla. Project Gutenberg ebook #22093, public domain (published 1911; every illustrator died
+before 1939). Source images: the Project Gutenberg page scans p075 and p161, copied to tools/portraits/.
+
+  Thora   Queen Sigrid, from "King Olaf and Queen Sigrid" (p. 75), by Erik Werenskiold (1855-1938)
+  Ivar    King Olaf, from the same drawing (p. 75), by Erik Werenskiold
+  Astrid  Ragnhild, from "Hakon wooing Ragnhild" (p. 161), by Wilhelm Wetlesen (1871-1925); her crown is
+          taken out and her mouth redrawn
+
+The walking villagers below the medallions on the same sheet are unchanged.

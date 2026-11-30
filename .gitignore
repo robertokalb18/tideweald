@@ -2,3 +2,4 @@ node_modules/
 dist/
 tests/browser/*.png
 tools/scratch/
+tools/portraits/out/
