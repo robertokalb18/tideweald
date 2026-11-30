@@ -190,10 +190,10 @@ function noticeAction(text = '') {
 }
 /** v19.6: one line on each road card: what it adds to the buildings beside it. */
 const ROAD_WHY = {
-  path: 'Cheapest · +5% to buildings near it',
-  road: 'Laid stone · +15% to buildings near it',
-  paved: 'Best street · +25% to buildings near it',
-  remove_road: 'Lifts one tile · buildings stay',
+  path: '+5% nearby · cheapest',
+  road: '+15% nearby',
+  paved: '+25% nearby · best',
+  remove_road: 'Buildings stay',
 };
 /** v19.5: a fight plays at 1x only while blows are struck: the long march from the beach and the run back to the
  * boats pass six and three times faster (a raid took nearly a minute of marching before the first blow). The world

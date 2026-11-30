@@ -28,7 +28,7 @@ test('the fewest guards that hold are named with the best formation at that numb
 });
 
 test('the road cards say what sets them apart', () => {
-  for (const line of ['+5% to buildings near it', '+15% to buildings near it', '+25% to buildings near it'])
+  for (const line of ['+5% nearby', '+15% nearby', '+25% nearby'])
     assert.ok(home.includes(line), line);
   assert.match(home, /ROAD_WHY\[S\.id\] &&/);
 });
