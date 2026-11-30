@@ -3,7 +3,7 @@ import { WORKSHOPS } from './workshops.js';
 import { CHAINS, GOODS, SUPPLY_RANGE, goodsBonus, islandGoods, supplyOf } from './chains.js';
 import { TIERS, houseNeeds, houseRent, houseResidents, nextNeed } from './needs.js';
 import { knows } from '../progression/lore.js';
-import { fishesRiver, riverEffect } from '../world/river.js';
+import { fishesRiver, riverEffect, riverMarket } from '../world/river.js';
 import { DEFENSE_ITEMS, moraleMultiplier, storeCapacity } from '../military/frontier.js';
 import { buildingResource, charterRate, hasLandmark, tradeMultiplier } from '../progression/campaign.js';
 import { councilEffects } from '../progression/council.js';
@@ -294,7 +294,8 @@ function saleValue(e, t, a) {
   let r = STORAGE_BASE[t] * councilEffects(e).marketDepth,
     o = e.market?.[t] ?? 0,
     l = (r / a) * Math.log((r + o + a) / (r + o));
-  return Math.round(a * n.rate * tradeMultiplier(e) * l);
+  // v19.7: the river market (world/river.js): what the river's year does to the neighbours' prices.
+  return Math.round(a * n.rate * tradeMultiplier(e) * riverMarket(e, t) * l);
 }
 function tradeGoods(e, t, a) {
   if (!Ga.find((o) => o.id === t) || t === 'gold' || !Number.isInteger(a) || a <= 0 || a > e.wallet[t])

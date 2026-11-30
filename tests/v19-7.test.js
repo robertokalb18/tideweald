@@ -72,3 +72,21 @@ test('the fight and the weather have their own sounds', () => {
     assert.match(sfx, new RegExp(`\\n    ${k}\\(\\) \\{`), k);
   assert.match(home, /lastHit\(b\) > \(Kt\.hit \?\? -1\) && Nt\.clash\(\)/);
 });
+
+test('the river market: boats at the flood, a dry summer, sledges on the ice; the price follows and Trade says when', async () => {
+  const { riverMarket, riverMarketCalendar } = await import('../src/world/river.js');
+  const { saleValue } = await import('../src/economy/production.js');
+  const w = await raidWorld();
+  const at = (day) => ((w.time = day - 1 + 0.5), w);
+  assert.equal(riverMarket(at(5), 'timber'), 1.3); // thaw flood, days 5-7
+  const high = saleValue(at(5), 'timber', 50);
+  assert.equal(riverMarket(at(15), 'food'), 1);
+  const plain = saleValue(at(15), 'timber', 50);
+  assert.ok(high > plain, `${high} vs ${plain}`);
+  assert.equal(riverMarket(at(23), 'food'), 1.35); // low water
+  assert.equal(riverMarket(at(42), 'timber'), 1.4); // ice
+  const cal = riverMarketCalendar(at(15));
+  assert.equal(cal.now, null);
+  assert.equal(cal.next.level, 'low');
+  assert.match(home, /className: `river-market \$\{cal\.now \? 'open' : ''\}`/);
+});

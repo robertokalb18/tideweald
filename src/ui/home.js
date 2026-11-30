@@ -62,7 +62,7 @@ import {
 import { FrontierPanel, settlementLedger } from './frontier-panel.js';
 import { LorePanel } from './lore-panel.js';
 import { VoyagesPanel } from './voyages-panel.js';
-import { LEVEL_NAMES, bankDryOn, floodWatch, riverActive, riverLevel, riverCalendar, riverForecast, riverHeadline, riverLine } from '../world/river.js';
+import { LEVEL_NAMES, bankDryOn, floodWatch, riverActive, riverLevel, riverCalendar, riverForecast, riverHeadline, riverLine, riverMarket, riverMarketCalendar } from '../world/river.js';
 import {
   $0,
   $4,
@@ -675,6 +675,7 @@ function Home() {
           S.story.chapter !== 3 &&
           campaignObjectives(S).every((ke) => ke.done),
         start: S.time,
+        market: riverMarketCalendar(S).now?.level ?? null,
         orders: readyOrders(S),
         spoiled: S.frontier.spoiledFood,
         missed: S.story.missed ?? 0,
@@ -787,17 +788,29 @@ function Home() {
         return (
           (spoilTold.current = S.time),
           un(
-            spoiling && stopped
+            (spoiling && stopped
               ? 'Stores are full: food is spoiling and timber or stone work has stopped. Time paused: spend them on defenses or great works, sell under Trade, or build a granary or storehouse.'
               : spoiling
                 ? 'Food is spoiling in full stores. Time paused: sell surplus under Trade, deliver it, or build a granary.'
-                : 'Timber or stone stores are full and that work has stopped. Time paused: spend it on defenses or great works, build a storehouse, or sell under Trade.',
+                : 'Timber or stone stores are full and that work has stopped. Time paused: spend it on defenses or great works, build a storehouse, or sell under Trade.') +
+              // v19.7: and when the river market pays best for it.
+              (() => {
+                let cal = riverMarketCalendar(S);
+                return cal.now
+                  ? ` ${cal.now.name}: prices are up until Day ${cal.now.until}.`
+                  : cal.next
+                    ? ` ${cal.next.name} from Day ${cal.next.day} pays more.`
+                    : '';
+              })(),
           )
         );
       // v19.4: a ready order stops a skip when the first one becomes ready, at most once a season; after that the
       // Orders badge counts them (five stops in thirty days in the fourth review).
       if (ae.orders > 0 && B.orders === 0 && S.time - (ordersTold.current ?? -1e9) >= 12)
         return ((ordersTold.current = S.time), un('An order is ready to hand over. Time paused: open Orders.'));
+      // v19.7: the river market opening is news, told without a pause.
+      let mk = riverMarketCalendar(S).now;
+      if (mk && B.market !== mk.level && ae.market === mk.level) return ((B.market = mk.level), note(`${mk.name}: ${mk.goods.map(([k, f]) => `${k} sells for ${Math.round((f - 1) * 100)}% more`).join(', ')} until Day ${mk.until}. See Trade.`));
       // v19.7: a council decision waiting since the chapter began is told once, ten days in (the sixth runs sat in
       // chapter 6 for sixty days without a word about it).
       if (ae.councilOpen && !ae.danger && councilTold.current !== ae.chapter && S.time - (S.story.levelStarted ?? S.time) >= 10)
@@ -3342,6 +3355,24 @@ function Home() {
                       className: 'market-instruction',
                       children: 'Collect harvests first, then sell your stored goods.',
                     }),
+                    // v19.7: the river market: when the river's year makes a good dear, and when it will next.
+                    (() => {
+                      let cal = riverMarketCalendar(t.current),
+                        list = (g) => g.map(([k, f]) => `${k} +${Math.round((f - 1) * 100)}%`).join(', ');
+                      return (
+                        (cal.now || cal.next) &&
+                        (0, jsxRuntime.jsxs)('p', {
+                          className: `river-market ${cal.now ? 'open' : ''}`,
+                          children: [
+                            (0, jsxRuntime.jsx)('b', { children: cal.now ? `${cal.now.name}: ` : 'River market: ' }),
+                            cal.now
+                              ? `${list(cal.now.goods)} until Day ${cal.now.until}.`
+                              : `quiet now. ${cal.next.name} from Day ${cal.next.day} (in ${cal.next.inDays} day${cal.next.inDays === 1 ? '' : 's'}): ${list(cal.next.goods)}.`,
+                            cal.now && cal.next ? ` Next: ${cal.next.name.toLowerCase()}, Day ${cal.next.day}.` : '',
+                          ],
+                        })
+                      );
+                    })(),
                     (0, jsxRuntime.jsx)('div', {
                       className: 'trade-list',
                       children: Ga.filter((S) => S.id !== 'gold').map((S) =>
@@ -3361,9 +3392,11 @@ function Home() {
                                       (
                                         S.rate *
                                         tradeMultiplier(t.current) *
+                                        riverMarket(t.current, S.id) *
                                         priceFactor(t.current, S.id)
                                       ).toFixed(2),
                                       ' gold each',
+                                      riverMarket(t.current, S.id) > 1 ? ` \xB7 river +${Math.round((riverMarket(t.current, S.id) - 1) * 100)}%` : '',
                                       priceFactor(t.current, S.id) < 0.95 ? ' \xB7 recovering' : '',
                                     ],
                                   }),

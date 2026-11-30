@@ -321,3 +321,39 @@ export function riverCalendar(w, count = 4) {
   }
   return out;
 }
+
+// v19.7: the river market. What the river does to the island's neighbours sets what they pay at the trading place,
+// so full stores have a best time to sell (the owner asked for the river to drive more choices, and for surplus to
+// have a use). A pure function of island time like the rest of the river's year; nothing is saved.
+//   high water  boats come up the river to Haven: every good sells for 30% more
+//   low water   a dry summer downstream: food sells for 35% more
+//   ice         firewood and building stone go by sledge over the ice: timber +40%, stone +20%
+export const RIVER_MARKET = {
+  high: { name: 'Spring boats at the landing', food: 1.3, timber: 1.3, stone: 1.3 },
+  low: { name: 'A dry summer downstream', food: 1.35 },
+  ice: { name: 'Sledges over the ice', timber: 1.4, stone: 1.2 },
+};
+/** The river market's price factor for a good now (1 when nothing is on). */
+export const riverMarket = (w, good, time = w.time) => RIVER_MARKET[riverLevel(w, time)]?.[good] ?? 1;
+/** The market now and the next one: { now: {name, level, until, goods}, next: {name, level, day, inDays, goods} }. */
+export function riverMarketCalendar(w) {
+  if (!riverActive(w)) return { now: null, next: null };
+  const today = Math.floor(w.time + 1e-8),
+    goods = (m) => ['food', 'timber', 'stone'].filter((g) => (m[g] ?? 1) > 1).map((g) => [g, m[g]]),
+    level = levelOnDay(w, today);
+  let now = null,
+    next = null;
+  if (RIVER_MARKET[level]) {
+    let d = today + 1;
+    while (d < today + YEAR_DAYS && levelOnDay(w, d) === level) d++;
+    now = { level, name: RIVER_MARKET[level].name, until: d + 1, goods: goods(RIVER_MARKET[level]) };
+  }
+  for (let d = today + 1; d < today + YEAR_DAYS + 1; d++) {
+    const l = levelOnDay(w, d);
+    if (l !== level && RIVER_MARKET[l]) {
+      next = { level: l, name: RIVER_MARKET[l].name, day: d + 1, inDays: d - today, goods: goods(RIVER_MARKET[l]) };
+      break;
+    }
+  }
+  return { now, next };
+}
