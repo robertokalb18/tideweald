@@ -143,6 +143,15 @@ function goalWithinReach(e) {
   // v19.4: with raiders on the way, the guard hall comes before anything else the chapter asks for.
   raidNear(e) && goals.sort((a, b) => (b.metric === 'guardhall') - (a.metric === 'guardhall'));
   for (let g of goals) {
+    // v19.7: a road goal is within reach when the gold pays for the tiles still missing (a fifth more for mistakes).
+    if (g.metric === 'roads' || g.metric === 'paved') {
+      let have = landCells(e).filter((c) => (g.metric === 'paved' ? c.road === 'paved' : c.road)).length,
+        left = g.target - have,
+        kind = g.metric === 'paved' ? 'paved' : 'path';
+      if (left > 0 && e.wallet.gold >= left * CATALOG[kind].cost * 1.2)
+        return { ...CATALOG[kind], roads: left, phrase: `${left} ${g.metric === 'paved' ? 'cobblestone' : 'road'} tiles` };
+      continue;
+    }
     let item = CATALOG[g.metric];
     if (!item?.cost) continue;
     let built = e.buildings.filter((b) => b.kind === g.metric && isBuilt(b)).length;

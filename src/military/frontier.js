@@ -221,6 +221,23 @@ function formationForecasts(e, t) {
   }
   return (formationCache.set(e, { key, value }), value);
 }
+/** v19.7: the fight as it stands, played on three ways: as it is, with the horn sounded now, and with the guards
+ * falling back to the stores (or going out again, if they already have). Same code as the fight. */
+var orderCache = new WeakMap();
+function orderForecasts(e) {
+  let b = e.frontier.battle;
+  if (!b) return null;
+  let key = [b.id, Math.floor(b.t * 20), e.frontier.formation, e.frontier.fallBack, b.hornAt ?? -1].join('|'),
+    c = orderCache.get(e);
+  if (c?.key === key) return c.value;
+  let play = (fr) => forecastBattle({ ...e, frontier: { ...e.frontier, ...fr } }, b, battleOpts(e)),
+    value = {
+      now: play({}),
+      horn: b.hornAt == null ? play({ horn: !0 }) : null,
+      fallBack: play({ fallBack: !e.frontier.fallBack }),
+    };
+  return (orderCache.set(e, { key, value }), value);
+}
 /** v19.5: the fewest guards (and the formation) the forecast says would drive this raid off; null if none up to
  * twelve more than there are now. The answer to "is two guards enough?" (fifth review). */
 var holdingCache = new WeakMap();
@@ -290,7 +307,8 @@ function guardsLost(e) {
 function landRaid(e, t, a) {
   let n = e.frontier,
     r = raidPlan(e, t, !0);
-  ((n.battle = startBattle(e, t, r, battleOpts(e))),
+  // v19.7: the orders of the last fight do not carry over.
+  (delete n.horn, delete n.fallBack, (n.battle = startBattle(e, t, r, battleOpts(e))),
     (n.battle.plunder = lossCaps(e, t, councilEffects(e).threatLoss)),
     log(
       e,
@@ -351,6 +369,8 @@ function resolveRaid(e, t, a) {
     log(e, d, u),
     (n.pending = void 0),
     (n.battle = void 0),
+    delete n.horn,
+    delete n.fallBack,
     (n.nextEventDay = Math.floor(e.time + 1e-8) + 1 + 8 + (n.resolved % 3)));
 }
 /** v19: where the village stands against a coming threat, in words the player can act on. */
@@ -697,6 +717,7 @@ export {
   holdingPlan,
   holdingAdvice,
   bestFormation,
+  orderForecasts,
   raiderSilver,
   DEFENSE_ITEMS,
   THREAT_ADVICE,

@@ -181,6 +181,8 @@ function battleActors(e, t, a, n, r) {
         (m.loot = d ? c.c : 0),
         (m.form = d ? '' : (e.frontier.formation ?? 'patrol')),
         (m.fleeing = c.s === 'flee'),
+        // v19.7: drawn only: a guard who heard the horn glows gold while it lasts.
+        (m.horn = !d && r.hornAt != null && r.t - r.hornAt < 0.08 && c.s !== 'down'),
         (m.path = []),
         (m.target = ''));
     };

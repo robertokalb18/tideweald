@@ -504,6 +504,15 @@ function drawMilitary(e, t, a, n, r, o) {
       e.ellipse(l.x + (t.dx - t.dy < 0 ? 5 : -5), l.y - 19, 3.2 + Math.min(3, t.loot * 8), 3 + Math.min(2.5, t.loot * 6), 0, 0, Math.PI * 2),
       e.fill(),
       e.stroke()),
+    // v19.7: the horn: a gold ring round each guard who heard it.
+    t.horn &&
+      (e.save(),
+      (e.strokeStyle = 'rgba(240,178,58,.9)'),
+      (e.lineWidth = 2),
+      e.beginPath(),
+      e.ellipse(l.x, l.y - 2, 9 + Math.sin(t.phase * 0.7) * 1.5, 4.5, 0, 0, Math.PI * 2),
+      e.stroke(),
+      e.restore()),
     t.flash &&
       (e.save(),
       (e.strokeStyle = t.enemy ? 'rgba(255,236,170,.95)' : 'rgba(255,120,90,.95)'),

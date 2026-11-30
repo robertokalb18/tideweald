@@ -2,6 +2,9 @@
 import * as React from 'react';
 import * as jsxRuntime from 'react/jsx-runtime';
 import { Nt, unlockSfx } from '../audio/sfx.js';
+const sfx = (k) => Nt[k]?.();
+/** v19.7: the island time of the latest blow in a fight (for the clash sound). */
+const lastHit = (b) => Math.max(-1, ...b.raiders.map((u) => u.hit ?? -1), ...b.guards.map((g) => g.hit ?? -1));
 import { s7 } from '../audio/soundtrack.js';
 import { advanceWorld } from '../core/simulation.js';
 import {
@@ -12,7 +15,7 @@ import {
   tradeGoods,
   worldStats,
 } from '../economy/production.js';
-import { frontierActive, storeCapacity } from '../military/frontier.js';
+import { frontierActive, orderForecasts, storeCapacity, threatProtection } from '../military/frontier.js';
 import { raidTarget } from '../military/battle.js';
 import { describeBackup, isNativeApp, nativePlatform, shareFile } from '../persistence/save.js';
 import {
@@ -174,6 +177,7 @@ function noticeKind(w, text = '') {
  * Build → Great works" left the player to find the tab). The first match wins. */
 const NOTICE_ACTIONS = [
   [/Great works/, 'Open Great works', 'works'],
+  [/Build \u2192 Roads|Build → Roads/, 'Open Roads', 'roads'],
   [/Build \u2192 Defense|Build → Defense/, 'Open Defense', 'defense'],
   [/open Army/i, 'Open Army', 'army'],
   [/Chapter goals reached/, 'Complete chapter', 'journal'],
@@ -285,6 +289,7 @@ function Home() {
     th = (0, React.useRef)(null),
     spoilTold = (0, React.useRef)(null),
     reachTold = (0, React.useRef)(null),
+    councilTold = (0, React.useRef)(null),
     watched = (0, React.useRef)(-1),
     // v19.5: when the first blow of a fight is struck, the camera closes in on it, once per raid.
     watchFight = () => {
@@ -444,6 +449,31 @@ function Home() {
             bt !== Kt.battle &&
             (Nt.horn(), diaryLog('battle', ee, ee.frontier.pending?.title), js.current.speed > 1 && A(1)),
           ol !== Kt.report && ol !== -1 && diaryLog('event', ee, ee.frontier.lastReport?.title),
+          // v19.7: how it ended, in sound: a raid won or lost, the weather that passed.
+          ol !== Kt.report &&
+            ol !== -1 &&
+            (() => {
+              let r = ee.frontier.lastReport;
+              r.kind === 'raid'
+                ? r.title === 'The harbor holds' ? Nt.victory() : Nt.defeat()
+                : ({ flood: Nt.water, blizzard: Nt.crack, wildfire: Nt.fire, gale: Nt.wind })[r.kind]?.();
+            })(),
+          // v19.7: the fight: blows, arrows and the fallen.
+          ee.frontier.battle &&
+            (() => {
+              let b = ee.frontier.battle,
+                down = b.raiders.filter((u) => u.s === 'down').length + b.guards.filter((g) => g.s === 'down').length;
+              down > (Kt.down ?? 0) && Nt.fall();
+              lastHit(b) > (Kt.hit ?? -1) && Nt.clash();
+              b.shots?.length && Nt.arrow();
+            })(),
+          // v19.7: the river turning: a flood comes in, the ice sets.
+          riverActive(ee) &&
+            (() => {
+              let lv = riverLevel(ee);
+              Kt.river && lv !== Kt.river && (lv === 'high' ? Nt.water() : lv === 'ice' && Nt.crack());
+            })(),
+          readyOrders(ee) > (Kt.orders ?? 0) && Nt.bell(),
           ee.story.mode === 'campaign' &&
             ee.story.chapter > Kt.chapter &&
             (nh({ from: Kt.chapter, to: ee.story.chapter }),
@@ -458,6 +488,13 @@ function Home() {
             chapter: ee.story.chapter,
             notice: ee.noticeId,
             report: ol,
+            down: ee.frontier.battle
+              ? ee.frontier.battle.raiders.filter((u) => u.s === 'down').length +
+                ee.frontier.battle.guards.filter((g) => g.s === 'down').length
+              : 0,
+            river: riverActive(ee) ? riverLevel(ee) : null,
+            hit: ee.frontier.battle ? lastHit(ee.frontier.battle) : -1,
+            orders: readyOrders(ee),
           }));
       }
       let ae = Bc.current,
@@ -599,6 +636,7 @@ function Home() {
     // v19.6: what a notice's button does (noticeAction above).
     runNoticeAction = (key) => {
       if (key === 'works') dh('landmarks');
+      else if (key === 'roads') dh('roads');
       else if (key === 'defense') (dh('buildings'), x('defense'));
       else if (key === 'army') (ga(), l(!1), re(!0));
       else if (key === 'journal') (l(!1), Re(!0));
@@ -615,6 +653,7 @@ function Home() {
       return {
         on: !0,
         council: !!ae && !ae.done && se.every((ke) => ke.done),
+        councilOpen: !!ae && !ae.done,
         // v19.6: only the delivery is left, and the stores can pay it (the seventh test run sat forty days in
         // chapter 5 with the granary up and 80 food and 137 gold owed, told once on the day the chapter began).
         onlyDelivery:
@@ -677,6 +716,17 @@ function Home() {
             ? `All ${B.rising} buildings finished after ${ke}. Time paused so you can plan the next step.`
             : `Construction finished after ${ke}. Time paused so you can plan the next step.`,
         );
+      // v19.7: news that asks nothing of the player is told without stopping the skip (the sixth runs stopped 44 times
+      // in 84 days): weather the village is already ready for, and how weather went.
+      let note = (msg) => (announce(S, msg), ze());
+      if (
+        ae.threat !== B.threat &&
+        ae.threat !== -1 &&
+        S.frontier.pending &&
+        S.frontier.pending.kind !== 'raid' &&
+        threatProtection(S, S.frontier.pending) >= 0.6
+      )
+        return ((B.threat = ae.threat), note(`${S.frontier.pending.title} sighted, due Day ${S.frontier.pending.dueDay}. The village is ready (${Math.round(threatProtection(S, S.frontier.pending) * 100)}% protected).`));
       if (ae.threat !== B.threat && ae.threat !== -1)
         return un(
           // v19.4: when the chapter asks for a guard hall that is not built, say so where the raid is announced.
@@ -690,6 +740,7 @@ function Home() {
       if (ae.report !== B.report) {
         // v19.6: the notice says how it went, not only that it is over (the whole report is in the journal).
         let rep = S.frontier.lastReport,
+          weather = rep && rep.kind !== 'raid',
           bt = rep?.battle,
           lost = rep ? Object.entries(rep.losses ?? {}).filter(([, v]) => v > 0) : [],
           silver = bt ? Number(rep.text.match(/carried (\d+) gold in hacksilver/)?.[1] ?? 0) : 0,
@@ -698,6 +749,7 @@ function Home() {
             : lost.length
               ? `Lost ${lost.map(([k, v]) => `${Math.ceil(v)} ${k}`).join(', ')}. `
               : '';
+        if (weather) return ((B.report = ae.report), note(`${rep.title}. ${how.trim()}`));
         return un(rep?.title ? `${rep.title}. ${how}Time paused.` : 'An event resolved. Time paused.');
       }
       // v17.2.2: a flood about to sweep goods waiting on the low bank stops the skip, once per flood.
@@ -746,6 +798,10 @@ function Home() {
       // Orders badge counts them (five stops in thirty days in the fourth review).
       if (ae.orders > 0 && B.orders === 0 && S.time - (ordersTold.current ?? -1e9) >= 12)
         return ((ordersTold.current = S.time), un('An order is ready to hand over. Time paused: open Orders.'));
+      // v19.7: a council decision waiting since the chapter began is told once, ten days in (the sixth runs sat in
+      // chapter 6 for sixty days without a word about it).
+      if (ae.councilOpen && !ae.danger && councilTold.current !== ae.chapter && S.time - (S.story.levelStarted ?? S.time) >= 10)
+        return ((councilTold.current = ae.chapter), un('The council is waiting for your decision; it changes how this chapter goes. Time paused: open the journal to choose.'));
       // v19.5: told once, and once more twelve days later if it still waits (a chapter sat a month in the fifth review).
       let rt = reachTold.current,
         rk = `${ae.chapter}:${ae.reach}`;
@@ -756,6 +812,8 @@ function Home() {
           where = (it) =>
             it.category === 'landmarks'
               ? ' \u2192 Great works'
+              : it.category === 'roads'
+                ? ' \u2192 Roads'
               : ['guardhall', 'watchtower', 'palisade', 'beacon'].includes(it.id)
                 ? ' \u2192 Defense'
                 : '';
@@ -763,8 +821,8 @@ function Home() {
           (reachTold.current = { key: rk, at: S.time, times: again ? 2 : 1 }),
           un(
             again
-              ? `The ${item.name.toLowerCase()} is still waiting, and your stores can still pay for it. The chapter cannot close without it. Time paused: open Build${where(item)}.`
-              : `Your stores can pay for the ${item.name.toLowerCase()} this chapter asks for. Time paused: open Build${where(item)} to raise it.`,
+              ? `The ${item.phrase ?? item.name.toLowerCase()} ${item.roads ? 'are' : 'is'} still waiting, and your stores can still pay for ${item.roads ? 'them' : 'it'}. The chapter cannot close without ${item.roads ? 'them' : 'it'}. Time paused: open Build${where(item)}.`
+              : `Your stores can pay for the ${item.phrase ?? item.name.toLowerCase()} this chapter asks for. Time paused: open Build${where(item)} to ${item.roads ? 'lay them' : 'raise it'}.`,
           )
         );
       }
@@ -1363,6 +1421,46 @@ function Home() {
                     ),
                   ),
                 }),
+              // v19.7: two orders during the fight, each with what the forecast says it would do from here.
+              bt.guards.some((g) => g.hp > 0 && g.s !== 'down') &&
+                (() => {
+                  let of = orderForecasts(t.current),
+                    say = (o) => (o ? `${o.fell} of ${o.raiders} fall${o.lost > 0.005 ? ` \xB7 ${Math.round(o.lost * 100)}% taken` : ''}` : ''),
+                    fb = !!t.current.frontier.fallBack,
+                    hornOn = bt.hornAt != null && bt.t - bt.hornAt < 0.08;
+                  return (0, jsxRuntime.jsxs)('div', {
+                    className: 'battle-orders',
+                    children: [
+                      (0, jsxRuntime.jsxs)('button', {
+                        className: `order-horn ${hornOn ? 'sounding' : ''}`,
+                        disabled: bt.hornAt != null,
+                        title: 'Once per fight: every guard charges the nearest raider and strikes harder for a short while, then is winded. Best when the band is close.',
+                        onClick: () => {
+                          ((t.current.frontier.horn = !0), t.current.revision++, sfx('horn'), ze());
+                        },
+                        children: [
+                          (0, jsxRuntime.jsx)('b', { children: bt.hornAt != null ? 'Horn sounded' : 'Sound the horn' }),
+                          of?.horn && (0, jsxRuntime.jsx)('small', { children: say(of.horn) }),
+                        ],
+                      }),
+                      (0, jsxRuntime.jsxs)('button', {
+                        className: 'order-fall',
+                        'aria-pressed': fb,
+                        title: fb
+                          ? 'Send the guards out again to meet the raiders.'
+                          : 'The guards hold a ring around the stores: they fight on home ground and slow the looting, but chase no one.',
+                        onClick: () => {
+                          ((t.current.frontier.fallBack = !fb), t.current.revision++, sfx(fb ? 'march' : 'shields'), ze());
+                        },
+                        children: [
+                          (0, jsxRuntime.jsx)('b', { children: fb ? 'Go out to meet them' : 'Fall back to the stores' }),
+                          of?.fallBack && (0, jsxRuntime.jsx)('small', { children: say(of.fallBack) }),
+                        ],
+                      }),
+                      of?.now && (0, jsxRuntime.jsx)('small', { className: 'order-now', children: `As it goes: ${say(of.now)}` }),
+                    ],
+                  });
+                })(),
             ],
           });
         })(),

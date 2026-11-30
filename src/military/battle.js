@@ -32,6 +32,17 @@ export const FORMATIONS = {
   line: { speed: 0.9, engage: 1.3, taken: 0.7, dealt: 1, pursue: 0, rally: 2.5, brace: 0.12 },
   column: { speed: 2, engage: 99, taken: 1.15, dealt: 1, pursue: 14, charge: 1.6, rally: 99, surf: { dealt: 1.6, taken: 0.6 } },
 };
+// v19.7: two orders the player can give during a fight (the owner: "fights you can influence"). Both are read from
+// `w.frontier` (set by the battle bar, like the formation) and acted on here, inside step(), so the fight and its
+// forecast stay the same code.
+//  - horn: once per fight. Every guard runs at the nearest raider ashore and strikes harder for a short while, then
+//    is winded for the rest of the fight. Sounded while the band is still far off, it spends itself on running.
+//  - fallBack: the guards give up the field and hold a ring around the stores, where they fight on home ground and
+//    slow the looting; they chase no one, so fewer raiders fall. It can be given and taken back.
+export const ORDERS = {
+  horn: { days: 0.08, speed: 1.35, dealt: 1.35, winded: 0.85 },
+  fallBack: { r: 1.9, hold: 2.6, taken: 0.8, dealt: 1.15, loot: 0.5 },
+};
 export const TOWERS = { watchtower: { range: 7.5, dps: 220 }, beacon: { range: 9, dps: 300 } };
 export const PALISADE = { radius: 5.5, slow: 0.5, taken: 0.7, loot: 0.6, gate: 250 };
 const LAND_GAP = 0.012; // days between raiders wading ashore
@@ -372,6 +383,12 @@ function post(b, form, i, count, alarm) {
   return { x: target.x + Math.cos(a) * 3.5, y: target.y + Math.sin(a) * 3.5 };
 }
 
+/** v19.7: where a guard stands when the guards fall back: a ring around the stores. */
+function ring(b, i, count) {
+  const a = (i / Math.max(1, count)) * Math.PI * 2 + 0.3;
+  return { x: b.tx + Math.cos(a) * ORDERS.fallBack.r, y: b.ty + Math.sin(a) * ORDERS.fallBack.r };
+}
+
 /**
  * Advances the battle by dt island days (one fixed step), in SUBSTEPS sub-steps.
  * Returns true when the battle is over. `opts.dry` (forecasts) leaves the island untouched.
@@ -415,6 +432,16 @@ function subStep(w, b, dt, opts, record, def) {
     for (const u of R) if (alive(u) && u.s !== 'flee') u.s = 'flee';
   if (b.t >= GIVE_UP) for (const u of R) if (alive(u)) u.s = 'away';
 
+  // v19.7: the orders (see ORDERS). A horn sounded on the island is heard once; a forecast plays it on its copy.
+  if (w.frontier.horn && b.hornAt == null) {
+    b.hornAt = b.t;
+    if (!opts.dry) w.frontier.horn = false;
+  }
+  const horn = b.hornAt != null && b.t - b.hornAt < ORDERS.horn.days,
+    winded = b.hornAt != null && !horn ? ORDERS.horn.winded : 1,
+    fallBack = !!w.frontier.fallBack;
+  b.fallBack = fallBack; // for the renderer and the battle bar only
+
   const looting = R.some((u) => alive(u) && u.s === 'loot');
   const dmgR = new Map(),
     dmgG = new Map(),
@@ -430,19 +457,21 @@ function subStep(w, b, dt, opts, record, def) {
     if (!alive(g)) return;
     const fleeingOnly = (u) => ashore(u) && u.s === 'flee';
     const open = (u) => ashore(u) && u.s !== 'flee' && (onR.get(u) ?? 0) < MELEE_SLOTS,
-      reach = form.engage;
+      // v19.7: at the horn every guard goes for the band; falling back, none leaves the ring around the stores.
+      reach = horn ? 99 : fallBack ? ORDERS.fallBack.hold : form.engage,
+      held = (u) => !fallBack || dist(u, target) <= ORDERS.fallBack.hold + 0.6;
     let foe =
-      weakest(R, g, GUARD.reach, open) ??
-      nearest(R, g, reach, open) ??
-      nearest(R, g, reach, (u) => ashore(u) && u.s !== 'flee');
-    if (!foe && formName === 'line' && looting) foe = nearest(R, g, 99, (u) => ashore(u) && u.s !== 'flee');
+      weakest(R, g, GUARD.reach, (u) => open(u) && held(u)) ??
+      nearest(R, g, reach, (u) => open(u) && held(u)) ??
+      nearest(R, g, reach, (u) => ashore(u) && u.s !== 'flee' && held(u));
+    if (!foe && formName === 'line' && looting) foe = nearest(R, g, 99, (u) => ashore(u) && u.s !== 'flee' && held(u));
     // At the horn, guards within rally distance of a fight join it.
-    if (!foe && fights.length) {
+    if (!foe && fights.length && !fallBack) {
       const near = nearest(fights, g, form.rally, () => true);
       if (near) foe = nearest(R, near, 3, (u) => ashore(u) && u.s !== 'flee');
     }
-    if (!foe && form.pursue) foe = nearest(R, g, form.pursue, fleeingOnly);
-    const speed = GUARD.speed * form.speed * dt;
+    if (!foe && form.pursue && !fallBack) foe = nearest(R, g, form.pursue, fleeingOnly);
+    const speed = GUARD.speed * form.speed * (horn ? ORDERS.horn.speed : 1) * dt;
     if (foe) {
       const d = dist(g, foe);
       if (d > GUARD.reach * 0.85) moveToward(w, g, foe, Math.min(speed, d - GUARD.reach * 0.8));
@@ -452,12 +481,13 @@ function subStep(w, b, dt, opts, record, def) {
         g.s = 'fight';
         const charge = form.charge && b.t - g.ch < 0.05 ? form.charge : 1,
           home = form.home && dist(g, target) <= form.home.r ? form.home.dealt : 1,
-          surf = form.surf && formingUp(b, foe) ? form.surf.dealt : 1;
-        hit(dmgR, foe, GUARD.dps * form.dealt * charge * home * surf * morale * vigor(g) * dt);
+          surf = form.surf && formingUp(b, foe) ? form.surf.dealt : 1,
+          order = (horn ? ORDERS.horn.dealt : winded) * (fallBack && dist(g, target) <= ORDERS.fallBack.hold ? ORDERS.fallBack.dealt : 1);
+        hit(dmgR, foe, GUARD.dps * form.dealt * charge * home * surf * order * morale * vigor(g) * dt);
       } else g.s = 'muster';
     } else {
       g.s = 'muster';
-      moveToward(w, g, post(b, formName, i, G.length, alarm && form.alarm), speed);
+      moveToward(w, g, fallBack ? ring(b, i, G.length) : post(b, formName, i, G.length, alarm && form.alarm), speed);
     }
   });
 
@@ -481,6 +511,7 @@ function subStep(w, b, dt, opts, record, def) {
         const shield = nearPalisade(palisades, foe) ? PALISADE.taken : 1,
           home = form.home && dist(foe, target) <= form.home.r ? form.home.taken : 1,
           surf = form.surf && formingUp(b, u) ? form.surf.taken : 1,
+          ringed = fallBack && dist(foe, target) <= ORDERS.fallBack.hold ? ORDERS.fallBack.taken : 1,
           mates = form.brace ? Math.min(2, G.filter((g) => g !== foe && alive(g) && dist(g, foe) <= 1.15).length) : 0;
         hit(
           dmgG,
@@ -491,6 +522,7 @@ function subStep(w, b, dt, opts, record, def) {
             shield *
             home *
             surf *
+            ringed *
             (1 - (form.brace ?? 0) * mates) *
             (opts.lore?.shieldwall ? 0.85 : 1) *
             dt,
@@ -543,7 +575,10 @@ function subStep(w, b, dt, opts, record, def) {
       if (!b.gateMax) b.gateMax = b.gate;
       b.gate = Math.max(0, b.gate - still.reduce((s, u) => s + u.max * (RAIDER.dpsPer / RAIDER.hpPer), 0) * dt);
     } else {
-      const share = (LOOT_RATE / n) * dt * (nearPalisade(palisades, target) ? PALISADE.loot : 1);
+      // v19.7: guards holding a ring around the stores (Fall back) halve the looting while two of them stand.
+      const ringHeld = fallBack && G.filter((g) => alive(g) && dist(g, target) <= ORDERS.fallBack.hold).length >= 2,
+        share =
+          (LOOT_RATE / n) * dt * (nearPalisade(palisades, target) ? PALISADE.loot : 1) * (ringHeld ? ORDERS.fallBack.loot : 1);
       let room = 1 - R.reduce((s, u) => s + u.c, 0);
       for (const u of still) {
         const take = Math.min(room, share);

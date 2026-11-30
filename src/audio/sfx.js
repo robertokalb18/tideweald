@@ -124,6 +124,52 @@ var y9 = {},
     chirp() {
       (tone(2200, 0, 0.09, { gain: 0.12, slide: 1.5 }), tone(2600, 0.13, 0.09, { gain: 0.1, slide: 1.4 }));
     },
+    // v19.7: the fight, the weather and the river get their own sounds (all synthesized here; no sound files).
+    clash() {
+      once('clash', 170) &&
+        (noise2(0, 0.07, { gain: 0.42, freq: 3200, q: 3 }),
+        tone(1480 + Math.random() * 400, 0, 0.16, { type: 'square', gain: 0.05, slide: 0.92 }),
+        noise2(0.05, 0.05, { gain: 0.2, freq: 1800, q: 2 }));
+    },
+    arrow() {
+      once('arrow', 260) && noise2(0, 0.12, { gain: 0.22, freq: 5200, q: 6 });
+    },
+    fall() {
+      once('fall', 120) &&
+        (noise2(0, 0.14, { gain: 0.5, freq: 180, q: 0.9 }), tone(92, 0, 0.22, { gain: 0.25, slide: 0.6 }));
+    },
+    shields() {
+      once('shields', 300) &&
+        [0, 0.07, 0.15].forEach((d) => noise2(d, 0.09, { gain: 0.45, freq: 260 + d * 900, q: 1.2 }));
+    },
+    march() {
+      once('march', 300) && [0, 0.18, 0.36, 0.54].forEach((d) => noise2(d, 0.06, { gain: 0.35, freq: 140, q: 1 }));
+    },
+    victory() {
+      [392, 523.25, 659.25].forEach((f, i) => tone(f, i * 0.16, 0.9, { type: 'triangle', gain: 0.2 }));
+      Nt.horn();
+    },
+    defeat() {
+      [392, 349.23, 293.66].forEach((f, i) => tone(f, i * 0.22, 0.8, { type: 'sine', gain: 0.2, slide: 0.97 }));
+    },
+    water() {
+      once('water', 2000) &&
+        (noise2(0, 1.6, { gain: 0.35, freq: 420, q: 0.5 }), noise2(0.3, 1.2, { gain: 0.22, freq: 900, q: 0.7 }));
+    },
+    wind() {
+      once('wind', 2000) &&
+        (noise2(0, 1.8, { gain: 0.3, freq: 700, q: 4 }), noise2(0.5, 1.4, { gain: 0.22, freq: 1100, q: 5 }));
+    },
+    crack() {
+      once('crack', 1500) &&
+        [0, 0.09, 0.22].forEach((d, i) => noise2(d, 0.05, { gain: 0.5 - i * 0.12, freq: 2600 - i * 500, q: 2.5 }));
+    },
+    fire() {
+      once('fire', 2000) && [0, 0.11, 0.2, 0.37, 0.5, 0.66].forEach((d) => noise2(d, 0.04, { gain: 0.3, freq: 1600, q: 1.5 }));
+    },
+    bell() {
+      once('bell', 800) && (tone(988, 0, 1.2, { gain: 0.16 }), tone(1976, 0, 0.6, { gain: 0.05 }));
+    },
   };
 
 export { Nt, unlockSfx };
