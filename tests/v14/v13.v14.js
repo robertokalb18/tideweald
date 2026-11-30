@@ -123,11 +123,12 @@ test("single trees plant on the selected valid tile without random shoreline fai
   for (let x = 190; x < 195; x++) for (let y = 160; y < 165; y++) cellAt(w, x, y).pond = true;
   const c = cellAt(w, 192, 162);
   c.pond = false;
-  for (let i = 0; i < 8; i++) {
-    assert.ok(addItem(w, "apple", 192.01, 162.01).ok);
-    assert.equal(w.plants.at(-1).x, 192.01);
-    assert.equal(w.plants.at(-1).y, 162.01);
-  }
+  assert.ok(addItem(w, "apple", 192.01, 162.01).ok);
+  assert.equal(w.plants.at(-1).x, 192.01);
+  assert.equal(w.plants.at(-1).y, 162.01);
+  // v19.7: on purpose, a second tree on the same spot is refused (one tree to a spot); v14 planted eight there.
+  for (let i = 0; i < 7; i++) assert.equal(addItem(w, "apple", 192.01, 162.01).ok, false);
+  assert.equal(w.plants.filter((p) => p.kind === "apple").length, 1);
 });
 test("raising terrain out of a river invalidates the water contour cache", () => {
   const w = clearField();

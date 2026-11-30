@@ -3,6 +3,15 @@ import * as React from 'react';
 import * as jsxRuntime from 'react/jsx-runtime';
 import { Nt, unlockSfx } from '../audio/sfx.js';
 const sfx = (k) => Nt[k]?.();
+/** v19.7: a great work can ask for more timber or stone than the stores hold (the great hof needs 360 stone; the
+ * stores hold 300 until a storehouse is built). Say so, or the player waits for stone that cannot come. */
+function overCapacity(w, item) {
+  if (w.story.mode !== 'campaign') return '';
+  let over = Object.entries(item.materials ?? {}).filter(([k, n]) => n > storeCapacity(w, k));
+  return over.length
+    ? ` It needs more ${over.map(([k]) => k).join(' and ')} than your stores can hold (${over.map(([k]) => `${storeCapacity(w, k)} ${k}`).join(', ')}): build a supply storehouse first.`
+    : '';
+}
 /** v19.7: the island time of the latest blow in a fight (for the clash sound). */
 const lastHit = (b) => Math.max(-1, ...b.raiders.map((u) => u.hit ?? -1), ...b.guards.map((g) => g.hit ?? -1));
 import { s7 } from '../audio/soundtrack.js';
@@ -1661,7 +1670,7 @@ function Home() {
                               ) {
                                 (announce(
                                   t.current,
-                                  `${S.name}: ${supplyBlocked(t.current, S)}. ${S.materials ? 'Produce and collect goods to fund this wonder.' : 'Sell goods under Trade.'}`,
+                                  `${S.name}: ${supplyBlocked(t.current, S)}. ${S.materials ? 'Produce and collect goods to fund this wonder.' : 'Sell goods under Trade.'}${overCapacity(t.current, S)}`,
                                 ),
                                   Tn(S.description + ' ' + costLabel(S)),
                                   ze());
@@ -1681,7 +1690,7 @@ function Home() {
                             onClick: (B) => {
                               if (B.detail === 0) {
                                 if (supplyBlocked(t.current, S) && S.category !== 'roads') {
-                                  (announce(t.current, supplyBlocked(t.current, S)), ze());
+                                  (announce(t.current, supplyBlocked(t.current, S) + overCapacity(t.current, S)), ze());
                                   return;
                                 }
                                 (R(S.id), Tn(S.description), l(!1));

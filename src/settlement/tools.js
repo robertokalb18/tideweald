@@ -211,6 +211,10 @@ function addItem(e, t, a, n, r = 0) {
       return s('Choose soil for this plant. Reeds and sedge can grow in fresh water.');
     if (e.plants.length >= MAP_LIMIT)
       return s('This island has room for 2000 plants. Clear a patch before adding more.');
+    // v19.7: one tree to a spot. The headless campaign run planted 491 fruit trees on one tile, each paid for and
+    // none able to grow (tools/autoplay.mjs); a second tap on the same tree now says so and costs nothing.
+    if (o.tree && e.plants.some((v) => v.health > 0 && CATALOG[v.kind]?.tree && (v.x - a) ** 2 + (v.y - n) ** 2 < 0.7 ** 2))
+      return s('A tree already grows here. Plant a little apart so both have room.');
     let p = Math.min(
         MAP_LIMIT - e.plants.length,
         [

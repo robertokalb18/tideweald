@@ -120,7 +120,9 @@ var WORKSHOP_TABLE = [
       'chapel',
       'Harbor hof',
       420,
-      20,
+      // v19.7: unlocked in chapter 17 (it was 21), whose goal is homes with a well, trading place and hof close by:
+      // the headless campaign run (tools/autoplay.mjs) found that chapter could not be finished.
+      16,
       10,
       'gold',
       0,

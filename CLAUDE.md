@@ -67,3 +67,9 @@ New rules from Milestone 1:
   Weather severity is fixed by the threat's number (`weatherSeverity`, `WEATHER_TAKES`); never random. Paused notices
   that name a place carry a button (`noticeAction` in `home.js`); add a pattern there for a new "open X" notice. Clear &
   build is campaign only (Clear patch levels ground elsewhere).
+- v19.7 (`docs/V19-7.md`): battle orders (`ORDERS` in `battle.js`: horn, fall back) are read from `frontier.horn` /
+  `frontier.fallBack` inside step() and forecast by `orderForecasts`; never act on them outside step(). The river
+  market (`RIVER_MARKET` in `river.js`) is a pure function of time; save nothing for it. Portraits come from
+  `tools/portraits/cartoon.py` (public-domain sources and credits in `public/art/credits.txt`). Run
+  `node tools/autoplay.mjs` after changing chapters, unlocks or the economy: it must still finish the campaign.
+

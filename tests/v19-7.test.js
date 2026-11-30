@@ -90,3 +90,16 @@ test('the river market: boats at the flood, a dry summer, sledges on the ice; th
   assert.equal(cal.next.level, 'low');
   assert.match(home, /className: `river-market \$\{cal\.now \? 'open' : ''\}`/);
 });
+
+test('every building a chapter goal needs is unlocked by that chapter (the hof was not, in chapter 17)', async () => {
+  const { CHAPTERS } = await import('../src/progression/campaign.js');
+  const { CATALOG } = await import('../src/world/catalog.js');
+  const needs = { servedHomes: ['well', 'market', 'chapel'], riverDocks: ['fishery'], housing: ['cottage'], dryHomes: ['cottage'], defense: ['watchtower'], guards: ['guardhall'] };
+  const late = [];
+  CHAPTERS.forEach((ch, i) => {
+    for (const g of ch.goals ?? [])
+      for (const id of needs[g.metric] ?? (CATALOG[g.metric] ? [g.metric] : []))
+        if ((CATALOG[id]?.unlock ?? 0) > i) late.push(`chapter ${i + 1} needs ${id} (unlocks in ${CATALOG[id].unlock + 1})`);
+  });
+  assert.deepEqual(late, []);
+});

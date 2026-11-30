@@ -83,6 +83,8 @@ const V18_ANIMAL_COSTS = {
   otter: [85, 45], cow: [120, 110], goose: [60, 35], deer: [55, 45], fox: [65, 40], sheep: [85, 60],
   duck: [70, 30], fish: [50, 25], butterfly: [45, 15], bee: [60, 30],
 };
+// v19.7: an unlock moved so that a chapter's goal can be met (found by tools/autoplay.mjs).
+const V19_7_UNLOCKS = { chapel: [20, 16] };
 const withV18AnimalCosts = (catalog) =>
   Object.fromEntries(
     Object.entries(catalog).map(([id, item]) => {
@@ -94,7 +96,13 @@ const withV18AnimalCosts = (catalog) =>
   );
 
 test('the build catalog keeps its v16.11 costs and stats (36 building types), apart from cheaper animals', () => {
-  assert.deepEqual(mechanics(CATALOG), mechanics(withV18AnimalCosts(golden.catalog)));
+  // v19.7: the hof unlocks in chapter 17, whose goal (v19) needs one; it unlocked in chapter 21 (V19_7_UNLOCKS).
+  const golden197 = withV18AnimalCosts(golden.catalog);
+  for (const [id, [was, now]] of Object.entries(V19_7_UNLOCKS)) {
+    assert.equal(golden197[id].unlock, was, `${id} unlocked at ${was} in v16.11`);
+    golden197[id] = { ...golden197[id], unlock: now };
+  }
+  assert.deepEqual(mechanics(CATALOG), mechanics(golden197));
   for (const id of Object.keys(V18_ANIMAL_COSTS)) assert.ok(CATALOG[id].cost < CATALOG.cottage.cost + 40, id);
   const buildings = Object.values(CATALOG).filter((c) => c.category === 'buildings' || c.category === 'landmarks');
   assert.equal(buildings.length, 36);

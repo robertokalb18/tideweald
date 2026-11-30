@@ -19,6 +19,7 @@ import { Character, Emblem } from './character.js';
 import { Ad, Er, I0, I4, Md, Nr, Ql, X4, qn } from './icons.js';
 import { Dialog, DialogDescription, DialogTitle, IslandDialogContent } from './kit.js';
 import { hf } from '../world/catalog.js';
+import { storeCapacity } from '../military/frontier.js';
 
 function CampaignPanel({
   resume: e,
@@ -532,7 +533,12 @@ function CampaignPanel({
                                             }),
                                             L,
                                             (0, jsxRuntime.jsxs)('small', {
-                                              children: [Math.floor(t.wallet[L]), ' available'],
+                                              children: [
+                                                Math.floor(t.wallet[L]),
+                                                ' available',
+                                                // v19.7: a delivery larger than the store can hold goes in parts.
+                                                N - c.reserves[L] > storeCapacity(t, L) ? ` \xB7 more than your stores hold (${storeCapacity(t, L)}): deliver in parts` : '',
+                                              ],
                                             }),
                                           ],
                                         },
