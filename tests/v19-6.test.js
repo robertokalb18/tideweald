@@ -60,3 +60,9 @@ test('where only plants stand in the way, the campaign offers Clear & build; a s
   assert.match(campaign, /Clear & build fells them for 2 gold/);
   assert.match(home, /raiders fell\$\{silver \? `, \+\$\{silver\} gold` : ''\}/);
 });
+
+test('when only the delivery is left and the stores can pay it, Skip ahead says so instead of running on', () => {
+  assert.match(home, /onlyDelivery:\n\s+deliveryReady\(S\) &&/);
+  assert.match(home, /if \(S\.onlyDelivery && t\.current\.story\.chapter !== 3\)/);
+  assert.match(home, /deliver the goods to close the chapter\. Time paused: open the journal/);
+});

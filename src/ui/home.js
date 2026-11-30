@@ -613,6 +613,12 @@ function Home() {
       return {
         on: !0,
         council: !!ae && !ae.done && se.every((ke) => ke.done),
+        // v19.6: only the delivery is left, and the stores can pay it (the seventh test run sat forty days in
+        // chapter 5 with the granary up and 80 food and 137 gold owed, told once on the day the chapter began).
+        onlyDelivery:
+          deliveryReady(S) &&
+          se.some((ke) => / (delivered|set aside)$/.test(ke.label) && !ke.done) &&
+          se.every((ke) => ke.done || / (delivered|set aside)$/.test(ke.label)),
         built: S.buildings.filter(isBuilt).length,
         // v19: Skip ahead stops when the last building under construction finishes, not at each one.
         rising: S.buildings.filter((ke) => !isBuilt(ke)).length,
@@ -701,6 +707,8 @@ function Home() {
       if (ae.missed > B.missed && ae.missed <= 4)
         return un('The Wayfarer turned back: the village was not ready. Time paused: see the journal for what it cost.');
       if (ae.goals) return un('Chapter goals reached. Time paused.');
+      if (ae.onlyDelivery && !B.onlyDelivery && S.story.chapter !== 3)
+        return un('Everything else is done: deliver the goods to close the chapter. Time paused: open the journal to deliver them.');
       if (ae.deliver && !B.deliver)
         return un(
           S.story.chapter === 3
@@ -765,6 +773,10 @@ function Home() {
       }
       if (S.council) {
         (announce(t.current, 'The council is waiting for your decision. Open the journal to choose.'), ze());
+        return;
+      }
+      if (S.onlyDelivery && t.current.story.chapter !== 3) {
+        (announce(t.current, 'Everything else is done: deliver the goods to close the chapter. Open the journal to deliver them.'), ze());
         return;
       }
       (localFlag('skip-taught') || setLocalFlag('skip-taught'),
