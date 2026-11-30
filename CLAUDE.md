@@ -57,3 +57,7 @@ New rules from Milestone 1:
   unbuilt guard hall first. All 41 MP3s are rendered by `tools/music/synth.py` (consort.py for the 25, second_set.py for
   the 16); change instruments there, keep the MP3 bit rate and lengths, and never change the frozen scores in
   `tools/music/consort/`.
+- v19.5 (`docs/V19-5.md`): the first raid is a scouting party (strength 7). Raid warnings and the Army sheet say what
+  the forecast needs (`holdingPlan`, `holdingAdvice`, `formationForecasts` in `frontier.js`, all on `battle.js`'s own
+  code). Each formation has a situation (`home`, `brace`, `surf` in `FORMATIONS`); fallen raiders carry silver
+  (`raiderSilver`). The fight's pace (`battlePace`) and camera (`watch`) are UI only; the world still steps fixed.

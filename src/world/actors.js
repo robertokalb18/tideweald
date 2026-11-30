@@ -175,6 +175,12 @@ function battleActors(e, t, a, n, r) {
         (m.phase = m.walking ? t.clock * (m.fighting ? 10 : 7) + u * 0.37 : 0),
         (m.hp = c.max ? c.hp / c.max : 1),
         (m.down = c.s === 'down'),
+        // v19.5: drawn only: a flash for a blow taken in the last moments, the plunder a raider carries, and the
+        // guard's formation (a shield wall shows its shields).
+        (m.flash = c.hit != null && r.t - c.hit < 0.012 && c.s !== 'down'),
+        (m.loot = d ? c.c : 0),
+        (m.form = d ? '' : (e.frontier.formation ?? 'patrol')),
+        (m.fleeing = c.s === 'flee'),
         (m.path = []),
         (m.target = ''));
     };

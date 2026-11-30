@@ -92,10 +92,11 @@ for (let i = 0; i < 80; i++) {
     await page.screenshot({ path: `${out}/raid-3-fight.png` });
     shots.push('fight');
     // The Army panel during the fight: live tally, forecast and formation buttons.
-    await page.getByLabel('View approaching threat').click();
+    // v19.5: during a fight the threat strip gives way to the battle bar; its tally opens Army.
+    await page.getByLabel('Open Army', { exact: true }).click();
     await page.waitForTimeout(600);
     await page.screenshot({ path: `${out}/raid-3b-army.png` });
-    await page.getByRole('button', { name: 'Marching column' }).click();
+    await page.getByRole('button', { name: 'Marching column', exact: true }).click();
     shots.push(await page.evaluate(() => globalThis.__tw.w.frontier.formation));
     await page.keyboard.press('Escape');
     await page.waitForTimeout(300);

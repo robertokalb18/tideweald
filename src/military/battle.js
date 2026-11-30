@@ -20,17 +20,22 @@ const built = (b) => b.buildProgress >= 1 - 1e-8;
 // day in total; one guard (3 defense) matches 3 points of raid strength in both.
 export const GUARD = { hp: 30, dps: 220, speed: 50, reach: 0.95 };
 export const RAIDER = { hpPer: 10, dpsPer: 73, speed: 42, reach: 0.95, notice: 1.4 };
+// v19.5: each formation has a situation it wins (fifth review: "formations don't feel meaningful").
+//  - patrol: fights on home ground. Within `home.r` tiles of the raiders' target guards strike harder and take less;
+//    it is the only formation that chases far enough to win back what fleeing raiders carry.
+//  - line: a braced shield wall. Each shield-mate beside a guard takes a share of the blows aimed at him (`brace`
+//    per neighbour, two at most), so the wall gets stronger the more guards stand in it.
+//  - column: runs for the beach to catch the band while it is still forming up (`surf`): raiders on the beach
+//    take more and give less. Strong when the halls are near the landing; late and exposed when they are not.
 export const FORMATIONS = {
-  // Spread around the target; engage anything within reach of their beat; chase stragglers.
-  patrol: { speed: 1, engage: 3.5, taken: 1, dealt: 1, pursue: 6, rally: 9, alarm: true },
-  // Hold a shield wall across the route between the beach and the stores; take less damage; never chase.
-  line: { speed: 0.9, engage: 1.3, taken: 0.7, dealt: 1, pursue: 0, rally: 2.5 },
-  // March fast to meet the band on the beach; a charge on first contact; long pursuit; more exposed.
-  column: { speed: 1.5, engage: 99, taken: 1.15, dealt: 1, pursue: 14, charge: 1.6, rally: 99 },
+  patrol: { speed: 1, engage: 3.5, taken: 1, dealt: 1, pursue: 6, rally: 9, alarm: true, home: { r: 4.5, taken: 0.8, dealt: 1.2 } },
+  line: { speed: 0.9, engage: 1.3, taken: 0.7, dealt: 1, pursue: 0, rally: 2.5, brace: 0.12 },
+  column: { speed: 2, engage: 99, taken: 1.15, dealt: 1, pursue: 14, charge: 1.6, rally: 99, surf: { dealt: 1.6, taken: 0.6 } },
 };
 export const TOWERS = { watchtower: { range: 7.5, dps: 220 }, beacon: { range: 9, dps: 300 } };
 export const PALISADE = { radius: 5.5, slow: 0.5, taken: 0.7, loot: 0.6, gate: 250 };
 const LAND_GAP = 0.012; // days between raiders wading ashore
+const FORM_UP = 0.09; // v19.5: days the band spends forming up on the beach before it marches (0.03 before)
 const MELEE_SLOTS = 2; // no more than two can strike at one man
 const LOOT_RATE = 3; // a whole band strips the stores in a third of a day
 const ROUT_AT = 0.35; // the band runs when it is down to 35% of its hit points
@@ -208,7 +213,7 @@ export function startBattle(w, threat, plan, opts = {}) {
       ri: 0,
       c: 0, // share of the plunder this raider carries
       // They wade ashore one by one, form up on the beach, then march in rows of three.
-      wait: (n - 1) * LAND_GAP + 0.03 + Math.floor(i / 3) * 0.014,
+      wait: (n - 1) * LAND_GAP + FORM_UP + Math.floor(i / 3) * 0.014,
     });
   const garrison = w.frontier.garrison ?? 0;
   for (let i = 0; i < garrison; i++) {
@@ -253,6 +258,8 @@ export function startBattle(w, threat, plan, opts = {}) {
   };
 }
 
+/** v19.5: a raider still on the beach, forming up before the march (the column's chance). */
+const formingUp = (b, u) => u.s !== 'wait' && b.t < u.wait && u.ri === 0;
 const vigor = (u) => 0.5 + (0.5 * u.hp) / u.max; // the wounded strike weaker
 const alive = (u) => u.hp > 0 && u.s !== 'down' && u.s !== 'away';
 const ashore = (u) => alive(u) && u.s !== 'wait';
@@ -333,7 +340,7 @@ function post(b, form, i, count, alarm) {
   const len = routeLength(b.route),
     target = { x: b.tx, y: b.ty };
   if (form === 'line') {
-    const k = Math.max(0, Math.min(len - 1, Math.round((len - 1) * 0.7))),
+    const k = Math.max(0, Math.min(len - 1, Math.round((len - 1) * 0.55))), // v19.5: further forward (0.7 before)
       a = routePoint(b.route, Math.max(0, k - 2)),
       c = routePoint(b.route, Math.min(len - 1, k + 2)),
       m = routePoint(b.route, k),
@@ -443,8 +450,10 @@ function subStep(w, b, dt, opts, record, def) {
         onR.set(foe, (onR.get(foe) ?? 0) + 1);
         if (g.ch < 0) g.ch = b.t;
         g.s = 'fight';
-        const charge = form.charge && b.t - g.ch < 0.05 ? form.charge : 1;
-        hit(dmgR, foe, GUARD.dps * form.dealt * charge * morale * vigor(g) * dt);
+        const charge = form.charge && b.t - g.ch < 0.05 ? form.charge : 1,
+          home = form.home && dist(g, target) <= form.home.r ? form.home.dealt : 1,
+          surf = form.surf && formingUp(b, foe) ? form.surf.dealt : 1;
+        hit(dmgR, foe, GUARD.dps * form.dealt * charge * home * surf * morale * vigor(g) * dt);
       } else g.s = 'muster';
     } else {
       g.s = 'muster';
@@ -469,11 +478,22 @@ function subStep(w, b, dt, opts, record, def) {
       if (dist(u, foe) <= RAIDER.reach) {
         onG.set(foe, (onG.get(foe) ?? 0) + 1);
         u.s = 'fight';
-        const shield = nearPalisade(palisades, foe) ? PALISADE.taken : 1;
+        const shield = nearPalisade(palisades, foe) ? PALISADE.taken : 1,
+          home = form.home && dist(foe, target) <= form.home.r ? form.home.taken : 1,
+          surf = form.surf && formingUp(b, u) ? form.surf.taken : 1,
+          mates = form.brace ? Math.min(2, G.filter((g) => g !== foe && alive(g) && dist(g, foe) <= 1.15).length) : 0;
         hit(
           dmgG,
           foe,
-          ((u.max * RAIDER.dpsPer) / RAIDER.hpPer) * vigor(u) * form.taken * shield * (opts.lore?.shieldwall ? 0.85 : 1) * dt,
+          ((u.max * RAIDER.dpsPer) / RAIDER.hpPer) *
+            vigor(u) *
+            form.taken *
+            shield *
+            home *
+            surf *
+            (1 - (form.brace ?? 0) * mates) *
+            (opts.lore?.shieldwall ? 0.85 : 1) *
+            dt,
         );
         return;
       }
@@ -506,10 +526,12 @@ function subStep(w, b, dt, opts, record, def) {
   // Damage lands all at once.
   for (const [u, d] of dmgR) {
     u.hp -= d;
+    u.hit = b.t; // v19.5: for the hit flash (read by the renderer only)
     if (u.hp <= 1e-9) (u.hp = 0), (u.s = 'down'), (u.c = 0); // what a fallen raider carried stays on the island
   }
   for (const [g, d] of dmgG) {
     g.hp -= d;
+    g.hit = b.t;
     if (g.hp <= 1e-9) (g.hp = 0), (g.s = 'down');
   }
 

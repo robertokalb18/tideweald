@@ -77,19 +77,28 @@ test('formations change where the fight happens', async () => {
   assert.ok(at.line > at.patrol, `the line stands forward of the patrol (${at.line} vs ${at.patrol})`);
 });
 
-test('the shield wall loses fewer guards than the charging column', async () => {
-  const hurt = {};
-  for (const formation of ['line', 'column']) {
-    const w = await raidWorld({ strength: 32, guards: 12, formation });
+// v19.5: each formation has its situation. The column catches the band forming up on the beach if its halls are
+// near the landing, and arrives late and exposed if they are not; the shield wall loses fewer guards than the patrol.
+// (Before v19.5 the test was "the shield wall loses fewer guards than the charging column", which no longer holds
+// when the column gets there in time.)
+test('the column wins on the beach only when it gets there in time; the shield wall spares guards', async () => {
+  const hurt = async (formation, halls) => {
+    const w = await raidWorld({ strength: 32, guards: 12, formation, halls });
     let worst = 0;
     while (w.frontier.pending) {
       advanceWorld(w, 0.05);
       const b = w.frontier.battle;
       if (b) worst = Math.max(worst, b.guards.reduce((s, g) => s + (g.max - g.hp), 0));
     }
-    hurt[formation] = worst;
-  }
-  assert.ok(hurt.line < hurt.column, JSON.stringify(hurt));
+    return worst;
+  };
+  // This island's raid lands north of the stores: a hall at [-3, -3] is on the way, one at [0, 8] is behind them.
+  const near = await hurt('column', [[-3, -3]]),
+    far = await hurt('column', [[0, 8]]),
+    line = await hurt('line', [[-3, -3]]),
+    patrol = await hurt('patrol', [[-3, -3]]);
+  assert.ok(near < line && line < far, JSON.stringify({ near, line, far }));
+  assert.ok(line < patrol, JSON.stringify({ line, patrol }));
 });
 
 test('a tower helps only where the raiders go', async () => {

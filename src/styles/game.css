@@ -2820,6 +2820,67 @@ html.app-shell svg {
     font: calc(12px * var(--fs,1))/1.3 var(--ui-font);
     opacity: .85;
   }
+  /* v19.5: the battle bar over the map during a fight: one compact row at the top left, clear of the fight. */
+  :root[data-art] body .sandbox .battle-hud {
+    position: absolute;
+    top: var(--row3);
+    left: var(--edge-l, 10px);
+    z-index: 29;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #a8412a, #8a2f1d);
+    box-shadow: 0 6px 16px #781e0a4d;
+    color: #fff4e0;
+    font: calc(12px * var(--fs,1))/1.2 var(--ui-font);
+  }
+  :root[data-art] body .sandbox .battle-hud button {
+    border: 0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  :root[data-art] body .sandbox .battle-tally {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    padding: 3px 6px;
+    background: none;
+    white-space: nowrap;
+  }
+  :root[data-art] body .sandbox .battle-tally > span {
+    font-weight: 700;
+    font-size: calc(15px * var(--fs,1));
+    font-variant-numeric: tabular-nums;
+  }
+  :root[data-art] body .sandbox .battle-tally small {
+    font-weight: 500;
+    font-size: calc(11px * var(--fs,1));
+    opacity: .85;
+  }
+  :root[data-art] body .sandbox .battle-tally .ours {
+    color: #cfe9ff;
+  }
+  :root[data-art] body .sandbox .battle-forms {
+    display: flex;
+    gap: 3px;
+  }
+  :root[data-art] body .sandbox .battle-forms button {
+    min-height: 30px;
+    padding: 3px 8px;
+    border-radius: 10px;
+    background: #ffffff22;
+    font-weight: 600;
+    font-size: calc(11.5px * var(--fs,1));
+    white-space: nowrap;
+  }
+  :root[data-art] body .sandbox .battle-forms button[aria-pressed=true] {
+    background: #fff4e0;
+    color: #8a2f1d;
+  }
   :root[data-art] body .sandbox .bottom-dock {
     pointer-events: none;
     width: auto;
@@ -13051,4 +13112,52 @@ canvas:focus-visible {
   to {
     background-position: 0 0;
   }
+}
+
+/* v19.5: what holds the coming raid, and the raid forecast under each formation (tap to choose). */
+.raid-advice {
+  margin: 8px 0 4px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #b34b2a14;
+  border-left: 3px solid #b34b2a;
+  font-weight: 600;
+}
+.formation-forecast {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0;
+}
+.formation-forecast button {
+  display: grid;
+  grid-template-columns: 8.5em 1fr;
+  gap: 8px;
+  align-items: baseline;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #00000018;
+  background: #ffffff80;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.formation-forecast button.holds span {
+  color: #2f6b3f;
+}
+.formation-forecast button.loses span {
+  color: #a3412a;
+}
+.formation-forecast button[aria-pressed=true] {
+  border-color: currentColor;
+  box-shadow: inset 0 0 0 1.5px #3a2a1e;
+  background: #fff;
+}
+
+/* v19.5: a defense's distance from what the raiders want, in the placement bar. */
+.placement-bar .raid-note.far {
+  color: #a3412a;
+}
+.placement-bar .raid-note.covers {
+  color: #2f6b3f;
 }

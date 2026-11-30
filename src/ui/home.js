@@ -13,6 +13,7 @@ import {
   worldStats,
 } from '../economy/production.js';
 import { frontierActive, storeCapacity } from '../military/frontier.js';
+import { raidTarget } from '../military/battle.js';
 import { describeBackup, isNativeApp, nativePlatform, shareFile } from '../persistence/save.js';
 import {
   CHAPTERS,
@@ -141,6 +142,7 @@ import {
 } from './widgets.js';
 import { locateArmy, raidLocation, rotateBuilding } from '../world/actors.js';
 import {
+  CATALOG,
   CATALOG_ITEMS,
   GRID_H,
   GRID_W,
@@ -167,6 +169,16 @@ function noticeKind(w, text = '') {
     return { kind: ALERT.test(last.title) ? 'alert' : 'story', title: `${last.title}.`, text: text.slice(last.title.length + 2) };
   if (text.startsWith('Folio:')) return { kind: 'quiet', text };
   return { kind: ALERT.test(text) ? 'alert' : 'plain', text };
+}
+/** v19.5: a fight plays at 1x only while blows are struck: the long march from the beach and the run back to the
+ * boats pass six and three times faster (a raid took nearly a minute of marching before the first blow). The world
+ * still advances in its fixed steps, so the result is the same at any pace (tests/raid.test.js). */
+function battlePace(w) {
+  let b = w.frontier?.battle;
+  if (!b) return 1;
+  let up = (u) => u.hp > 0 && u.s !== 'down' && u.s !== 'away';
+  if (b.raiders.some((u) => up(u) && (u.s === 'fight' || u.s === 'loot')) || b.guards.some((g) => up(g) && g.s === 'fight')) return 1;
+  return b.raiders.some((u) => up(u) && u.s === 'flee') ? 8 : 6;
 }
 // v18: the campaign's Build menu (see the note beside `inCampaign` below).
 const CAMPAIGN_TABS = [
@@ -248,6 +260,17 @@ function Home() {
     th = (0, React.useRef)(null),
     spoilTold = (0, React.useRef)(null),
     reachTold = (0, React.useRef)(null),
+    watched = (0, React.useRef)(-1),
+    // v19.5: when the first blow of a fight is struck, the camera closes in on it, once per raid.
+    watchFight = () => {
+      let b = t.current.frontier.battle;
+      if (!b || watched.current === b.id) return;
+      let up = (u) => u.hp > 0 && u.s !== 'down' && u.s !== 'away',
+        f = [...b.raiders, ...b.guards].filter((u) => up(u) && (u.s === 'fight' || u.s === 'loot'));
+      if (!f.length) return;
+      watched.current = b.id;
+      a.current?.watch({ x: f.reduce((m, u) => m + u.x, 0) / f.length, y: f.reduce((m, u) => m + u.y, 0) / f.length });
+    },
     ordersTold = (0, React.useRef)(null),
     ah = (0, React.useRef)({ ready: !1, built: 0, threat: -1, chapter: 0, notice: 0, report: -1 }),
     [rl, nh] = (0, React.useState)(null),
@@ -670,12 +693,18 @@ function Home() {
       // Orders badge counts them (five stops in thirty days in the fourth review).
       if (ae.orders > 0 && B.orders === 0 && S.time - (ordersTold.current ?? -1e9) >= 12)
         return ((ordersTold.current = S.time), un('An order is ready to hand over. Time paused: open Orders.'));
-      if (ae.reach && !ae.danger && reachTold.current !== `${ae.chapter}:${ae.reach}`) {
-        let item = goalWithinReach(S);
+      // v19.5: told once, and once more twelve days later if it still waits (a chapter sat a month in the fifth review).
+      let rt = reachTold.current,
+        rk = `${ae.chapter}:${ae.reach}`;
+      if (ae.reach && !ae.danger && (rt?.key !== rk || (rt.times < 2 && S.time - rt.at >= 12))) {
+        let item = goalWithinReach(S),
+          again = rt?.key === rk;
         return (
-          (reachTold.current = `${ae.chapter}:${ae.reach}`),
+          (reachTold.current = { key: rk, at: S.time, times: again ? 2 : 1 }),
           un(
-            `Your stores can pay for the ${item.name.toLowerCase()} this chapter asks for. Time paused: open Build${item.category === 'landmarks' ? ', Great works,' : ''} to raise it.`,
+            again
+              ? `The ${item.name.toLowerCase()} is still waiting, and your stores can still pay for it. The chapter cannot close without it. Time paused: open Build${item.category === 'landmarks' ? ' \u2192 Great works' : ''}.`
+              : `Your stores can pay for the ${item.name.toLowerCase()} this chapter asks for. Time paused: open Build${item.category === 'landmarks' ? ' \u2192 Great works' : ''} to raise it.`,
           )
         );
       }
@@ -731,7 +760,9 @@ function Home() {
             !js.current.paused &&
               !document.hidden &&
               !ao.current &&
-              (advanceWorld(t.current, (ke * js.current.speed) / 90), se - B >= 500 && (ze(), (B = se))));
+              (advanceWorld(t.current, (ke * js.current.speed * battlePace(t.current)) / 90),
+              watchFight(),
+              se - B >= 500 && (ze(), (B = se))));
         }, 250);
       return () => clearInterval(ae);
     }, [ze]),
@@ -1211,11 +1242,72 @@ function Home() {
           }),
         ],
       }),
+      // v19.5: during a fight, a battle bar over the map: who is still standing, what they carry, and the three
+      // formations one tap away (fifth review: "fight not fun to watch, formations don't feel meaningful").
       xa &&
         !o &&
         !C &&
         !j &&
         !de &&
+        t.current.frontier.battle &&
+        (() => {
+          let bt = t.current.frontier.battle,
+            up = (u) => u.hp > 0 && u.s !== 'down' && u.s !== 'away',
+            rs = bt.raiders.filter((u) => up(u) && u.s !== 'wait').length,
+            gs = bt.guards.filter(up).length,
+            carried = Math.round(Math.min(1, bt.raiders.reduce((m, u) => m + u.c, 0)) * 100),
+            fleeing = bt.raiders.some((u) => up(u) && u.s === 'flee'),
+            form = t.current.frontier.formation ?? 'patrol';
+          return (0, jsxRuntime.jsxs)('div', {
+            className: 'battle-hud',
+            role: 'group',
+            'aria-label': 'The fight',
+            children: [
+              (0, jsxRuntime.jsxs)('button', {
+                className: 'battle-tally',
+                'aria-label': 'Open Army',
+                onClick: () => {
+                  (re(!0), Pe(null));
+                },
+                children: [
+                  (0, jsxRuntime.jsxs)('span', { className: 'foe', children: [rs, (0, jsxRuntime.jsx)('small', { children: ` of ${bt.raiders.length} raiders` })] }),
+                  (0, jsxRuntime.jsxs)('span', { className: 'ours', children: [gs, (0, jsxRuntime.jsx)('small', { children: ` of ${bt.guards.length} guards` })] }),
+                  (0, jsxRuntime.jsx)('small', {
+                    className: 'carried',
+                    children: fleeing ? (carried ? `running with ${carried}%` : 'running empty-handed') : carried ? `${carried}% carried off` : 'nothing taken yet',
+                  }),
+                ],
+              }),
+              bt.guards.length > 0 &&
+                (0, jsxRuntime.jsx)('div', {
+                  className: 'battle-forms',
+                  children: [
+                    ['patrol', 'Patrol'],
+                    ['line', 'Shield line'],
+                    ['column', 'Column'],
+                  ].map(([f, label]) =>
+                    (0, jsxRuntime.jsx)(
+                      'button',
+                      {
+                        'aria-pressed': form === f,
+                        onClick: () => {
+                          ((t.current.frontier.formation = f), t.current.revision++, ze());
+                        },
+                        children: label,
+                      },
+                      f,
+                    ),
+                  ),
+                }),
+            ],
+          });
+        })(),
+      xa &&
+        !o &&
+        !C &&
+        !j &&
+        !de &&
+        !t.current.frontier.battle &&
         (0, jsxRuntime.jsxs)('button', {
           className: 'threat-strip',
           'aria-label': 'View approaching threat',
@@ -2247,6 +2339,25 @@ function Home() {
                               : (sr.rate ?? 0) > 0
                                 ? (0, jsxRuntime.jsx)(Flows, { flows: buildingFlows(j.id, sr.rate ?? 0) })
                                 : 'no output on this site',
+                            // v19.5: a defense says how far it stands from what the raiders want (fifth review: a guard hall
+                            // went up at the far edge of the village with nothing to say where it should go).
+                            ['watchtower', 'palisade', 'guardhall', 'beacon'].includes(j.id) &&
+                              j.p &&
+                              (() => {
+                                let w = t.current,
+                                  pd = w.frontier.pending?.kind === 'raid' && w.frontier.pending.tx != null ? w.frontier.pending : null,
+                                  tg = pd ? { x: pd.tx, y: pd.ty, id: pd.target } : raidTarget(w, (w.frontier.eventNumber ?? 0) + 1),
+                                  d = Math.round(Math.hypot(j.p.x - tg.x, j.p.y - tg.y)),
+                                  name = (CATALOG[w.buildings.find((b) => b.id === tg.id)?.kind]?.name ?? 'haven').toLowerCase(),
+                                  reach = { watchtower: 7, beacon: 9, palisade: 5, guardhall: 4 }[j.id],
+                                  ok = d <= reach;
+                                return (0, jsxRuntime.jsx)('span', {
+                                  className: `raid-note ${ok ? 'covers' : 'far'}`,
+                                  children: ` \xB7 ${d} tiles from the ${name} ${pd ? 'the raiders want' : 'raiders want most'}${
+                                    ok ? '' : j.id === 'guardhall' ? ' (a patrol fights best within 4)' : ` (it covers ${reach})`
+                                  }`,
+                                });
+                              })(),
                             // v17: say so when the site is on the floodplain (it is tinted blue on the map).
                             sr.plain &&
                               (0, jsxRuntime.jsxs)('span', {

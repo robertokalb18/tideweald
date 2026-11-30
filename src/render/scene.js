@@ -482,6 +482,41 @@ function drawMilitary(e, t, a, n, r, o) {
       ? sprite(e, a.units, s * 4 + c, 0, 0, 26, 1, t.dx - t.dy < 0 ? -1 : 1, 'units')
       : sprite(e, a.norse, 6 + (t.id % 2), 0, 0, 26, 1, 1, 'norse'),
     e.restore(),
+    // v19.5: a shield in front of each guard in a shield line; a sack on the back of a raider who carries plunder;
+    // a flash where a blow lands (fifth review: the fight was not fun to watch).
+    !t.enemy && t.form === 'line' &&
+      ((e.fillStyle = r.friendly),
+      (e.strokeStyle = 'rgba(30,24,18,.8)'),
+      (e.lineWidth = 1.2),
+      e.beginPath(),
+      e.ellipse(l.x + (t.dx - t.dy < 0 ? -6 : 6), l.y - 12, 4.2, 5.6, 0, 0, Math.PI * 2),
+      e.fill(),
+      e.stroke(),
+      (e.fillStyle = 'rgba(255,240,210,.9)'),
+      e.beginPath(),
+      e.arc(l.x + (t.dx - t.dy < 0 ? -6 : 6), l.y - 12, 1.3, 0, Math.PI * 2),
+      e.fill()),
+    t.enemy && t.loot > 0.02 &&
+      ((e.fillStyle = '#8a6a3c'),
+      (e.strokeStyle = 'rgba(40,28,16,.85)'),
+      (e.lineWidth = 1),
+      e.beginPath(),
+      e.ellipse(l.x + (t.dx - t.dy < 0 ? 5 : -5), l.y - 19, 3.2 + Math.min(3, t.loot * 8), 3 + Math.min(2.5, t.loot * 6), 0, 0, Math.PI * 2),
+      e.fill(),
+      e.stroke()),
+    t.flash &&
+      (e.save(),
+      (e.strokeStyle = t.enemy ? 'rgba(255,236,170,.95)' : 'rgba(255,120,90,.95)'),
+      (e.lineWidth = 1.6),
+      e.beginPath(),
+      [0, 1, 2, 3, 4, 5].forEach((i) => {
+        let a = (i / 6) * Math.PI * 2 + (t.id % 3),
+          r0 = 3,
+          r1 = 8;
+        (e.moveTo(l.x + Math.cos(a) * r0, l.y - 16 + Math.sin(a) * r0), e.lineTo(l.x + Math.cos(a) * r1, l.y - 16 + Math.sin(a) * r1));
+      }),
+      e.stroke(),
+      e.restore()),
     t.hp < 0.999 &&
       ((e.fillStyle = 'rgba(20,16,12,.55)'),
       e.fillRect(l.x - 7, l.y - 33, 14, 3),

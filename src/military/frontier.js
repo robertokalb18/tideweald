@@ -206,6 +206,63 @@ function raidForecast(e, t) {
     l = forecastBattle(e, o, battleOpts(e));
   return (forecasts.set(e, { key: n, value: l }), l);
 }
+/** v19.5: the coming raid forecast under each formation, with the guards there are now. Same code as the fight. */
+const FORMATION_NAMES = ['patrol', 'line', 'column'];
+var formationCache = new WeakMap();
+function formationForecasts(e, t) {
+  let key = [t.id, e.frontier.garrison, e.placements, e.frontier.battle ? Math.floor(e.frontier.battle.t * 10) : -1, Math.round(e.frontier.morale / 5)].join('|'),
+    c = formationCache.get(e);
+  if (c?.key === key) return c.value;
+  let value = {};
+  for (let f of FORMATION_NAMES) {
+    let w = { ...e, frontier: { ...e.frontier, formation: f } },
+      b = e.frontier.battle ? { ...e.frontier.battle } : startBattle(w, t, raidPlan(e, t), battleOpts(e));
+    value[f] = forecastBattle(w, b, battleOpts(e));
+  }
+  return (formationCache.set(e, { key, value }), value);
+}
+/** v19.5: the fewest guards (and the formation) the forecast says would drive this raid off; null if none up to
+ * twelve more than there are now. The answer to "is two guards enough?" (fifth review). */
+var holdingCache = new WeakMap();
+function holdingPlan(e, t) {
+  let key = [t.id, e.frontier.garrison, e.placements, Math.round(e.frontier.morale / 5)].join('|'),
+    c = holdingCache.get(e);
+  if (c?.key === key) return c.value;
+  let value = null,
+    plan = raidPlan(e, t);
+  search: for (let g = 0; g <= (e.frontier.garrison ?? 0) + 12; g++)
+    for (let f of ['line', 'patrol', 'column']) {
+      let w = { ...e, frontier: { ...e.frontier, formation: f, garrison: g } },
+        o = forecastBattle(w, startBattle(w, t, plan, battleOpts(e)), battleOpts(e));
+      if (o.repelled) {
+        value = { guards: g, formation: f, outcome: o };
+        break search;
+      }
+    }
+  return (holdingCache.set(e, { key, value }), value);
+}
+const FORMATION_LABEL = { patrol: 'patrol', line: 'shield line', column: 'marching column' };
+/** v19.5: one sentence: what would hold the coming raid, in guards and formation, against what there is now. */
+function holdingAdvice(e, t) {
+  if (t.kind !== 'raid') return '';
+  let h = holdingPlan(e, t),
+    have = e.frontier.garrison ?? 0,
+    beds = guardCapacity(e);
+  if (!h) return 'No number of guards alone would hold them: add a watchtower or a palisade gate beside the stores.';
+  if (h.guards === 0) return 'Your towers and gates can hold them without guards (the forecast).';
+  if (h.guards <= have)
+    return `${h.guards} guard${h.guards === 1 ? '' : 's'} in a ${FORMATION_LABEL[h.formation]} would drive them off, and you have ${have} (the forecast).`;
+  let more = h.guards - have,
+    need = `To drive them off: ${h.guards} guard${h.guards === 1 ? '' : 's'} in a ${FORMATION_LABEL[h.formation]} (the forecast).`;
+  if (beds === 0)
+    return `${need} Nothing guards the village yet: build a Guard hall now (Build \u2192 Defense; about a day), then train ${h.guards} soldier${h.guards === 1 ? '' : 's'} in it under Army (two at a time, a day each).`;
+  if (beds < h.guards)
+    return `${need} You have ${have}, and a Guard hall sleeps six: build another, then train ${more} more under Army.`;
+  return `${need} You have ${have}: train ${more} more under Army (two at a time, a day each).`;
+}
+/** v19.5: the silver a fallen raider carried (arm rings, hacksilver). Killing raiders pays, so a patrol or a column
+ * that cuts the band down earns something a shield line, which spares guards and lets them row away, does not. */
+const raiderSilver = (strength, fell) => fell * Math.round(6 + strength * 0.7);
 function guardsLost(e) {
   return e.repelled ? Math.floor(e.guardsDown / 2) : Math.ceil(e.guardsDown / 2);
 }
@@ -218,7 +275,7 @@ function landRaid(e, t, a) {
       e,
       `${t.title} land`,
       n.garrison
-        ? `${n.battle.raiders.length} raiders are coming ashore. ${n.garrison} guards leave their halls (${{ patrol: 'patrol', line: 'shield line', column: 'marching column' }[n.formation ?? 'patrol']}). You can change formation while they fight.`
+        ? `${n.battle.raiders.length} raiders are coming ashore. ${n.garrison === 1 ? 'One guard leaves his hall' : `${n.garrison} guards leave their halls`} (${FORMATION_LABEL[n.formation ?? 'patrol']}). You can change formation while they fight.`
         : `${n.battle.raiders.length} raiders are coming ashore, and no guards stand in their way.`,
     ));
 }
@@ -228,13 +285,16 @@ function resolveRaid(e, t, a) {
     o = {};
   for (let d of Object.keys(a.plunder))
     ((o[d] = Math.min(e.wallet[d], Math.ceil(a.plunder[d] * r.lost))), (e.wallet[d] -= o[d]), (n.losses[d] += o[d]));
-  let l = Math.min(n.garrison, guardsLost(r));
+  let l = Math.min(n.garrison, guardsLost(r)),
+    silver = raiderSilver(a.strength, r.fell);
+  silver && ((e.wallet.gold += silver), (e.earned += silver));
   ((n.garrison -= l), r.repelled && n.raidsRepelled++);
   let s = Object.values(o).reduce((d, m) => d + m, 0);
   ((n.morale = Math.max(50, n.morale - (s || l ? 6 : 0))), n.resolved++);
   let c = e.buildings.find((d) => d.id === r.burned),
     u = [
       `${r.fell} of ${r.raiders} raiders fell${r.fled ? `; ${r.fled} rowed away` : ''}.`,
+      silver ? `The fallen carried ${silver} gold in hacksilver.` : '',
       r.arrows ? `The towers loosed ${r.arrows} volleys.` : '',
       r.gateHeld ? 'The palisade gate held.' : '',
       r.guardsDown
@@ -251,6 +311,10 @@ function resolveRaid(e, t, a) {
             .join(', ')}.`
         : 'No stores were taken.',
       c ? `They set fire to the ${c.kind.replace(/_/g, ' ')}; builders are repairing it.` : '',
+      // v19.5: say when beds stand empty, so the fallen are replaced before the next band (fifth review).
+      l && guardCapacity(e) > n.garrison
+        ? `${guardCapacity(e) - n.garrison} bed${guardCapacity(e) - n.garrison === 1 ? '' : 's'} stand${guardCapacity(e) - n.garrison === 1 ? 's' : ''} empty in the guard hall: train new guards under Army.`
+        : '',
     ]
       .filter(Boolean)
       .join(' '),
@@ -561,15 +625,20 @@ function stepFrontier(e, dt = 0.025) {
       strength: Math.round(raidStrength(e, r) * (l?.factor ?? 1) * rivalFactor(e) * difficultyOf(e).raids),
       title: c,
     }),
+      // v19.5: the first raid is a scouting party, small enough that the two guards the warning asks for (or a
+      // watchtower) can drive it off; the bands grow from the second raid (fifth review: following the advice lost).
+      s === 'raid' &&
+        r === 1 &&
+        !l &&
+        ((t.pending.strength = Math.min(t.pending.strength, Math.round(7 * difficultyOf(e).raids))),
+        (t.pending.title = c = 'Red Sail scouts')),
       s === 'raid' && raidPlan(e, t.pending, !0),
       (t.scripted = void 0),
       log(
         e,
         `${c} approaching`,
         `Due Day ${t.pending.dueDay}. ${THREAT_ADVICE[s]}${
-          s === 'raid' && !completed(e, 'guardhall') && !completed(e, 'watchtower') && !t.garrison
-            ? ' Nothing guards the village yet. Build a Guard hall now (Build \u2192 Defense; about a day), then train two soldiers in it (one more day), or a watchtower to shoot them as they come.'
-            : ''
+          s === 'raid' ? ' ' + holdingAdvice(e, t.pending) : ''
         }`,
       ));
   }
@@ -582,6 +651,10 @@ export {
   upkeepOn,
   raidForecast,
   raidPlan,
+  formationForecasts,
+  holdingPlan,
+  holdingAdvice,
+  raiderSilver,
   DEFENSE_ITEMS,
   THREAT_ADVICE,
   createFrontier,

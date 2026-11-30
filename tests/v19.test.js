@@ -97,7 +97,9 @@ test('the first raid is sighted six days out, and a village with no defense is t
   assert.equal(p?.kind, 'raid');
   assert.ok(p.dueDay - 19 >= 6, `due Day ${p.dueDay}`);
   const told = w.story.events.at(-1);
-  assert.match(told.text, /Nothing guards the village yet\. Build a Guard hall now/);
+  // v19.5: the warning says how many guards the forecast needs, in which formation (the first raid is a scouting party).
+  assert.match(told.text, /To drive them off: 2 guards in a shield line \(the forecast\)\. Nothing guards the village yet: build a Guard hall now/);
+  assert.equal(p.title, 'Red Sail scouts');
 });
 
 test('nothing but a waterside building goes up on the low bank while it is under water', async () => {

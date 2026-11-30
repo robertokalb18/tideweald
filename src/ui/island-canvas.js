@@ -139,6 +139,10 @@ var cT = (0, React.forwardRef)(function (
           !C.current && y.current.width && b();
         },
         focus: T,
+        // v19.5: close in on a fight when the first blow is struck (never zooms out).
+        watch: (N) => {
+          ((v.current.zoom = Math.min(1.6, Math.max(v.current.zoom, 1.25))), T(N, 0.55), w.current.onZoom(v.current.zoom));
+        },
         reveal: R,
         zoom: E,
         hover: (N) => {

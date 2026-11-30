@@ -13,6 +13,10 @@ import {
   guardCapacity,
   projectedLoss,
   raidForecast,
+  formationForecasts,
+  holdingPlan,
+  holdingAdvice,
+  raiderSilver,
   reliefAvailable,
   requestRelief,
   threatProtection,
@@ -80,11 +84,12 @@ function settlementLedger(e) {
   };
 }
 var FORMATION_NOTES = {
+    // v19.5: what each formation is good at (battle.js FORMATIONS).
     patrol:
-      'Patrol: guards walk a ring around the raiders\u2019 target and close up in front of it when the horn sounds. They chase raiders who run.',
-    line: 'Shield line: a wall five wide across the raiders\u2019 path, between the beach and their target. Guards take less harm, but they do not chase.',
+      'Patrol: guards ring the raiders\u2019 target and fight hardest on that home ground, striking harder and taking less within a few tiles of it. They chase raiders who run, win back what they carry, and the fallen carry silver.',
+    line: 'Shield line: a wall across the raiders\u2019 path. Each shield-mate beside a guard takes part of the blows aimed at him, so the wall grows stronger with every guard in it. Fewest guards lost; they do not chase, so most of the band rows away with its silver.',
     column:
-      'Marching column: guards march fast to meet the band on the beach and charge. They chase far, but take more harm.',
+      'Marching column: guards run for the beach to catch the band while it forms up, when raiders take more and give less. Strong when your halls are near where they land; late and exposed when they are not.',
   },
   buildingName = (e, t) => {
     let a = e.buildings.find((n) => n.id === t);
@@ -122,6 +127,16 @@ var FORMATION_NOTES = {
           ],
     };
   },
+  FORMATION_SHORT = { patrol: 'patrol', line: 'shield line', column: 'column' },
+  // v19.5: one line per formation in the Army sheet.
+  shortForecast = (o, t) =>
+    (o.repelled
+      ? o.lost > 0.01
+        ? `Driven off with ${Math.round(o.lost * 100)}% of the ${t}\u2019s goods`
+        : 'Driven off, nothing taken'
+      : `They take ${Math.round(o.lost * 100)}%${o.burned ? ` and burn the ${t}` : ''}`) +
+    ` \xB7 ${o.fell} of ${o.raiders} fall` +
+    (o.guardsDown ? ` \xB7 ${o.guardsDown} guard${o.guardsDown === 1 ? '' : 's'} down` : ''),
   forecastText = (e, t) =>
     e
       ? 'Forecast if nothing changes: ' +
@@ -234,13 +249,31 @@ function FrontierPanel({
               (0, jsxRuntime.jsxs)('div', {
                 className: 'watch-metrics',
                 children: [
-                  (0, jsxRuntime.jsxs)('strong', {
-                    children: [
-                      hidden ? '?' : Math.round(threatProtection(e, u) * 100),
-                      hidden ? '' : '%',
-                      (0, jsxRuntime.jsx)('small', { children: hidden ? 'protection: known when sighted' : 'current protection' }),
-                    ],
-                  }),
+                  // v19.5: for a raid, how many guards the forecast says would hold (towers and gates count in it);
+                  // "0% current protection" beside "6 your defense" read as two numbers that disagreed (fifth review).
+                  u.kind === 'raid'
+                    ? (() => {
+                        let h = holdingPlan(e, u);
+                        return (0, jsxRuntime.jsxs)('strong', {
+                          children: [
+                            h ? h.guards : '\u2014',
+                            (0, jsxRuntime.jsx)('small', {
+                              children: !h
+                                ? 'guards alone cannot hold them'
+                                : h.guards === 0
+                                  ? 'guards needed: towers and gates hold them'
+                                  : `${h.guards === 1 ? 'guard holds' : 'guards hold'} them (${FORMATION_SHORT[h.formation]}) \xB7 fewest`,
+                            }),
+                          ],
+                        });
+                      })()
+                    : (0, jsxRuntime.jsxs)('strong', {
+                        children: [
+                          hidden ? '?' : Math.round(threatProtection(e, u) * 100),
+                          hidden ? '' : '%',
+                          (0, jsxRuntime.jsx)('small', { children: hidden ? 'protection: known when sighted' : 'current protection' }),
+                        ],
+                      }),
                   // v19: their strength beside yours, so the two numbers can be compared at a glance.
                   u.kind === 'raid' &&
                     (0, jsxRuntime.jsxs)('strong', {
@@ -253,12 +286,53 @@ function FrontierPanel({
                     }),
                   (0, jsxRuntime.jsxs)('strong', {
                     children: [
-                      defenseStrength(e),
-                      (0, jsxRuntime.jsx)('small', { children: u.kind === 'raid' ? 'your defense' : 'settlement defense' }),
+                      u.kind === 'raid' ? (c.garrison ?? 0) : defenseStrength(e),
+                      (0, jsxRuntime.jsx)('small', {
+                        children: u.kind === 'raid' ? `guards now \xB7 defense ${defenseStrength(e)}` : 'settlement defense',
+                      }),
                     ],
                   }),
                 ],
               }),
+              // (during the fight the rows below are the live forecast; the advice is for before it)
+              u.kind === 'raid' && !e.frontier.battle && (0, jsxRuntime.jsx)('p', { className: 'raid-advice', children: holdingAdvice(e, u) }),
+              // v19.5: the same raid, forecast under each formation; tap one to choose it.
+              u.kind === 'raid' &&
+                !hidden &&
+                (c.garrison ?? 0) > 0 &&
+                (() => {
+                  let fc = formationForecasts(e, u);
+                  return (0, jsxRuntime.jsx)('div', {
+                    className: 'formation-forecast',
+                    role: 'group',
+                    'aria-label': 'Forecast by formation',
+                    children: [
+                      ['line', 'Shield line'],
+                      ['patrol', 'Patrol'],
+                      ['column', 'Marching column'],
+                    ].map(([f, label]) =>
+                      (0, jsxRuntime.jsxs)(
+                        'button',
+                        {
+                          'aria-pressed': (c.formation ?? 'patrol') === f,
+                          className: fc[f].repelled ? 'holds' : 'loses',
+                          onClick: () => {
+                            ((c.formation = f), e.revision++, n());
+                          },
+                          children: [
+                            (0, jsxRuntime.jsx)('b', { children: label }),
+                            (0, jsxRuntime.jsx)('span', {
+                              children:
+                                shortForecast(fc[f], buildingName(e, e.frontier.battle?.target ?? u.target)) +
+                                (raiderSilver(u.strength, fc[f].fell) ? ` \xB7 +${raiderSilver(u.strength, fc[f].fell)} gold from the fallen` : ''),
+                            }),
+                          ],
+                        },
+                        f,
+                      ),
+                    ),
+                  });
+                })(),
               (0, jsxRuntime.jsxs)('p', {
                 className: 'loss-preview',
                 children: hidden
