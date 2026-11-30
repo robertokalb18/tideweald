@@ -6,9 +6,11 @@ export const RIVAL = { start: 20, growth: 4, every: 10, peaceDays: 20, voyage: 6
 const day = (w) => Math.floor(w.time + 1e-8) + 1;
 
 export const createRival = (w) => ({ strength: RIVAL.start, peaceUntil: 0, lastMove: day(w) });
-/** How much harder (or softer) raids are, from the jarl's strength: 0.85× to 1.3×. */
+/** How much harder (or softer) raids are, from the jarl's strength: 0.85× to 1.4×. v19.6: steeper (it was
+ * 0.85 + strength/200), so "his raids grow harder" is true between chapters too (the sixth test run met two
+ * identical raids seventeen days apart while the jarl went from 33 to 43). */
 export const rivalFactor = (w) =>
-  w.frontier.rival ? Math.max(0.85, Math.min(1.3, 0.85 + w.frontier.rival.strength / 200)) : 1;
+  w.frontier.rival ? Math.max(0.85, Math.min(1.4, 0.8 + w.frontier.rival.strength / 110)) : 1;
 export const atPeace = (w) => !!w.frontier.rival && w.frontier.rival.peaceUntil > day(w);
 export const tributeCost = (w) => Math.round(120 + (w.frontier.rival?.strength ?? 0) * 4);
 
