@@ -572,12 +572,13 @@ var MAX_POPULATION = 960,
     },
     {
       id: 'paved',
-      name: 'Flagstone',
+      // v19.5.1: "Cobblestone" again, as the owner asked (v18 had renamed it "Flagstone").
+      name: 'Cobblestone',
       category: 'roads',
       icon: 'route',
       color: '#aab9ac',
       description:
-        'A finished village street. Buildings within 2.5 tiles produce 25% more. Upgrades cost only the difference.',
+        'A cobbled village street. Buildings within 2.5 tiles produce 25% more. Upgrades cost only the difference.',
     },
     {
       id: 'remove_road',

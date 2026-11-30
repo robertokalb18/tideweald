@@ -383,7 +383,7 @@ var ACTS = [
       'A young craft-kin asks for a street of working shops to train apprentices from every shore.',
       'Seven different workshops must be producing at once; keep their inputs collected.',
       1450,
-      [_('workshopKinds', 7, 'Kinds of workshops at work'), _('paved', 60, 'Flagstone tiles')],
+      [_('workshopKinds', 7, 'Kinds of workshops at work'), _('paved', 60, 'Cobblestone tiles')],
       { food: 260, timber: 320, stone: 300 },
       7,
     ),
@@ -425,10 +425,10 @@ var SECOND_VOYAGE = [
     'The inland road',
     'Ivar \xB7 keeper of the woods',
     'Wagons sink into mud between the new fields and the port. Build a lasting road network before the next harvest, with places to shelter along the route.',
-    'Flagstones count toward all road goals. Eighteen longhouses must stand above the river\u2019s flood line. Fresh stone collection starts at the beginning of this chapter.',
+    'Cobblestones count toward all road goals. Eighteen longhouses must stand above the river\u2019s flood line. Fresh stone collection starts at the beginning of this chapter.',
     260,
     [
-      _('paved', 80, 'Flagstone tiles'),
+      _('paved', 80, 'Cobblestone tiles'),
       // v19: a situation, not a count (tests/campaign.test.js, V19_GOALS).
       _('dryHomes', 18, 'Longhouses above the flood line'),
       _('newStone', 180, 'Stone collected this chapter'),

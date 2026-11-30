@@ -61,3 +61,5 @@ New rules from Milestone 1:
   the forecast needs (`holdingPlan`, `holdingAdvice`, `formationForecasts` in `frontier.js`, all on `battle.js`'s own
   code). Each formation has a situation (`home`, `brace`, `surf` in `FORMATIONS`); fallen raiders carry silver
   (`raiderSilver`). The fight's pace (`battlePace`) and camera (`watch`) are UI only; the world still steps fixed.
+- v19.5.1: the owner asked for the Cobblestone road back by name (v18 had renamed it Flagstone). It stays "Cobblestone"
+  in the catalog and the chapter goals; the v18 anachronism test no longer bans it.

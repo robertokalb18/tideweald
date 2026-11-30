@@ -104,6 +104,7 @@ test('no 13th-century North Sea wording is left in the story or catalog (Landfal
   const texts = [];
   JSON.parse(JSON.stringify([CHAPTERS, COMMISSIONS, COUNCIL_DECISIONS, CATALOG]), (k, x) => (WORDS.has(k) && typeof x === 'string' && texts.push(x), x));
   const words = texts.join(' | ');
+  // v19.5.1: 'obble' removed from this list on purpose. The owner asked for the Cobblestone road back by name.
   for (const old of ['year 1250', 'Weser', 'Frisian', 'Martinmas', 'scriptorium', 'cloister', 'chapel', 'bishop', ' cog', 'cottage ']) {
     assert.ok(!words.includes(old), `found "${old}"`);
   }
@@ -117,7 +118,7 @@ test('v18: no later-medieval buildings or names are left in the story, the catal
   for (const c of [...CHAPTERS, ...COMMISSIONS]) texts.push(c.title, c.voice ?? '');
   for (const c of Object.values(CATALOG)) texts.push(c.name);
   const words = texts.join(' | ');
-  for (const old of ['guild', 'Guild', 'lighthouse', 'Lighthouse', 'observatory', 'windmill', 'Windmill', 'sanctuary', 'Sanctuary', 'obble', 'walled garden', 'erchant harbor', 'Mara', 'Ivo ', 'Elin'])
+  for (const old of ['guild', 'Guild', 'lighthouse', 'Lighthouse', 'observatory', 'windmill', 'Windmill', 'sanctuary', 'Sanctuary', 'walled garden', 'erchant harbor', 'Mara', 'Ivo ', 'Elin'])
     assert.ok(!words.includes(old), `found "${old}"`);
   assert.match(words, /Thing hall/);
   assert.match(words, /fire-tower/);

@@ -25,7 +25,7 @@ var BRIDGE_ITEMS = [
     cost: 30,
     materials: { timber: 4, stone: 8 },
     description:
-      'A stone crossing with flagged approaches. 30 gold + 4 timber + 8 stone per section. Up to 12 water tiles; takes longer to build.',
+      'A stone crossing with cobbled approaches. 30 gold + 4 timber + 8 stone per section. Up to 12 water tiles; takes longer to build.',
   },
   {
     id: 'remove_bridge',
