@@ -100,6 +100,14 @@ function plantFilter(e, t, a) {
     { filter: r, fall: n }
   );
 }
+/** v20: where a plant is drawn. Herbs grow one to a tile, and in a line they read as a grid: each stands a little off
+ * the middle of its own (by its id, so it never moves). Trees stay where they are; the woods are spaced already. */
+function plantSpot(e) {
+  let t = CATALOG[e.kind]?.tree ? 0 : 0.8;
+  return project(e.x + (((e.id * 73) % 101) / 100 - 0.5) * t, e.y + (((e.id * 151) % 97) / 96 - 0.5) * t);
+}
+/** v20: low herbs lie under the snow in winter, and sit back a little the rest of the year. */
+const herbAlpha = (look, season) => (look.tree || look.size > 26 ? 1 : season === 3 ? 0.38 : 0.86);
 var GROWTH_STEPS = 12;
 function shown(e) {
   let t = e.growth >= 0.97 ? 1 : Math.floor(e.growth * GROWTH_STEPS) / GROWTH_STEPS,
@@ -108,7 +116,7 @@ function shown(e) {
 }
 function drawPlant(e, t, a, n, r, o, l, s, c = !1) {
   let u = shown(t),
-    d = project(u.x, u.y),
+    d = plantSpot(u),
     m = plantLook(u),
     h = cellAt(n, u.x, u.y);
   d.y -= h?.elevation ?? 0;
@@ -128,7 +136,7 @@ function drawPlant(e, t, a, n, r, o, l, s, c = !1) {
   y >= 0 &&
     sprite(e, a.botanical, y, d.x + m.size * 0.2, d.y + m.size * 0.065, m.size * 0.34, 1, 1, 'botanical');
   let k = e.globalAlpha;
-  ((e.globalAlpha = k * Math.max(0.28, u.health)),
+  ((e.globalAlpha = k * Math.max(0.28, u.health) * herbAlpha(m, o)),
     e.drawImage(v, d.x - 96 * w, d.y - 178 * M, 192 * w, 208 * M),
     (e.globalAlpha = k));
 }
@@ -496,7 +504,7 @@ function staticsFor(e, t) {
     n = 0;
   for (let r of e.plants) {
     let o = shown(r),
-      l = project(o.x, o.y),
+      l = plantSpot(o),
       s = cellAt(e, o.x, o.y)?.elevation ?? 0;
     l.y -= s;
     let c = plantLook(o),

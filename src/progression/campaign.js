@@ -35,7 +35,7 @@ var CHAPTERS = [
       title: 'A foothold',
       period: 'The island crossing',
       voice: 'Thora \xB7 expedition leader',
-      text: 'Around 985, twenty-five ships follow Erik the Red west from Iceland. A gale scatters the fleet, and ours is driven south to a wooded island no saga names. Twelve families wait with Skipper Astrid while we find a safe harbor. Grow the first harvest and light the way home.',
+      text: 'Around 985, twenty-five ships followed Erik the Red west from Iceland. A gale broke the fleet and drove us onto a wooded island no saga names. My husband Orm had the Sea-Stag, and nobody has seen her since. Astrid is out there in the Wayfarer with six families. Get barley in the ground, and light their way home.',
       hint: 'Build a farm near fresh water and collect 60 food. The river\u2019s low bank is the best farmland on the island, but the thaw floods it on Day 5 and takes whatever is still waiting in the farm.',
       reward: 80,
     },
@@ -43,7 +43,7 @@ var CHAPTERS = [
       title: 'Put down roots',
       period: 'The first woodland',
       voice: 'Ivar \xB7 island forester',
-      text: 'We carried a carved roof beam from our old hall across the sea. I want our children to build their own. Tend this woodland, grow new trees, and cut only what the settlement can replace.',
+      text: 'Thora carried my brother’s roof beam across the sea, half carved. It will want a hall, and a hall wants a wood that is still standing. I plant before I cut.',
       hint: 'Prepare rich soil, plant three trees, and water them. Most trees need about two wet days to mature. Collect 40 timber from a nearby sawpit.',
       reward: 120,
     },
@@ -51,7 +51,7 @@ var CHAPTERS = [
       title: 'A place to belong',
       period: 'Before the fleet returns',
       voice: 'Thora \xB7 expedition leader',
-      text: 'Astrid\u2019s sail is on the horizon. We can still return east\u2014or make a promise here. Raise homes around a trading place, where strangers can become neighbors and every family has a place.',
+      text: 'Hild has put a lamp on the river bank for her son, who rowed with Orm. Astrid’s sail is in sight, and she is keeping her distance. Homes and a trading place will tell her we mean to stay.',
       hint: 'Build three longhouses and a trading place (it is in the Build menu). A quarry near boulders or a mountain will provide the 30 stone we need.',
       reward: 160,
     },
@@ -59,7 +59,7 @@ var CHAPTERS = [
       title: 'The lost fleet returns',
       period: 'Fleet \xB7 the last wait',
       voice: 'Skipper Astrid \xB7 the Wayfarer',
-      text: 'The fleet survived, but the northern gales are coming and our water is low. I cannot hold the families at sea for long: the fleet clock shows the last day. After it, every passage I must turn back from, one family will give up and sail east. Let them see smoke from their own hearths\u2014and food enough to believe they can stay.',
+      text: 'I can hold six families at sea until the day on the fleet clock. After it I lose one every time I turn back. Let them see smoke from their own hearths, and food enough to believe in it.',
       hint: 'Stock the harbor with 250 food, 80 timber, and 40 stone. Keep three safe longhouses and three healthy mature trees. The fleet lands as soon as everything is ready, from Day 12. After the day on the fleet clock the charter gold stops, and each missed passage costs a family (two settlers), 60 gold of the landing gift and some of the arrivals\u2019 spirit.',
       reward: 350,
     },
@@ -285,13 +285,15 @@ function storyEvent(e, t, a) {
 function beginCampaign(e, difficulty = 'steady') {
   e.story.started ||
     ((e.story.started = !0),
+    // v20: the scenes of the story (progression/story.js): how many have been played.
+    (e.story.told = 0),
     // v18: the chosen difficulty sets how long the fleet can wait (steady is not written, as in older saves).
     DIFFICULTY[difficulty] && difficulty !== 'steady' && (e.story.difficulty = difficulty),
     (e.story.convoyDay = difficultyOf(e).deadline),
     storyEvent(
       e,
       'Landfall',
-      `The Wayfarer lands as soon as your harbor is ready. Astrid can hold the twelve families at sea until Day ${difficultyOf(e).deadline}; after that they begin to give up. Give them a home.`,
+      `The Wayfarer lands as soon as your harbor is ready. Astrid can hold the six families at sea until Day ${difficultyOf(e).deadline}; after that they begin to give up. Give them a home.`,
     ),
     updateCampaign(e));
 }
@@ -395,7 +397,7 @@ function completeChapter(e) {
 // Milestone 5: the campaign ends with the covenant. The record is kept in the save, the journal tells the
 // epilogue, and the player chooses to keep taking commissions or to carry the island into free build.
 var FINALE_TEXT =
-  'Fourteen ships reached Greenland; ours reached Haven. The families who waded ashore with nothing now keep a hall, a hof and a harbor of their own, and the Red Sails have learned to row past. Tonight they swear the covenant again at the Thing stone: to keep the stores full, the watch awake and the island green, for their children\u2019s children.';
+  'Fourteen ships reached Greenland, and ours reached Haven. The people who came ashore here with nothing keep a hall, a hof and a harbor, and a lamp on the river bank. Tonight they swear the covenant again at the Thing stone, with the Red Isle beside them on the bench: to keep the stores full, the watch awake and the island green, and never to let a fire on a headland go unanswered.';
 function covenantFinale(e) {
   let t = e.story;
   ((t.finale = {
@@ -508,16 +510,15 @@ function updateCampaign(e) {
       storyEvent(
         e,
         `${n.name} \xB7 Year ${n.year}`,
-        [
+        // v20: the first words of the game were cut off on a phone; the river comes first and the rest can wait.
+        n.index === 0 && n.year === 1
+          ? 'The river\u2019s low bank is the richest ground here, but on Day 5 the thaw floods it for three days.'
+          : [
           'Rain wakes the island. Fields and trees begin growing again.',
           'Warm days bring dry spells. Rivers keep the fields alive.',
           'Leaves turn and orchards yield 30% more. Store food and timber before winter.',
           'Snow settles on the island. Fields and orchards produce less; settlers burn timber for warmth.',
-        ][n.index] +
-          // v17: the first words of the game point at the river.
-          (n.index === 0 && n.year === 1
-            ? ' The river\u2019s low bank is the richest ground here, and on Day 5 the thaw will flood it for three days.'
-            : ''),
+        ][n.index],
       )));
   let o =
     !t.settled && t.chapter === 3 && a >= COMMISSION_START && campaignObjectives(e).every((l) => l.done);

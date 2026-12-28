@@ -2,6 +2,9 @@
 import * as React from 'react';
 import * as jsxRuntime from 'react/jsx-runtime';
 import { Nt, unlockSfx } from '../audio/sfx.js';
+import { adoptStory, markTold, sceneDue } from '../progression/story.js';
+import { taleDue } from '../progression/tales.js';
+import { StoryScene, faceOf } from './story-scene.js';
 const sfx = (k) => Nt[k]?.();
 /** v19.7: a great work can ask for more timber or stone than the stores hold (the great hof needs 360 stone; the
  * stores hold 300 until a storehouse is built). Say so, or the player waits for stone that cannot come. */
@@ -28,6 +31,7 @@ import { frontierActive, orderForecasts, storeCapacity, threatProtection } from 
 import { raidTarget } from '../military/battle.js';
 import { describeBackup, isNativeApp, nativePlatform, shareFile } from '../persistence/save.js';
 import {
+  nextGoal,
   CHAPTERS,
   FINALE_TEXT,
   openFreeBuild,
@@ -143,6 +147,7 @@ import {
   Icon,
   ItemVisual,
   LaunchScreen,
+  shortCount,
   Row,
   buildTime,
   buildingFlows,
@@ -194,10 +199,10 @@ const NOTICE_ACTIONS = [
   [/open Orders/, 'Open Orders', 'orders'],
   [/under Trade/, 'Open Trade', 'trade'],
   [/tap the harvest button/, 'Collect', 'collect'],
-  [/open Build/, 'Open Build', 'build'],
+  [/[oO]pen Build/, 'Open Build', 'build'],
 ];
 function noticeAction(text = '') {
-  if (!/Time paused|time paused/.test(text) && !/Open the journal/.test(text)) return null;
+  if (!/Time paused|time paused/.test(text) && !/Open the journal|Nothing is under way yet/.test(text)) return null;
   const hit = NOTICE_ACTIONS.find(([re]) => re.test(text));
   return hit ? { label: hit[1], key: hit[2] } : null;
 }
@@ -313,6 +318,8 @@ function Home() {
     ordersTold = (0, React.useRef)(null),
     ah = (0, React.useRef)({ ready: !1, built: 0, threat: -1, chapter: 0, notice: 0, report: -1 }),
     [rl, nh] = (0, React.useState)(null),
+    // v20: the scene being played: { kind: 'chapter' | 'replay', n } or { kind: 'tale', id }.
+    [scene, setScene] = (0, React.useState)(null),
     [E9, cg] = (0, React.useState)(!1),
     [ug, dg] = (0, React.useState)(''),
     [N9, fg] = (0, React.useState)(!1),
@@ -387,7 +394,7 @@ function Home() {
     js = (0, React.useRef)({ speed: b, paused: E }),
     Hs = (0, React.useRef)({ y: 0, moved: !1 }),
     Ic = (0, React.useRef)(0),
-    Cg = pg || rl !== null || de || Xe || P || p || J || z || be || ih || Y !== null || o || j !== null;
+    Cg = scene !== null || pg || rl !== null || de || Xe || P || p || J || z || be || ih || Y !== null || o || j !== null;
   js.current = { speed: b, paused: E || Cg };
   let lh = [
       o && 'build',
@@ -441,6 +448,7 @@ function Home() {
         }
         le.current = ee;
       }
+      adoptStory(t.current);
       let B = worldStats(t.current);
       r(B);
       {
@@ -485,7 +493,8 @@ function Home() {
           readyOrders(ee) > (Kt.orders ?? 0) && Nt.bell(),
           ee.story.mode === 'campaign' &&
             ee.story.chapter > Kt.chapter &&
-            (nh({ from: Kt.chapter, to: ee.story.chapter }),
+            // v20: a chapter opens with its scene (below); the card is left for commissions.
+            (ee.story.chapter > CHAPTERS.length && nh({ from: Kt.chapter, to: ee.story.chapter }),
             Nt.fanfare(),
             diaryLog('chapter', ee, String(Kt.chapter + 1))),
           ee.noticeId !== Kt.notice && ee.message.startsWith('Wildlife') && Nt.chirp()),
@@ -784,6 +793,9 @@ function Home() {
       if (ae.council)
         return un('Everything is ready except the council\u2019s decision. Open the journal to choose.');
       if (ae.chapter !== B.chapter) return un(`${B9()} begins. Time paused.`);
+      // v20: somebody has brought a matter to the council.
+      let td = !ae.danger && taleDue(S);
+      if (td) return un(`${td.title}: a matter for the council. Time paused.`);
       if (ae.full > B.full)
         return un('A building\u2019s storage is full. Time paused: tap the harvest button to collect.');
       // v19.3: full stores stop a skip once, with one notice for food spoiling and for timber or stone work stopped,
@@ -848,6 +860,13 @@ function Home() {
           )
         );
       }
+      // v20: before the fleet lands a day is worth more than that: three at a time, and the notice says how many are left
+      // (twelve of the fifteen days went by with "nothing needed you" and not a field sown).
+      if (S.story.mode === 'campaign' && !S.story.settled && S.time - B.start >= 3) {
+        let left = Math.max(0, S.story.convoyDay - Math.floor(S.time + 1e-8) - 1),
+          goal = nextGoal(S);
+        return un(`Three days on. ${left ? `The fleet can wait ${left} more day${left === 1 ? '' : 's'}` : 'The fleet cannot wait past today'}${goal ? `; next: ${goal.label.toLowerCase()}` : ''}. Time paused.`);
+      }
       if (S.time - B.start >= Ng) return un(`Skipped ${Ng} days: nothing needed you. Time paused.`);
     },
     zg = () => {
@@ -862,6 +881,10 @@ function Home() {
       }
       if (S.council) {
         (announce(t.current, 'The council is waiting for your decision. Open the journal to choose.'), ze());
+        return;
+      }
+      if (t.current.story.mode === 'campaign' && !t.current.buildings.length) {
+        (announce(t.current, 'Nothing is under way yet, so there is nothing to wait for. Open Build and raise a barley farm by the river.'), ze(), W(null));
         return;
       }
       if (S.onlyDelivery && t.current.story.chapter !== 3) {
@@ -1196,8 +1219,15 @@ function Home() {
       !['watchtower', 'palisade', 'guardhall', 'well', 'storehouse', 'chapel', 'beacon'].includes(j.id) &&
       (sr?.rate ?? 0) <= 0,
     gh = j ? `${j.id}|${j.p.x.toFixed(1)}|${j.p.y.toFixed(1)}|${w}` : '';
+  // v20: a scene waits until nothing else is open, nothing is being placed and no fight is on.
+  (0, React.useEffect)(() => {
+    if (Cg || C || nt || he.phase === 'loading' || !t.current.cells.length || t.current.frontier.battle) return;
+    let S = sceneDue(t.current),
+      B = S < 0 ? taleDue(t.current) : null;
+    S >= 0 ? setScene({ kind: 'chapter', n: S }) : B && !za && setScene({ kind: 'tale', id: B.id });
+  });
   return (0, jsxRuntime.jsxs)('main', {
-    className: `sandbox ${t.current.story.mode === 'sandbox' ? 'free-mode' : ''} ${C ? 'tool-active' : ''} ${o ? 'catalog-open' : ''} ${Ue ? 'scenic-view' : ''} ${t.current.story.mode === 'campaign' && !t.current.story.started ? 'at-title' : ''} ${E ? 'is-paused' : ''}`,
+    className: `sandbox ${scene ? 'in-scene' : ''} ${t.current.story.mode === 'sandbox' ? 'free-mode' : ''} ${C ? 'tool-active' : ''} ${o ? 'catalog-open' : ''} ${Ue ? 'scenic-view' : ''} ${t.current.story.mode === 'campaign' && !t.current.story.started ? 'at-title' : ''} ${E ? 'is-paused' : ''}`,
     children: [
       (0, jsxRuntime.jsx)('div', {
         className: 'map-viewport',
@@ -1350,7 +1380,8 @@ function Home() {
                         'strong',
                         {
                           className: eh[S.id] ? `pulse-${eh[S.id].kind}` : void 0,
-                          children: Math.floor(n.wallet[S.id]).toLocaleString(),
+                          title: Math.floor(n.wallet[S.id]).toLocaleString(),
+                          children: shortCount(n.wallet[S.id]),
                         },
                         eh[S.id]?.id ?? 0,
                       ),
@@ -1364,7 +1395,7 @@ function Home() {
                         (0, jsxRuntime.jsxs)('em', {
                           className: `resource-rate delta ${ae}`,
                           title: `${B < 0 ? 'Losing' : 'Gaining'} ${Math.abs(B).toFixed(1)} ${S.name.toLowerCase()} per island day at current rates (Trade \u2192 Daily ledger)`,
-                          children: [signed(B), '/d'],
+                          children: [Math.abs(B) >= 1000 ? `${B < 0 ? '\u2212' : '+'}${(Math.abs(B) / 1000).toFixed(1)}k` : signed(B), '/d'],
                         }),
                     ],
                   }),
@@ -1876,6 +1907,11 @@ function Home() {
               (beginCampaign(t.current, typeof S == 'string' ? S : 'steady'), diaryLog('begin', t.current), V(!1), ze(), he.save(!0));
             },
             onSupplies: () => dh(),
+            settlers: n.population,
+            hold: scene !== null || sceneDue(t.current) >= 0,
+            onReplay: (S) => {
+              (Re(!1), setScene({ kind: 'replay', n: S }));
+            },
             resume:
               !he.hasCloudSave && he.backup && !t.current.story.started && t.current.story.mode === 'campaign'
                 ? {
@@ -4334,7 +4370,7 @@ function Home() {
             .filter((Mt) => !Mt.done)
             .slice(0, 3),
           se = rl.from === 3 ? 350 : (S?.reward ?? 0),
-          ke = B.voice.startsWith('Ivar') ? 1 : B.voice.startsWith('Skipper') ? 2 : 0;
+          ke = faceOf(B.voice, rl.to);
         return (0, jsxRuntime.jsx)(Dialog, {
           open: !0,
           onOpenChange: (Mt) => {
@@ -4401,6 +4437,25 @@ function Home() {
           }),
         });
       })(),
+      scene &&
+        (0, jsxRuntime.jsx)(
+          StoryScene,
+          {
+            world: t.current,
+            scene,
+            stage: a.current,
+            tap: Nt.tap,
+            onChange: ze,
+            onDone: () => {
+              scene.kind === 'chapter' && markTold(t.current, scene.n);
+              setScene(null);
+              scene.kind === 'chapter' && scene.n === CHAPTERS.length && nh({ from: scene.n - 1, to: scene.n });
+              t.current.revision++;
+              (ze(), scene.kind !== 'replay' && he.save(!0));
+            },
+          },
+          scene.kind === 'tale' ? scene.id : `${scene.kind}${scene.n}`,
+        ),
       (0, jsxRuntime.jsx)(LaunchScreen, { ready: he.phase !== 'loading' }),
       (0, jsxRuntime.jsx)(AlertDialog, {
         open: be,

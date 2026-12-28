@@ -7,6 +7,9 @@
 // sells surplus when the stores are full (in a river market when one is on); trains the guards the raid advice
 // asks for and takes the best formation; takes option A in every council decision. A chapter it cannot finish in
 // 120 days is reported as stuck with its open goals, and the run stops there.
+import { writeFileSync } from 'node:fs';
+import { encodeStoredSave } from '../src/persistence/compression.js';
+import { serializeWorld } from '../src/persistence/save.js';
 import { cellAt, createWorld, nearby } from '../src/world/world.js';
 const cellAtW = (x, y) => cellAt(w, x, y);
 import {
@@ -34,6 +37,14 @@ const args = process.argv.slice(2);
 const MAX_DAYS = Number(args.find((a) => /^\d+$/.test(a)) ?? 1500);
 const DIFF = args.find((a) => /^(gentle|steady|hard)$/.test(a)) ?? 'steady';
 const QUIET = args.includes('--quiet');
+// --snap=<dir>: writes a loadable save at the start of every chapter named in SNAP_AT (for looking at the late game).
+const SNAP = args.find((a) => a.startsWith('--snap='))?.slice(7);
+const SNAP_AT = (process.env.SNAP_AT ?? '2,4,7,12,18,25,34,48').split(',').map(Number);
+async function snapshot(n) {
+  if (!SNAP || !SNAP_AT.includes(n)) return;
+  const packed = await encodeStoredSave(serializeWorld(w));
+  writeFileSync(`${SNAP}/ch${String(n).padStart(2, '0')}.json`, JSON.stringify([{ savedAt: 1, day: day(), chapter: n, mode: w.story.mode, packed, islandId: w.islandId }]));
+}
 
 let seed = 7;
 Math.random = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
@@ -242,6 +253,7 @@ while (day() < MAX_DAYS && w.story.chapter < CHAPTERS.length && !stuck) {
     chapter = w.story.chapter;
     enteredAt = day();
     log(`== chapter ${chapter + 1}: ${currentChapter(w).title}`);
+    await snapshot(chapter + 1);
   }
   w.autoCollect || collectGoods(w, true);
   defend();

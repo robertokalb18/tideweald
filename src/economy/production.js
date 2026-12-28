@@ -4,6 +4,7 @@ import { CHAINS, GOODS, SUPPLY_RANGE, goodsBonus, islandGoods, supplyOf } from '
 import { TIERS, houseNeeds, houseRent, houseResidents, nextNeed } from './needs.js';
 import { knows } from '../progression/lore.js';
 import { fishesRiver, riverEffect, riverMarket } from '../world/river.js';
+import { hourOf } from '../world/light.js';
 import { DEFENSE_ITEMS, moraleMultiplier, storeCapacity } from '../military/frontier.js';
 import { buildingResource, charterRate, hasLandmark, tradeMultiplier } from '../progression/campaign.js';
 import { councilEffects } from '../progression/council.js';
@@ -327,7 +328,7 @@ function worldStats(e) {
     s = e.buildings.reduce((c, u) => c + (u.kind === 'cottage' ? houseResidents(e, u) : 0), 0);
   return {
     day: Math.floor(e.time + 1e-8) + 1,
-    hour: Math.floor((e.time % 1) * 24),
+    hour: hourOf(e.time), // v20: a day begins at 06:00 (world/light.js)
     plants: e.plants.filter((c) => c.health > 0).length,
     mature: e.plants.filter((c) => c.health > 0 && c.growth > 0.7).length,
     animals: e.animals.length,

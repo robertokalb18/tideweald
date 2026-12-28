@@ -1,4 +1,5 @@
 // Recovered from the Tideweald v16.11 build. Module: render/roads-villagers
+import { clockOf } from '../world/light.js';
 import { roadPattern, shape } from './chart.js';
 import { BUILDING_SIZES, GRID_H, GRID_W, isBuilt } from '../world/catalog.js';
 import { cellAt } from '../world/world.js';
@@ -211,8 +212,8 @@ var hash = (e) => (
     ((e ^ (e >>> 16)) >>> 0) / 4294967296
   ),
   isNight = (e) => {
-    let t = ((e.time % 1) + 1) % 1;
-    return t < 0.22 || t > 0.85;
+    let t = clockOf(e.time); // v20: indoors from 21:30 to 05:00 by the island's clock (world/light.js)
+    return t < 0.21 || t > 0.895;
   };
 function spawn(e, t, a, n) {
   let r = t.id * 4 + a,

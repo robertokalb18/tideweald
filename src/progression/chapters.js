@@ -26,7 +26,7 @@ var ACTS = [
     chapter(
       'A harvest worth keeping',
       'Thora \xB7 expedition leader',
-      'The settlers are ashore at last. Astrid saved the old hall\u2019s carved beam; now we must earn the right to raise it. Food is no longer only a trade good: every family eats daily, and winter hearths consume timber. Build a granary and keep a reserve.',
+      'The families are ashore. Every mouth eats daily now, and the hearths burn timber in winter. Astrid passed red sails two days south. They did not hail her. They counted her.',
       'Great works is a tab in Build. The granary needs gold, food, timber, and stone together. It doubles every building\u2019s storage. Then keep the village supplied for three days running, with no shortage. The Red Sails will come before long: raise a guard hall (Build \u2192 Defense) and train a pair of soldiers in it.',
       280,
       // v19: and the stores must hold; v19.3: and a guard hall stands before the first raid (tests/campaign.test.js).
@@ -37,7 +37,7 @@ var ACTS = [
     chapter(
       'A watch above the harbor',
       'Thora \xB7 village council',
-      'A trader brings welcome news of the lost fleet\u2014and a warning. The Red Sail crews have begun taking cargo from isolated harbors. Lay roads, welcome the next families, and raise a watchtower so no ship arrives unseen.',
+      'Red sails at the river mouth before dawn. They take the grain first and the silver second, Astrid says. We need a tower that can see the bend, and roads that let help arrive.',
       'Complete a watchtower (Build \u2192 Defense filter), five longhouses and two farms. Paint roads near workshops for a production bonus; any road tier counts.',
       320,
       [
@@ -56,7 +56,7 @@ var ACTS = [
       // v19: the chapter's great work is a threshing floor (it was a windmill, two centuries too early).
       'Bread from the threshing floor',
       'Ivar \xB7 island forester',
-      'The first winter taught us to keep more than one source of food. Let the whole valley thresh and grind its grain in one place while orchards ripen. I have saved seeds from the crossing; plant them where our grandchildren will gather fruit.',
+      'One good threshing floor for the whole valley, and an orchard beside it. The pips are from an apple Orm was eating the morning we sailed.',
       'Complete the threshing floor; its 25% farm bonus applies across the island. Plant fruit trees on watered, fertile land.',
       380,
       [_('windmill', 1, 'Complete the threshing floor'), _('orchards', 3, 'Mature orchard plants')],
@@ -66,7 +66,7 @@ var ACTS = [
     chapter(
       'A place at the table',
       'Thora \xB7 village council',
-      'Two strangers from a storm-damaged ship ask for shelter. Some fear another mouth to feed. I ask the council to remember our own crossing. Make room for them, and train a small harbor watch to protect everyone who stays.',
+      'A girl called Runa came up the river in a skiff, with a small boy. She says they are off an old wreck. She went very still when she heard Astrid’s name. Make room for them, and train a watch.',
       'Complete a guard hall and train two guards in Army, then come through the next storm or raid. Army shows what is coming and when. Deliver goods with the journal button; each chapter starts a new delivery.',
       440,
       [
@@ -82,7 +82,7 @@ var ACTS = [
     chapter(
       'The forest covenant',
       'Ivar \xB7 island forester',
-      'The Red Sails burn their winter driftwood to patch their ships. We can build a different future: a living forest that gives timber year after year. At the Thing stone, promise to plant more kinds than we cut.',
+      'Where Runa comes from there were forty trees, and they burned them the first winter. Here is my only law: nobody cuts without planting, and never all of one kind.',
       'Keep six mature healthy trees from three species. Give both sawpits trees within five tiles.',
       480,
       [
@@ -96,7 +96,7 @@ var ACTS = [
     chapter(
       'The river does the work',
       'Ivar \xB7 island forester',
-      'A thaw swells the river. The same water that threatens the stores can turn a wheel all summer. Build with the island, and its strength becomes ours.',
+      'The river took things from me all spring. Now it can turn a wheel. Runa says that on her island they caught the rain in a sail. She would not say what colour.',
       'Watermills need fresh water within four tiles. Put two fishing docks or piers on the river as well: they fish best at high water, and worst through the ice.',
       520,
       // v18: "Clean freshwater tiles 25" became two docks working the river, a choice about the river's year.
@@ -112,7 +112,7 @@ var ACTS = [
     chapter(
       'Life beneath the surface',
       'Skipper Astrid \xB7 the Wayfarer',
-      'One of Astrid\u2019s missing boats returns with news: other crews survived farther west. Keep our bay alive, so a failed harvest need not become an empty table. Fish and fields together give the fleet a reason to reunite.',
+      'There are people alive on an island to the west, off our own fleet. They shouted a name across the water. I told Thora the wind had it. Keep the bay alive; if they come, they will come hungry.',
       'Two fishing docks need clean water. Fish and ducks survive around ponds; meadow animals need food nearby.',
       580,
       [
@@ -126,7 +126,7 @@ var ACTS = [
     chapter(
       'An open port',
       'Skipper Astrid \xB7 the Wayfarer',
-      'The Red Sail captain demands a share of our cargo. Astrid refuses. An open harbor needs a strong watch as well as honest scales. Reach 20 defense, welcome our allies, and prove that trade can prosper without tribute.',
+      'The Red Sails’ jarl wants one part in three of all we trade. His rune-stick was addressed to me. I have not told Thora why. We pay nothing. Give me a harbor, and a wall behind it.',
       'Build the harbor near water. It increases sale prices by 25%. The trade goal counts gold earned by selling goods, not charter income.',
       650,
       [
@@ -142,7 +142,7 @@ var ACTS = [
     chapter(
       'A garden within walls',
       'Ivar \xB7 island forester',
-      'Astrid returns with seeds and an Irish hermit who knows how walls hold the sun\u2019s warmth. The old world is not only a place we lost; it is knowledge we can carry forward. Give that knowledge a home before the next frost.',
+      'Astrid found a hermit on a rock: Brother Colman, who has a book, twelve hens, and a way of building walls that hold the sun. He asks for a corner, and quiet in the mornings.',
       'The walled garth increases orchard food by 50%. Grow six healthy tree species, and harvest at least 90 food every day for three days running.',
       700,
       [
@@ -157,7 +157,7 @@ var ACTS = [
     chapter(
       'The smallest workers',
       'Ivar \xB7 island forester',
-      'A child asks why the orchard has flowers but little fruit. The answer is smaller than any ship: bees and butterflies. Keep their meadows, and the island will feed those who cannot yet hold a spade.',
+      'Blossom, and no fruit: we have no bees. And Runa’s boy says a man called Orm taught him to let the butterflies go. I have not told Thora. I do not know how.',
       'Plant wildflowers, wild cherry, or hawthorn. Place pollinators close to flowers and keep the habitat watered.',
       760,
       [
@@ -172,7 +172,7 @@ var ACTS = [
       // v18: told as a shipwreck and its burst cargo, not as an oil spill to be "restored" (same goal and rules).
       'The wreck in the bay',
       'Skipper Astrid \xB7 the Wayfarer',
-      'A trader\u2019s knarr has broken on the rocks in the bay. Her casks of whale oil and pine tar have burst over the meadow where we cut turf and graze the sheep, and nothing grows on tarred ground. Clear it before the rain carries it into the river.',
+      'A trader’s knarr has broken up in the bay, and her casks of tar and whale oil have split over the grazing. She was patched with planks from the Sea-Stag. I have promised Thora the truth, once the meadow is clean.',
       'Use Locate the wreck, then Mending \u2192 Clean-up over the whole marked patch. Every fouled tile must be cleared: oil below 5% and taint below 15%.',
       820,
       [_('clean', 21, 'Fouled tiles cleared')],
@@ -182,7 +182,7 @@ var ACTS = [
     chapter(
       'A light in the storm',
       'Skipper Astrid \xB7 the Wayfarer',
-      'I hear a bell in the fog, then nothing. We cannot ask families to cross this ocean without a light to guide them. Raise the fire-tower; its blaze will be a promise that this harbor stays open in bad weather.',
+      'On the night of the gale I saw a fire on a headland, and I kept my course. That is the truth. Thora has asked me for a fire-tower, so that nobody at sea will ever wonder whether we are coming.',
       'The fire-tower reduces the storm production penalty to 10%. Prepare ten safe longhouses for the next arrivals, all of them above the river\u2019s flood line.',
       900,
       // v18: "Safe housing capacity 40" became ten homes off the flood bank (the same number, with a where).
@@ -194,7 +194,7 @@ var ACTS = [
     chapter(
       'A map of the stars',
       'Thora \xB7 village council',
-      'Our children no longer ask when we are going home. They ask what lies beyond our sea. Build a star tower and carve the star tables on rune staves, so the next crossing begins with knowledge instead of desperation.',
+      'Ninety people came ashore on the Red Isle. Orm shared out the food, and cut his own share smallest. He did not see the spring. The children here will learn the stars, so that no ship of ours is ever lost for want of reading them.',
       'The star tower earns income from teaching sky-lore and adds 4 daily charter gold. Give four longhouses a well, a trading place and a hof within six tiles.',
       980,
       // v19: a situation, not a count (tests/campaign.test.js, V19_GOALS).
@@ -205,7 +205,7 @@ var ACTS = [
     chapter(
       'Four days without rain',
       'Ivar \xB7 island forester',
-      'Four days without rain. The council\u2019s weather-lore was right, but foresight only matters if we act. Spread fresh water through the fields and woodland; show the younger settlers that preparation is stronger than fear.',
+      'Four days without rain. Carry water to the fields and the woods. Thora has not looked at the beam since Runa spoke.',
       'This chapter begins with four dry days, then rain returns. Expand fresh water to 45 tiles, keep 12 trees healthy, and get through four days with no shortage.',
       1040,
       [
@@ -220,7 +220,7 @@ var ACTS = [
     chapter(
       'Goods from every shore',
       'Skipper Astrid \xB7 the Wayfarer',
-      'Three neighboring crews offer a covenant: mutual trade and relief when one shore suffers. Fill their holds fairly. One day we may need their kindness as much as their gold.',
+      'Three crews from the gale farm to the south of us. I told them what I did, and two of them still shook my hand. They will trade, and swear help in a bad year. Fill their holds fairly.',
       'Decide the trading law in the journal; the choice lasts for the rest of the game. Then trade food, timber or stone, keeping enough for the delivery.',
       1120,
       [
@@ -234,7 +234,7 @@ var ACTS = [
     chapter(
       'The Thing of Haven',
       'Thora \xB7 village council',
-      'The old carved beam has waited beside my hearth since the crossing. Today we will lift it into a common hall. Reach 32 defense and let every craft, every crew, and every family have a voice beneath its roof.',
+      'Hild knows the jarl’s name now. Hallvard is her Halli, off the third bench. She wants Orm’s beam raised as high as it will go, over a hall big enough for her son to be ashamed under.',
       'The Thing hall speeds construction by 25%. Thirteen safe longhouses house 52 residents.',
       1200,
       [
@@ -249,7 +249,7 @@ var ACTS = [
     chapter(
       'A patchwork of habitats',
       'Ivar \xB7 island forester',
-      'The settlement spreads toward the last meadow. I ask the council to leave room for lives other than our own. A haven is not complete until the river, forest, and smallest creatures can thrive here too.',
+      'On the Red Isle they ate everything that moved. Let us try it the other way. Leave room here for the lives that are no use to us; Colman thinks they are holding up the roof.',
       'Grow ten mature tree species. Maintain six animal species with food, flowers, clean water, and enough room.',
       1280,
       [
@@ -263,7 +263,7 @@ var ACTS = [
     chapter(
       'The great storm tide',
       'Skipper Astrid \xB7 the Wayfarer',
-      'The old fishermen read a great storm tide in the sky. This time the fleet is already in our harbor. For four days, every beam, storehouse, and promise we made will be tested. Keep the light burning and prepare relief cargo.',
+      'A great storm tide is coming, and there are red ships out in it. The fire stays lit, whoever’s sail it is. I have kept my course once.',
       'Four storm days start this chapter, and in two days the storm tide pushes the river over its low bank. Collect what waits on the bank before it does: the chapter asks you to come through with nothing swept away (if something is, the next flood is another chance). Keep the fire-tower working, then deliver the relief cargo.',
       1360,
       [
@@ -279,7 +279,7 @@ var ACTS = [
     chapter(
       'The island gives back',
       'Thora \xB7 village council',
-      'Beyond the storm, a neighboring settlement has lost its stores. Once we waited for someone to come back for us. Now we are the ship on their horizon. Send what they need to begin again.',
+      'Nineteen Red Sails came up the beach alive, steering by our fire. There are sixty more on their island with nothing in the store. We are sending grain. I will not be the sail that goes by.',
       'Deliver a large mixed cargo and come through the next threat. Protected deliveries cannot accidentally be sold. Use Auto-collect while your economy works.',
       1450,
       // v19: a situation, not a count (tests/campaign.test.js, V19_GOALS).
@@ -290,7 +290,7 @@ var ACTS = [
     chapter(
       'A haven for generations',
       'Ivar \xB7 keeper of the covenant',
-      'The children gather beneath the carved beam to hear about our first crossing. Outside, 64 people call this island home. Raise a great hof, keep a 40-strength watch, and leave a living haven to those who come after us. Our voyage becomes their beginning.',
+      'Hild died on the river bank, with her lamp still burning. We will keep it for her. Raise a great hof on this shore, and leave it a place worth sailing home to.',
       'Build the great hof with all four resources, house 64 settlers, and nurture 20 trees. After the ceremony, rotating commissions bring new deliveries and rewards.',
       2e3,
       [
@@ -410,7 +410,7 @@ var SECOND_VOYAGE = [
   chapter(
     'Beyond the familiar fields',
     'Thora \xB7 the second voyage',
-    'A scout returns with a map of broad inland valleys. The refuge has survived; now it must learn how to grow without consuming its own future. Establish a second district and send a surveying party.',
+    'Una has walked over the second ridge and found a whole valley with nobody in it. We will settle it slowly, with full stores behind us and a way home.',
     'Explore the enlarged map. Districts are 24 \xD7 24 tile regions; completed buildings in different regions count.',
     240,
     [
@@ -424,7 +424,7 @@ var SECOND_VOYAGE = [
   chapter(
     'The inland road',
     'Ivar \xB7 keeper of the woods',
-    'Wagons sink into mud between the new fields and the port. Build a lasting road network before the next harvest, with places to shelter along the route.',
+    'Somebody left a mitten at the river mouth, wrapped in red wool. One mitten. He has kept the other. Meanwhile the carts are in mud to the axle: the valley needs a road.',
     'Cobblestones count toward all road goals. Eighteen longhouses must stand above the river\u2019s flood line. Fresh stone collection starts at the beginning of this chapter.',
     260,
     [
@@ -440,7 +440,7 @@ var SECOND_VOYAGE = [
   chapter(
     'Bread for two shores',
     'Thora \xB7 village council',
-    'The inland families have cleared their fields, but their first crop will be late. Keep them fed while a second mill begins turning.',
+    'The valley’s first crop will be late. Runa bakes for them, and still measures every loaf with Orm’s cord. I have told her that here she may cut them bigger.',
     'Build productive farms near water: harvest at least 120 food every day for three days running. This harvest must be collected during this chapter.',
     280,
     [
@@ -455,7 +455,7 @@ var SECOND_VOYAGE = [
   chapter(
     'The charter of the valleys',
     'Skipper Astrid \xB7 the Wayfarer',
-    'The coast and valleys agree to share their stores. It is a promise of work, not a gift of endless coin. Establish a third district and pay for its common works.',
+    'Coast and valley are afraid of the same winter. The council must settle how the grain is kept, and the valleys must have roads and works paid for in good silver.',
     'Choose how the stores are shared (journal). The gold delivery pays for roads and common works.',
     300,
     [
@@ -469,7 +469,7 @@ var SECOND_VOYAGE = [
   chapter(
     'Before the hungry season',
     'Ivar \xB7 keeper of the woods',
-    'Cold winds arrive before the last grain is dry. The council must choose stores over celebration. Build another granary and hold a winter reserve.',
+    'The geese went over early. No harvest feast this year: it goes in the loft. Thora says they can curse her at midwinter with their mouths full.',
     'Stored reserves are separate from delivered cargo. Feed the settlers after you have made the delivery.',
     320,
     [
@@ -483,7 +483,7 @@ var SECOND_VOYAGE = [
   chapter(
     'Light through the frost',
     'Thora \xB7 village council',
-    'The youngest settlers have never seen a winter without fear. Show them that preparation can outlast it. Keep morale high while gathering a new harvest within walls.',
+    'Eleven people walked to us over the ice from a boat frozen in below the bend. They are off the Red Isle. If the mothers are leaving Hallvard, his stores are empty. Light every hearth.',
     'Walled garths and fisheries diversify food production when farms slow in winter.',
     340,
     [
@@ -498,7 +498,7 @@ var SECOND_VOYAGE = [
   chapter(
     'The timber bargain',
     'Ivar \xB7 keeper of the woods',
-    'A shipbuilder offers tools in exchange for timber. Accept only what the forest can replace. Raise a third sawpit and keep a diverse canopy.',
+    'A shipbuilder offers iron saws for timber. He is building something long and narrow, in a hurry, and I know who buys those. The council must answer him.',
     'Answer the shipbuilder in the journal. Healthy mature trees must remain while you produce and deliver new timber.',
     360,
     [
@@ -513,7 +513,7 @@ var SECOND_VOYAGE = [
   chapter(
     'No hearth left cold',
     'Thora \xB7 village council',
-    'Families from the windward shore request shelter. A larger town means a larger responsibility at every dawn. Prepare homes and supplies before welcoming them.',
+    'There were nine children on the rock, and Orm told them he had eaten already. There are families without a roof on the windward shore. Bring them all in. Nobody here is ever to say those words.',
     'Ninety-six settlers must be fed through the ice, when river fishing is halved and the fields give little. Have 900 food in store while the river is frozen (winter Days 3\u201312). Steady harvests matter more than a full store: keep Auto-collect on and farms watered.',
     380,
     [
@@ -530,8 +530,8 @@ var SECOND_VOYAGE = [
   chapter(
     'Red sails return',
     'Skipper Astrid \xB7 harbor watch',
-    'The rival captain has gathered new ships. This time he wants the whole harbor. Recruit a visible watch and build the defenses that let peaceful trade continue.',
-    'Answer the Red Sail captain in the journal. Army is the shield tab; Find soldiers shows the trained garrison beside its halls.',
+    'Hallvard came himself, with eleven ships. He wants his people back, and a toll. He did not know until then whose town he had been robbing.',
+    'Answer Hallvard in the journal. Army is the shield tab; Find soldiers shows the trained garrison beside its halls.',
     400,
     [
       _('decision', 1, 'Council decision: answer to the Red Sails'),
@@ -545,7 +545,7 @@ var SECOND_VOYAGE = [
   chapter(
     'Keep the channel open',
     'Skipper Astrid \xB7 harbor watch',
-    'Merchants hesitate at the sight of hostile sails. Show them that a defended harbor is still an open harbor. Earn their trust with fresh trade and food stores.',
+    'Traders shy at red sails. Show them that a guarded harbor is an open one. Hallvard shouted one thing back as he left: who keeps the lamp?',
     'Trade earned before this chapter does not count toward this contract.',
     420,
     [
@@ -559,7 +559,7 @@ var SECOND_VOYAGE = [
   chapter(
     'The watch holds',
     'Thora \xB7 village council',
-    'A warning bell crosses the water. Let the Red Sails see a town that will neither starve nor yield. Survive two announced threats with a stronger watch.',
+    'It is not Hallvard on the water now but his captains, Skeggi and the rest, who came late and were never hungry. It makes no odds to a wall who climbs it. Hold.',
     'The Red Sail fleet strikes first, harder than any raid so far. Form a shield line, keep the watch paid and the stores full.',
     440,
     [
@@ -574,7 +574,7 @@ var SECOND_VOYAGE = [
   chapter(
     'An independent harbor',
     'Skipper Astrid \xB7 the Wayfarer',
-    'The rival captain offers a truce. We will accept peace, but not tribute. Send relief to a neighboring shore and demonstrate that strength can protect generosity.',
+    'Hallvard has offered peace. It was he who lit the fire on that headland. We are sending grain to the south shore together, my cargo in his ships.',
     'Keep three guard halls and twelve soldiers; defense buildings provide the remaining strength.',
     460,
     [
@@ -588,7 +588,7 @@ var SECOND_VOYAGE = [
   chapter(
     'A council beyond the coast',
     'Thora \xB7 council of shores',
-    'Delegates arrive from four shores. Each brings a different need, and each deserves a voice. Expand into a fourth district and give the delegates a common hall.',
+    'Delegates from four shores, and nobody would sit beside the Red Isle until Una put her cloak on the bench. Give them a second hall, and settle who may speak in it.',
     'Seat the council (journal). Plan a neighborhood: longhouses within six tiles of a well, a trading place and a hof earn more rent and count here.',
     480,
     [
@@ -604,7 +604,7 @@ var SECOND_VOYAGE = [
   chapter(
     'The river workshops',
     'Ivar \xB7 island forester',
-    'The inland river can turn more than one wheel. Its workshops will supply the coast while the forest recovers. Build a second watermill and quarry.',
+    'The inland river will turn a second wheel. Runa’s boy has begun to carve. His beasts have five toes, and I have told him that is right.',
     'Watermills require fresh water; quarries need stone nearby. Five different workshops must be producing at once, so keep their inputs supplied.',
     500,
     [
@@ -619,7 +619,7 @@ var SECOND_VOYAGE = [
   chapter(
     'An honest measure',
     'Skipper Astrid \xB7 traders\u2019 council',
-    'The council agrees on fair weights. Every trading place must earn its ground by serving families, and every shipment must leave the island able to feed itself.',
+    'Five trading places with honest weights, and people living round every one of them. It does not mend what I did. Colman says nothing does, and that I should carry something useful in the other hand.',
     'Reach 3,000 new trade gold while the harvest stays steady. Selling a lot at once lowers prices for a few days; spread sales out.',
     520,
     [
@@ -633,7 +633,7 @@ var SECOND_VOYAGE = [
   chapter(
     'The common store',
     'Thora \xB7 council of shores',
-    'The island can no longer depend on a single harvest or storehouse. Build a reserve that belongs to every district, and welcome the next generation.',
+    'The Red Isle has asked to put in to the common store, as well as take out. Salt, feathers and forty pairs of hands. It is not our store any more. Build it bigger.',
     'Population rises only when you complete the chapter. Prepare enough food production for the new daily demand.',
     540,
     [
@@ -649,7 +649,7 @@ var SECOND_VOYAGE = [
   chapter(
     'The summer of dry wells',
     'Ivar \xB7 keeper of the woods',
-    'The first dry wells are a warning. Carry water to the farms now, while the rivers still run. Keep your woodland alive through the dry season.',
+    'Three wells dry since the new moon. Bring water to the farms while the rivers still run, and settle whose water it is before somebody settles it with a spade.',
     'Settle the water rights in the journal. Fresh water irrigates nearby ground; keep a living canopy through the dry spell.',
     560,
     [
@@ -664,7 +664,7 @@ var SECOND_VOYAGE = [
   chapter(
     'The great harbor repair',
     'Skipper Astrid \xB7 the Wayfarer',
-    'A season of storms has scarred the docks. Repair the trading fleet before isolation becomes hunger. Endure two further threats and keep both lights working.',
+    'The storms have had half the quay. Hallvard mended what he could for three days without a word, and sat by his mother’s lamp at night. We all went to bed early.',
     'Natural events continue throughout the work. Granaries, lights and firewood reduce losses.',
     580,
     [
@@ -678,7 +678,7 @@ var SECOND_VOYAGE = [
   chapter(
     'The winter council',
     'Thora \xB7 village council',
-    'The council meets with no feast before it. This year, the measure of prosperity is what remains in the stores after everyone has eaten.',
+    'We count what is left when everyone has eaten. Skeggi has the key to the Red Isle’s store now, and feeds only the men who will fight for him.',
     'Choose the winter law (journal). Then complete the delivery and hold both reserves without a single short dawn.',
     600,
     [
@@ -692,8 +692,8 @@ var SECOND_VOYAGE = [
   ),
   chapter(
     'A watch for every shore',
-    'Skipper Astrid \xB7 harbor watch',
-    'The youngest guard was born here. For her, the island is not a refuge from another life; it is home. Give every district the protection its families deserve.',
+    'Una · captain of the watch',
+    'Skeggi has broken the peace, and burned two farms under red sails so that Hallvard would be blamed. Every district gets a watch of its own. Nobody on this island lights a fire and waits.',
     'Red Sails strike at the start of this chapter. Eighteen soldiers is the full watch; towers, palisades and beacons add the rest.',
     620,
     [
@@ -710,7 +710,7 @@ var SECOND_VOYAGE = [
   chapter(
     'The living commons',
     'Ivar \xB7 keeper of the covenant',
-    'The council marks the common woods: no family may claim the river or the last meadow. Keep room for creatures whose lives sustain our own.',
+    'I planted the first of these woods to keep my hands busy. It turns out that is how you make a forest. The council has made it law that no family may own the river, or the last meadow.',
     'Keep a broad canopy and several habitats. Add animals near food and clean water shortly before claiming the chapter.',
     650,
     [
@@ -725,7 +725,7 @@ var SECOND_VOYAGE = [
   chapter(
     'Letters from the next coast',
     'Skipper Astrid \xB7 the Wayfarer',
-    'A letter arrives from a settlement that once asked for our help. They now offer ships for a joint expedition. Fund the voyage with new trade, not old promises.',
+    'A letter from Greenland: fourteen ships got through, and they thought us drowned. There is land farther west, and they want ships and people who know how to begin.',
     'This chapter needs 5,000 trade gold earned after it begins, plus its own protected shipment.',
     700,
     [
@@ -740,7 +740,7 @@ var SECOND_VOYAGE = [
   chapter(
     'The long promise',
     'Thora \xB7 keeper of the charter',
-    'We cannot promise our children gentle weather. We can leave them homes, knowledge, and a council that prepares. Build a second great hof and make room for 160 people.',
+    'Una is going west. I will not leave her an island that needs me: a second hof, beds for all, and stores that will outlast me. Skeggi is calling in everything that floats.',
     'Make the last great choice in the journal. All special buildings still require all four resources.',
     750,
     [
@@ -755,8 +755,8 @@ var SECOND_VOYAGE = [
   ),
   chapter(
     'A realm worth keeping',
-    'Ivar \xB7 the next generation',
-    'The carved beam stands above a room full of children. Beyond it are five thriving districts, a living forest, and a harbor open to strangers. The next chapter belongs to them. Prove that the realm can sustain the promise.',
+    'Una · captain of the watch',
+    'Hallvard has cut down his red sail and stands in our wall, third from the left. Skeggi is behind him with all the rest. Hold them, and there will be a haven here to come home to.',
     'The last Red Sail assault comes first. Resolve two threats, fund the final common-works shipment and get through eight dawns without a shortage. Commissions follow.',
     1e3,
     [

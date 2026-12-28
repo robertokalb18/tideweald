@@ -49,6 +49,7 @@ import {
 import { haptic } from './shell.js';
 import { CATALOG, Ga, isBuilt, itemCost } from '../world/catalog.js';
 import { announce } from '../world/world.js';
+import { TitleName, TitlePicture } from './title-screen.js';
 
 function LaunchScreen({ ready: e, status: t }) {
   let [a, n] = (0, React.useState)(!0),
@@ -81,12 +82,8 @@ function LaunchScreen({ ready: e, status: t }) {
           role: 'status',
           'aria-label': 'Loading Tideweald',
           children: [
-            (0, jsxRuntime.jsx)('div', {
-              className: 'launch-mark',
-              children: (0, jsxRuntime.jsx)(Emblem, { size: 112, plate: !0 }),
-            }),
-            (0, jsxRuntime.jsx)('div', { className: 'launch-word', children: 'Tideweald' }),
-            (0, jsxRuntime.jsx)('div', { className: 'launch-tag', children: 'A Northern Covenant' }),
+            (0, jsxRuntime.jsx)(TitlePicture, {}),
+            (0, jsxRuntime.jsx)(TitleName, {}),
             (0, jsxRuntime.jsx)('div', {
               className: 'launch-status',
               children: t ?? 'Charting the island\u2026',
@@ -103,6 +100,9 @@ function reduce() {
     return !1;
   }
 }
+/** v20: a stock in the top bar: 9,480 as it is, 24,680 as 24.7k (five and six figures ran over the next icon). */
+export const shortCount = (n) =>
+  n < 1e4 ? Math.floor(n).toLocaleString() : n < 1e5 ? `${(Math.floor(n / 100) / 10).toFixed(1)}k` : `${Math.floor(n / 1000)}k`;
 var MOTION_SCALE = 0.25;
 function demolishQuote(e, t) {
   let a = e.buildings.find((s) => s.id === t);

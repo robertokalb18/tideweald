@@ -269,6 +269,9 @@ var ATLASES = {
     shore: 'shore',
     bridges: 'bridges',
     folio: 'folio',
+    // v20: the landing camp and the cast (art-source/v20)
+    camp: 'camp',
+    faces: 'faces',
   },
   L8 = 'tideweald-art-style',
   currentArtStyle = 'carta';
@@ -313,6 +316,8 @@ var ATLAS_VERSIONS = {
     folio: '180',
     villagers: '169',
     units: '169',
+    camp: '200',
+    faces: '200',
   },
   atlasUrl = (e, t = currentArtStyle) =>
     `./art/${t}/${ATLASES[e] ?? e}.webp${ATLAS_VERSIONS[e] ? `?v=${ATLAS_VERSIONS[e]}` : ''}`;

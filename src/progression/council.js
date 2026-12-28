@@ -96,7 +96,7 @@ var COUNCIL_DECISIONS = [
       chapter: 32,
       title: 'Answer to the Red Sails',
       voice: 'Skipper Astrid \xB7 harbor watch',
-      prompt: 'The Red Sail captain offers to spare us for a yearly toll. Do we pay, or build walls?',
+      prompt: 'Hallvard wants a yearly toll, and will leave the harbor in peace for it. Do we pay him, or build walls?',
       options: {
         a: {
           title: 'Raise the walls',

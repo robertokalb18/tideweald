@@ -328,6 +328,12 @@ var SaveSchema = z.object({
       .max(8)
       .optional(),
     ledgerDay: xe.optional(),
+    // v20: scenes of the story already played (progression/story.js) and village tales answered (progression/tales.js).
+    told: xe.max(100).optional(),
+    tales: z
+      .array(z.object({ id: z.string().max(40), choice: z.enum(['a', 'b']), day: xe }))
+      .max(80)
+      .optional(),
     // Milestone 5: free-build rules, and the record kept when the campaign's last chapter is done.
     rules: z.object({ threats: z.boolean(), upkeep: z.boolean() }).optional(),
     voyages: z

@@ -115,6 +115,21 @@ var cT = (0, React.forwardRef)(function (
         N.timer = setTimeout(O, z);
       };
     (0, React.useEffect)(() => () => clearTimeout(V.current.timer || void 0), []);
+    let gliding = (0, React.useRef)(0),
+      glideTo = (N) => {
+        cancelAnimationFrame(gliding.current);
+        let O = { ...v.current },
+          z = document.documentElement.dataset.reducedMotion === 'true' || matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 850,
+          U = performance.now(),
+          Y = () => {
+            let W = Math.min(1, (performance.now() - U) / z),
+              K = W * W * (3 - 2 * W);
+            for (let J of ['x', 'y', 'zoom']) v.current[J] = O[J] + (N[J] - O[J]) * K;
+            W < 1 ? (gliding.current = requestAnimationFrame(Y)) : w.current.onZoom(v.current.zoom);
+          };
+        gliding.current = requestAnimationFrame(Y);
+      };
+    (0, React.useEffect)(() => () => cancelAnimationFrame(gliding.current), []);
     let L = (N, O) => {
       let z = p.current?.getBoundingClientRect();
       if (
@@ -143,6 +158,14 @@ var cT = (0, React.forwardRef)(function (
         watch: (N) => {
           ((v.current.zoom = Math.min(1.6, Math.max(v.current.zoom, 1.25))), T(N, 0.55), w.current.onZoom(v.current.zoom));
         },
+        // v20: a scene of the story moves the map to where it is played, and back afterwards.
+        camera: () => ({ ...v.current }),
+        glide: (N, O = 0.4) => {
+          let z = Math.max(v.current.zoom, y.current.width < 760 ? 0.85 : 1),
+            U = project(N.x, N.y);
+          glideTo({ zoom: z, x: y.current.width * 0.5 - U.x * z, y: y.current.height * O - U.y * z });
+        },
+        glideBack: (N) => glideTo(N),
         reveal: R,
         zoom: E,
         hover: (N) => {

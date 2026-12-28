@@ -13,9 +13,10 @@ import {
   stockHarbor,
 } from '../progression/campaign.js';
 import { ACTS } from '../progression/chapters.js';
-import { DIFFICULTY } from '../progression/difficulty.js';
+import { TitleScreen } from './title-screen.js';
+import { faceOf } from './story-scene.js';
 import { COUNCIL_DECISIONS, choiceOf, decide, decisionForChapter } from '../progression/council.js';
-import { Character, Emblem } from './character.js';
+import { Character } from './character.js';
 import { Ad, Er, I0, I4, Md, Nr, Ql, X4, qn } from './icons.js';
 import { Dialog, DialogDescription, DialogTitle, IslandDialogContent } from './kit.js';
 import { hf } from '../world/catalog.js';
@@ -30,6 +31,9 @@ function CampaignPanel({
   onBegin: o,
   onSupplies: l,
   onLocate: s,
+  onReplay,
+  settlers,
+  hold = !1,
 }) {
   let c = t.story,
     u = currentChapter(t),
@@ -40,7 +44,6 @@ function CampaignPanel({
     g = chapterDelivery(t),
     v = c.chapter >= CHAPTERS.length,
     [M, w] = (0, React.useState)(null),
-    [diff, setDiff] = (0, React.useState)('steady'),
     y = M ?? p,
     [k, x] = (0, React.useState)(null),
     T = c.mode === 'campaign' ? decisionForChapter(c.chapter) : void 0,
@@ -55,10 +58,10 @@ function CampaignPanel({
     E = () => {
       (completeChapter(t), w(null), r(), n(!1));
     },
-    V = u.voice.startsWith('Ivar') ? 1 : u.voice.startsWith('Skipper') ? 2 : 0,
+    V = faceOf(u.voice, c.chapter),
     // v18: a chapter whose goals are met completes by itself after a moment (it used to wait for a tap on the
     // quest card, and Skip ahead refused to run until then). The last chapter and commissions stay a choice.
-    auto = c.mode === 'campaign' && c.started && m && c.chapter !== 3 && c.chapter < CHAPTERS.length - 1,
+    auto = !hold && c.mode === 'campaign' && c.started && m && c.chapter !== 3 && c.chapter < CHAPTERS.length - 1,
     latest = React.useRef(E);
   ((latest.current = E),
     React.useEffect(() => {
@@ -94,13 +97,18 @@ function CampaignPanel({
                       : `Complete & continue \xB7 +${u.reward} gold`
                     : (() => {
                         let L = nextGoal(t, d);
-                        return L
-                          ? `${L.label}${L.target > 1 ? ` \xB7 ${Math.min(L.value, L.target)}/${L.target}` : ''}`
-                          : '';
+                        return L ? L.label : '';
                       })(),
                 }),
               ],
             }),
+            // v20: the count stands by itself, so a long goal is cut short and never its number.
+            (() => {
+              let L = !m && nextGoal(t, d);
+              return L && L.target > 1
+                ? (0, jsxRuntime.jsxs)('b', { className: 'mission-count', children: [Math.min(L.value, L.target).toLocaleString(), '/', L.target.toLocaleString()] })
+                : null;
+            })(),
             m && c.chapter !== 3
               ? (0, jsxRuntime.jsx)(Er, { size: 22 })
               : (0, jsxRuntime.jsx)(qn, { size: 20 }),
@@ -199,7 +207,7 @@ function CampaignPanel({
                 (0, jsxRuntime.jsx)(Ad, { size: 16 }),
                 (0, jsxRuntime.jsx)('span', {
                   children: c.settled
-                    ? `${c.population} settlers \xB7 ${ACTS[p].title}`
+                    ? `${settlers ?? c.population} settlers \xB7 ${ACTS[p].title}`
                     : c.missed
                       ? `${fleetLanding(c.missed).settlers} of 12 still wait \xB7 next try Day ${c.convoyDay}`
                       : `First fleet \xB7 by Day ${c.convoyDay}`,
@@ -213,120 +221,7 @@ function CampaignPanel({
             }),
           ],
         }),
-      c.mode === 'campaign' &&
-        !c.started &&
-        (0, jsxRuntime.jsxs)('div', {
-          className: 'title-lockup',
-          'aria-hidden': 'true',
-          children: [
-            (0, jsxRuntime.jsx)(Emblem, { size: 84, plate: !0 }),
-            (0, jsxRuntime.jsx)('strong', { children: 'Tideweald' }),
-            (0, jsxRuntime.jsx)('span', { children: 'A Northern Covenant' }),
-          ],
-        }),
-      c.mode === 'campaign' &&
-        !c.started &&
-        (0, jsxRuntime.jsxs)('section', {
-          className: 'arrival-briefing',
-          'aria-label': 'Expedition briefing',
-          children: [
-            (0, jsxRuntime.jsx)(Character, { className: 'briefing-portrait' }),
-            (0, jsxRuntime.jsxs)('div', {
-              className: 'briefing-kicker',
-              children: [
-                (0, jsxRuntime.jsx)(Md, { size: 19 }),
-                (0, jsxRuntime.jsx)('span', { children: 'TIDEWEALD \xB7 A 48-CHAPTER VOYAGE' }),
-              ],
-            }),
-            (0, jsxRuntime.jsx)('h1', { children: 'A world worth staying for.' }),
-            (0, jsxRuntime.jsxs)('p', {
-              className: 'briefing-lead',
-              children: [
-                'A scattered fleet. A northern shore.',
-                ' ',
-                (0, jsxRuntime.jsx)('br', {}),
-                'Bring your people home.',
-              ],
-            }),
-            (0, jsxRuntime.jsx)('p', {
-              children:
-                'Inspired by the Norse crossing of 985, when twenty-five ships sailed west with Erik the Red and only fourteen arrived, your fictional fleet must build a new home. Bring the fleet in before its families give up, endure four seasons, guard the harbor, and forge a covenant across 48 chapters.',
-            }),
-            (0, jsxRuntime.jsxs)('div', {
-              className: 'briefing-forecast',
-              children: [
-                (0, jsxRuntime.jsxs)('span', {
-                  children: [
-                    (0, jsxRuntime.jsx)(Ad, { size: 18 }),
-                    (0, jsxRuntime.jsx)('b', { children: '48 chapters' }),
-                    (0, jsxRuntime.jsx)('small', { children: 'A growing story' }),
-                  ],
-                }),
-                (0, jsxRuntime.jsxs)('span', {
-                  children: [
-                    (0, jsxRuntime.jsx)(Md, { size: 18 }),
-                    (0, jsxRuntime.jsx)('b', { children: 'Four seasons' }),
-                    (0, jsxRuntime.jsx)('small', { children: 'Prepare. Protect. Thrive.' }),
-                  ],
-                }),
-                (0, jsxRuntime.jsxs)('span', {
-                  children: [
-                    (0, jsxRuntime.jsx)(Ql, { size: 18 }),
-                    (0, jsxRuntime.jsx)('b', { children: 'A lasting haven' }),
-                    (0, jsxRuntime.jsx)('small', { children: '160 settlers to welcome' }),
-                  ],
-                }),
-              ],
-            }),
-            e &&
-              (0, jsxRuntime.jsxs)('button', {
-                className: 'begin-expedition resume-island',
-                onClick: e.onResume,
-                children: [e.label, ' ', (0, jsxRuntime.jsx)(qn, { size: 18 })],
-              }),
-            // v18: how hard the expedition is, chosen before it begins (progression/difficulty.js).
-            (0, jsxRuntime.jsxs)('div', {
-              className: 'difficulty-choice',
-              role: 'radiogroup',
-              'aria-label': 'Difficulty',
-              children: [
-                Object.entries(DIFFICULTY).map(([L, N]) =>
-                  (0, jsxRuntime.jsx)(
-                    'button',
-                    {
-                      type: 'button',
-                      role: 'radio',
-                      'aria-checked': diff === L,
-                      className: diff === L ? 'is-on' : '',
-                      onClick: () => setDiff(L),
-                      children: N.name,
-                    },
-                    L,
-                  ),
-                ),
-                (0, jsxRuntime.jsx)('small', { children: DIFFICULTY[diff].text }),
-              ],
-            }),
-            (0, jsxRuntime.jsxs)('button', {
-              className: `begin-expedition ${e ? 'secondary-begin' : ''}`,
-              onClick: () => o(diff),
-              children: [
-                e ? 'Begin a new expedition' : 'Begin expedition',
-                ' ',
-                (0, jsxRuntime.jsx)(qn, { size: 18 }),
-              ],
-            }),
-            (0, jsxRuntime.jsx)('button', {
-              className: 'freebuild-link',
-              onClick: A,
-              children: 'Free build \xB7 all wonders unlocked',
-            }),
-            (0, jsxRuntime.jsx)('small', {
-              className: 'briefing-note',
-              children: 'Pause whenever you like. Fast-forward construction and the seasons.',
-            }),
-          ],
-        }),
+      c.mode === 'campaign' && !c.started && (0, jsxRuntime.jsx)(TitleScreen, { resume: e, onBegin: o, onFreeBuild: A }),
       (0, jsxRuntime.jsx)(Dialog, {
         open: a,
         onOpenChange: n,
@@ -392,7 +287,11 @@ function CampaignPanel({
                                   children: [
                                     (0, jsxRuntime.jsxs)('span', { children: ['CHAPTER ', y * 4 + N + 1] }),
                                     (0, jsxRuntime.jsx)('h3', { children: L.title }),
-                                    (0, jsxRuntime.jsx)('p', { children: L.text }),
+                                    // v20: the story is not told before its time.
+                                    (0, jsxRuntime.jsx)('p', { children: y * 4 + N <= c.chapter ? L.text : 'Not yet told.' }),
+                                    y * 4 + N <= c.chapter &&
+                                      c.told != null &&
+                                      (0, jsxRuntime.jsx)('button', { className: 'scene-again', onClick: () => onReplay(y * 4 + N), children: 'Hear it again' }),
                                     hf
                                       .filter((O) => O.unlock === y * 4 + N)
                                       .map((O) =>
@@ -423,6 +322,9 @@ function CampaignPanel({
                                 (0, jsxRuntime.jsx)('span', { children: u.voice }),
                                 (0, jsxRuntime.jsx)('h3', { children: u.title }),
                                 (0, jsxRuntime.jsx)('p', { children: u.text }),
+                                c.chapter < CHAPTERS.length &&
+                                  c.told != null &&
+                                  (0, jsxRuntime.jsx)('button', { className: 'scene-again', onClick: () => onReplay(c.chapter), children: 'Hear it again' }),
                               ],
                             }),
                             T &&
@@ -591,7 +493,7 @@ function CampaignPanel({
                               children: v
                                 ? 'The charter is fulfilled'
                                 : c.settled
-                                  ? `${c.population} settlers call Haven home`
+                                  ? `${settlers ?? c.population} settlers call Haven home`
                                   : `First passage: Day ${c.convoyDay}`,
                             }),
                             (0, jsxRuntime.jsx)('span', {

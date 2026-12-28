@@ -39,6 +39,8 @@ import { stepProgress } from '../core/step-clock.js';
 import { SITE_KINDS, exploredMap } from '../world/fog.js';
 import { riverActive, riverAmounts, riverMask } from '../world/river.js';
 import { BUILDING_SIZES, CATALOG, GRID_H, GRID_W, Ia, clamp, isBuildingItem, isBuilt } from '../world/catalog.js';
+import { lightAt } from '../world/light.js';
+import { HILD_SEAT, campFires, campThings, drawCampThing, hildStone } from './camp.js';
 import { seasonAt } from '../world/seasons.js';
 import { cellAt } from '../world/world.js';
 
@@ -534,6 +536,17 @@ function drawMilitary(e, t, a, n, r, o) {
 }
 function drawMover(e, t, a, n, r) {
   if (a.ambient) return tw11DrawAmbient(e, t, a);
+  if (a.camp) {
+    let o = project(a.x, a.y);
+    if (((o.y -= cellAt(t.world, a.x, a.y)?.elevation ?? 0), a.camp.id === 'stone')) {
+      ready(t.images.folio) && sprite(e, t.images.folio, 5, o.x, o.y, a.camp.s, 1, 1, 'folio', 0, 'none');
+      e.fillStyle = '#ffd46b';
+      e.strokeStyle = '#2b2118';
+      e.lineWidth = 0.8;
+      (e.beginPath(), e.ellipse(o.x + 9, o.y - 3, 1.7, 2.8, 0, 0, Math.PI * 2), e.fill(), e.stroke());
+    } else ready(t.images.camp) && drawCampThing(e, t.images.camp, a.camp, o.x, o.y, n);
+    return;
+  }
   a.animal
     ? (a.animal.kind !== 'fish' || !bridgeAt(t.world, a.x, a.y)) &&
       drawAnimal(e, a.animal, t.images, n, a, t.pal, t.world)
@@ -670,6 +683,9 @@ function renderIsland(e, t, a, n, r, o, l, s, c, u, d = !1, m = 0, h = {}) {
       J = P.kind === 'butterfly' || P.kind === 'bee';
     Xe(Re.x, Re.y, ANIMAL_SIZES[P.kind] ?? 16, J ? 28 : 3, { animal: P });
   }
+  // v20: the landing camp and Hild's place by the river (render/camp.js)
+  for (let P of campThings(t)) Xe(P.x, P.y, P.s, P.id === 'fire' ? 30 : 2, { camp: P });
+  hildStone(t) && Xe(HILD_SEAT.x, HILD_SEAT.y, 28, 2, { camp: { id: 'stone', ...HILD_SEAT, s: 28 } });
   for (let P of militaryActors(t, o, d)) Xe(P.x, P.y, 26, h.accessibleMarkers ? 16 : 3, { soldier: P });
   if (a.zoom > 0.16)
     for (let P of tw11Ambient(t, M.season, o, d)) Xe(P.x, P.y, P.s, P.lift + 4, { ambient: P });
@@ -835,7 +851,7 @@ function renderIsland(e, t, a, n, r, o, l, s, c, u, d = !1, m = 0, h = {}) {
   (drawFog(e, M, a.zoom),
     drawOverlays(e, M, a, o, n, r, s, c, u, m, z, d, g, h),
     e.restore(),
-    drawAtmosphere(e, M, t, a, o, n, r, d, w, h.timeScale ?? 1),
+    drawLamps(e, M, a, o, z, y, drawAtmosphere(e, M, t, a, o, n, r, d, w, h.timeScale ?? 1)),
     (t.weather === 'rain' || t.weather === 'storm' || t.weather === 'snow') &&
       (p.animating = p.animating || !d || !!o));
   let Ft = globalThis;
@@ -1294,43 +1310,6 @@ function drawOverlays(e, t, a, n, r, o, l, s, c, u, d, m, h, p) {
           e.fill());
       }
   }
-  let w = ((g.time % 1) + 1) % 1,
-    y =
-      clamp((Math.cos(w * Math.PI * 2) - 0.1) / 0.8) *
-      ((p.timeScale ?? 1) >= 50 ? 0 : (p.timeScale ?? 1) >= 10 ? 0.4 : (p.timeScale ?? 1) >= 3 ? 0.7 : 1);
-  if (y > 0.05 && a.zoom > 0.12) {
-    (e.save(), (e.globalCompositeOperation = 'lighter'));
-    for (let k of g.buildings) {
-      if (
-        !isBuilt(k) ||
-        ![
-          'cottage',
-          'market',
-          'guardhall',
-          'watchtower',
-          'tavern',
-          'chapel',
-          'bakery',
-          'smithy',
-          'harbor',
-          'lighthouse',
-          'guildhall',
-        ].includes(k.kind)
-      )
-        continue;
-      let x = project(k.x, k.y);
-      if (((x.y -= cellAt(g, k.x, k.y)?.elevation ?? 0), !d(x.x, x.y, 120))) continue;
-      let T = m ? 1 : 0.9 + 0.1 * Math.sin(n * 0.011 + k.id * 1.7),
-        C = (k.kind === 'lighthouse' ? 150 : k.kind === 'cottage' ? 46 : 64) * T,
-        R = e.createRadialGradient(x.x, x.y - 6, 2, x.x, x.y - 6, C);
-      (R.addColorStop(0, `rgba(255,196,110,${0.42 * y})`),
-        R.addColorStop(0.45, `rgba(240,150,60,${0.16 * y})`),
-        R.addColorStop(1, 'rgba(240,150,60,0)'),
-        (e.fillStyle = R),
-        e.fillRect(x.x - C, x.y - 6 - C, C * 2, C * 2));
-    }
-    e.restore();
-  }
   if (a.zoom <= 0.55)
     for (let k of [
       { x: 136, y: 78, label: 'NORTHWATCH RIDGE' },
@@ -1367,10 +1346,10 @@ function drawOverlays(e, t, a, n, r, o, l, s, c, u, d, m, h, p) {
       e.ellipse(k.x, k.y, (2.8 * TILE_W) / 1.25, (2.8 * TILE_H) / 1.25, 0, 0, Math.PI * 2),
       e.stroke(),
       e.setLineDash([]),
-      (e.font = `${13 / a.zoom}px Georgia, serif`),
+      (e.font = `italic ${14 / a.zoom}px Georgia, serif`),
       (e.textAlign = 'center'),
       (e.fillStyle = v ? '#8e2f22' : '#ffe1ad'),
-      e.fillText('RESTORATION SITE', k.x, k.y - (2.8 * TILE_H) / 1.25 - 12 / a.zoom));
+      e.fillText('Tar from the wreck', k.x, k.y - (2.8 * TILE_H) / 1.25 - 12 / a.zoom));
   }
   if (l) {
     let k = cellAt(g, l.x, l.y),
@@ -1540,18 +1519,51 @@ function drawOrnaments(e, t, a, n, r, o) {
       }
   });
 }
+// v20: what glows after dark, and how far (map px). Hearth light is added over the night, so homes stay warm
+// while the land around them turns blue.
+var LAMPS = {
+  cottage: 50, market: 66, guardhall: 74, watchtower: 60, tavern: 74, chapel: 66, bakery: 62, smithy: 74, harbor: 84,
+  lighthouse: 190, guildhall: 96, sanctuary: 96, observatory: 70, beacon: 90, bathhouse: 60, smokehouse: 56, shipyard: 64,
+  windmill: 60, watermill: 60, granary: 54, farm: 40, sawmill: 40, fishery: 44,
+};
+function drawLamps(e, t, a, n, r, o, l) {
+  if (!(l > 0.04) || a.zoom <= 0.12) return;
+  let s = t.world;
+  (e.save(),
+    e.setTransform(o),
+    e.translate(a.x, a.y),
+    e.scale(a.zoom, a.zoom),
+    (e.globalCompositeOperation = 'lighter'));
+  let c = (d, m, h, p, g = 1) => {
+    let v = e.createRadialGradient(d, m, 1, d, m, h);
+    (v.addColorStop(0, `rgba(255,176,66,${0.6 * l * g})`),
+      v.addColorStop(0.22, `rgba(250,150,44,${0.32 * l * g})`),
+      v.addColorStop(0.6, `rgba(226,112,30,${0.1 * l * g})`),
+      v.addColorStop(1, 'rgba(226,122,46,0)'),
+      (e.fillStyle = v),
+      e.save(),
+      e.translate(0, m * (1 - p)),
+      e.scale(1, p),
+      e.fillRect(d - h, m - h, h * 2, h * 2),
+      e.restore());
+  };
+  for (let d of s.buildings) {
+    let m = LAMPS[d.kind];
+    if (!m || !isBuilt(d)) continue;
+    let h = project(d.x, d.y);
+    if (((h.y -= cellAt(s, d.x, d.y)?.elevation ?? 0), !r(h.x, h.y, m + 40))) continue;
+    let p = n ? 0.92 + 0.08 * Math.sin(n * 0.009 + d.id * 1.7) : 1;
+    c(h.x, h.y - (d.kind === 'lighthouse' ? 92 : 6), m * p, 0.72);
+  }
+  for (let d of campFires(s)) {
+    let m = project(d.x, d.y);
+    r(m.x, m.y, 160) && c(m.x, m.y - 6, d.r * (n ? 0.93 + 0.07 * Math.sin(n * 0.013 + d.x) : 1), 0.68, 1.15);
+  }
+  e.restore();
+}
 function drawAtmosphere(e, t, a, n, r, o, l, s, c, u = 1) {
   if (a.weather === 'rain' || a.weather === 'storm') {
-    ((e.fillStyle =
-      a.weather === 'storm'
-        ? c
-          ? 'rgba(40,48,60,.2)'
-          : 'rgba(36,65,88,.19)'
-        : c
-          ? 'rgba(60,72,78,.06)'
-          : 'rgba(65,100,118,.07)'),
-      e.fillRect(0, 0, o, l),
-      (e.strokeStyle = c ? 'rgba(43,50,58,.4)' : 'rgba(245,253,255,.50)'),
+    (      (e.strokeStyle = c ? 'rgba(52,74,92,.34)' : 'rgba(245,253,255,.50)'),
       (e.lineWidth = 1),
       e.beginPath());
     for (let v = 0; v < (a.weather === 'storm' ? 135 : 70); v++) {
@@ -1570,19 +1582,15 @@ function drawAtmosphere(e, t, a, n, r, o, l, s, c, u = 1) {
     }
     (e.fill(), c && ((e.strokeStyle = 'rgba(43,33,24,.25)'), (e.lineWidth = 0.6), e.stroke()));
   }
-  a.weather === 'drought' && ((e.fillStyle = 'rgba(243,191,87,.09)'), e.fillRect(0, 0, o, l));
-  let d = u >= 50 ? 0 : u >= 10 ? 0.22 : u >= 3 ? 0.5 : 1,
-    m = ((a.time % 1) + 1) % 1,
-    h = Math.cos(m * Math.PI * 2),
-    p = clamp((h - 0.1) / 0.8) * d,
-    g = Math.exp(-(((h - 0.05) / 0.28) ** 2)) * d;
-  if (c)
-    (p > 0 && ((e.fillStyle = `rgba(26,32,70,${0.38 * p})`), e.fillRect(0, 0, o, l)),
-      g > 0.05 && ((e.fillStyle = `rgba(214,128,62,${0.1 * g})`), e.fillRect(0, 0, o, l)));
-  else {
-    let v = Math.max(0, h) * 0.04;
-    ((e.fillStyle = `rgba(32,66,99,${v})`), e.fillRect(0, 0, o, l));
-  }
+  // v20: the light (world/light.js), multiplied over the finished map.
+  let d = lightAt(a.time, t.season, a.weather, u >= 50 ? 0 : u >= 10 ? 0.22 : u >= 3 ? 0.6 : 1);
+  (d.r < 254 || d.g < 254 || d.b < 254) &&
+    (e.save(),
+    (e.globalCompositeOperation = 'multiply'),
+    (e.fillStyle = `rgb(${d.r},${d.g},${d.b})`),
+    e.fillRect(0, 0, o, l),
+    e.restore());
+  return d.lamps;
 }
 
 export { drawStatic, renderIsland };

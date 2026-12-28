@@ -190,7 +190,7 @@
 
 /* v18: the title card owns the screen at every size: the game's controls are hidden behind it, and on a short
    window the long paragraph is left out so "Begin expedition" is always on screen. */
-:root[data-art] body .sandbox.at-title :is(.resource-bar, .header-actions, .supply-drawer, .left-hud > :not(.arrival-briefing), .settlement-panel, .camera-controls, .bottom-dock, .world-map, .dock-footnote, .harvest-fab, .tab-bar, .mobile-mission) {
+:root[data-art] body .sandbox.at-title :is(.resource-bar, .header-actions, .supply-drawer, .left-hud > :not(.tw-title), .settlement-panel, .camera-controls, .bottom-dock, .world-map, .dock-footnote, .harvest-fab, .tab-bar, .mobile-mission) {
   display: none !important;
 }
 @media (min-width: 761px) {

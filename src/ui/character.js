@@ -1,16 +1,17 @@
 // Recovered from the Tideweald v16.11 build. Module: ui/character
 import * as jsxRuntime from 'react/jsx-runtime';
-import { spriteRect } from '../render/sprites.js';
 import { atlasUrl } from '../render/tile-cache.js';
 
+// v20: the cast has its own sheet of nine medallions, 3 x 3 (art-source/v20/faces.js), in the order of FACE.
+export const FACE = { thora: 0, ivar: 1, astrid: 2, hallvard: 3, hild: 4, una: 5, unaGrown: 6, colman: 7, runa: 8 };
 function Character({ person: e = 0, className: t = '' }) {
-  let a = spriteRect('characters', e);
+  let a = { x: (e % 3) * 384, y: Math.floor(e / 3) * 384, w: 384, h: 384, iw: 1152, ih: 1152 };
   return (0, jsxRuntime.jsx)('span', {
     'aria-hidden': 'true',
     className: `character-portrait ${t}`,
     children: (0, jsxRuntime.jsx)('span', {
       style: {
-        backgroundImage: `url('${atlasUrl('characters')}')`,
+        backgroundImage: `url('${atlasUrl('faces')}')`,
         backgroundSize: `${(a.iw / a.w) * 100}% ${(a.ih / a.h) * 100}%`,
         backgroundPosition: `${(a.x / (a.iw - a.w)) * 100}% ${(a.y / (a.ih - a.h)) * 100}%`,
       },
