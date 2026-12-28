@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ANIMAL_SIZES, DECOR_SIZE, LIFE_SIZE, PLANT_SIZE, SETTLER, TREE_SIZE } from '../src/render/scale.js';
+import { CAMP_SIZE, ANIMAL_SIZES, DECOR_SIZE, LIFE_SIZE, PLANT_SIZE, SETTLER, TREE_SIZE } from '../src/render/scale.js';
 import { plantLook } from '../src/render/sprites.js';
 import { BUILDING_SIZES, CATALOG } from '../src/world/catalog.js';
 
@@ -123,4 +123,15 @@ test('v17.2: the longhouse is the first card in the Build menu, and it costs onl
   const first = Object.values(CATALOG).find((c) => c.category === 'buildings');
   assert.equal(first.id, 'cottage');
   assert.equal(first.materials, undefined, 'so it is on offer from the first minute of chapter 1');
+});
+
+// v20: the camp sheet's cells are 320 px; the share of the cell's height each drawing fills, measured on camp-raw.png.
+const CAMP_FILL = { ship: 0.7, tent: 0.72, fire: 0.6, thora: 0.67, mender: 0.6, hild: 0.63, una: 0.56 };
+test('v20: the people of the landing camp are settlers, Una a child, and nobody could not get into a tent', () => {
+  const tall = (k) => (CAMP_SIZE[k] * CAMP_FILL[k]) / SETTLER;
+  assert.ok(tall('thora') > 0.9 && tall('thora') < 1.2, `Thora ${tall('thora')}`);
+  for (const k of ['hild', 'mender']) assert.ok(tall(k) > 0.75 && tall(k) < 1.1, `${k}, seated, ${tall(k)}`);
+  assert.ok(tall('una') > 0.55 && tall('una') < 0.8, `Una ${tall('una')}`);
+  assert.ok(tall('tent') > 1.8 && tall('tent') < 3.2, `tent ${tall('tent')}`);
+  assert.ok(tall('ship') > tall('tent'), 'the ship is the largest thing in the camp');
 });

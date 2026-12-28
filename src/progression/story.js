@@ -42,7 +42,7 @@ export function storyFacts(w) {
 const when = (test, a, b = null) => (f) => (test(f) ? a : b);
 
 // `at` is where the map looks while the scene is played (placeOf in ui/story-scene.js); `hour` is the light it is played
-// in, when that is not the island's own.
+// in, when that is not the island's own; `ships` what lies on the river meanwhile (sceneShips in render/camp.js).
 export const SCENES = [
   // Act 1. The crossing
   {
@@ -80,6 +80,7 @@ export const SCENES = [
   },
   {
     at: 'bank',
+    ships: 'wayfarer',
     hour: 19.5,
     lines: [
       ['astrid', 'Thora! I have six families on salt fish and rainwater, and a hull that weeps. Give me a day!'],
@@ -105,6 +106,7 @@ export const SCENES = [
   },
   {
     at: 'bank',
+    ships: 'fleet',
     lines: [
       ['astrid', 'Red sails again, at the river mouth, before it was light. Three ships.'],
       ['thora', 'Whose?'],
@@ -126,6 +128,7 @@ export const SCENES = [
   },
   {
     at: 'bank',
+    ships: 'skiff',
     lines: [
       [null, 'A skiff comes up the river without a sail. There is a young woman at the oars, and a small boy asleep against her knees.'],
       ['runa', 'We can work. He doesn’t eat much. We came off a wreck.'],
@@ -171,6 +174,7 @@ export const SCENES = [
   },
   {
     at: 'harbor',
+    ships: 'red',
     lines: [
       [null, 'A red-sailed ship lies off the bank at first light. One man wades ashore with no weapon and stands a rune-stick in the sand.'],
       ['astrid', 'It’s a demand. One part in three of everything that passes the harbor. To their jarl.'],
@@ -412,6 +416,7 @@ export const SCENES = [
   // Act 9. The Red Sail blockade
   {
     at: 'harbor',
+    ships: 'fleet',
     lines: [
       [null, 'He comes himself this time, with eleven ships, and lies just out of bowshot.'],
       ['hallvard', 'You have my people in there! Women, and children. I want them back, and a toll for the trouble.'],
@@ -424,6 +429,7 @@ export const SCENES = [
   },
   {
     at: 'harbor',
+    ships: 'red',
     hour: 19.4,
     lines: [
       when((f) => f.choice('redsail') === 'b',
@@ -450,6 +456,7 @@ export const SCENES = [
   },
   {
     at: 'harbor',
+    ships: 'red',
     lines: [
       [null, 'One ship, with no shields on the rail. Hallvard stands in the bow, his helmet under his arm. He is younger than anyone had thought.'],
       ['hallvard', 'No toll. No raids, while I can hold them. It’s what I have to offer. It may not be much.'],
@@ -584,6 +591,7 @@ export const SCENES = [
   },
   {
     at: 'harbor',
+    ships: 'fleet',
     lines: [
       [null, 'Red sails, from one side of the bay to the other. In front of them, alone, comes one ship with a bare mast, rowing hard.'],
       ['unaGrown', 'Hold! Hold your arrows! He’s cut it down. He’s cut down his own sail!'],
@@ -634,6 +642,7 @@ export function sceneLines(w, n) {
   return out;
 }
 export const scenePlace = (n) => (n === SCENES.length ? EPILOGUE : SCENES[n])?.at;
+export const sceneFleet = (n) => SCENES[n]?.ships ?? null;
 export const sceneHour = (n) => (n === SCENES.length ? EPILOGUE : SCENES[n])?.hour ?? null;
 
 /** Which scene is still to be played: the chapter's index, or -1. `story.told` counts the scenes already played; saves

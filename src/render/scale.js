@@ -96,3 +96,22 @@ export const LIFE_SIZE = {
   moorit: 19,
   pony: 25,
 };
+
+/** v20: the landing camp and the story's people (camp.webp). These are the size of the whole 320 px cell; the share of it
+ *  each drawing fills is CAMP_FILL in tests/scale.test.js. */
+export const CAMP_SIZE = {
+  ship: 128,
+  tent: 78,
+  fire: 50,
+  stores: 46,
+  beam: 62,
+  thora: 36,
+  mender: 33,
+  hild: 34,
+  una: 28,
+  wayfarer: 112,
+  lampStone: 28,
+};
+/** A longship on the water (norse sheet, sprite 4), in a raid or in a scene of the story; and Runa's skiff. */
+export const LONGSHIP = 100;
+export const SKIFF = 52;

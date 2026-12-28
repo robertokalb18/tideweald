@@ -5,7 +5,7 @@ import { PALETTES, cartouche, compassRose, drawSerpent, drawShip, drawWhale } fr
 import { tw11Ambient, tw11DrawAmbient, tw11DrawDecor, tw11Kraken, tw11Maelstrom } from './folio.js';
 import { villageWalkers } from './roads-villagers.js';
 import { SPRITE_BANDS } from './sprite-bands.js';
-import { ANIMAL_SIZES } from './scale.js';
+import { CAMP_SIZE, LONGSHIP, ANIMAL_SIZES } from './scale.js';
 import { plantLook, spriteCacheInfo, spriteRect } from './sprites.js';
 import { artStyle } from './tile-cache.js';
 import {
@@ -39,7 +39,7 @@ import { stepProgress } from '../core/step-clock.js';
 import { SITE_KINDS, exploredMap } from '../world/fog.js';
 import { riverActive, riverAmounts, riverMask } from '../world/river.js';
 import { BUILDING_SIZES, CATALOG, GRID_H, GRID_W, Ia, clamp, isBuildingItem, isBuilt } from '../world/catalog.js';
-import { lightAt } from '../world/light.js';
+import { lightAt, stage } from '../world/light.js';
 import { campFires, campThings, drawCampThing, hildSeat, hildStone } from './camp.js';
 import { seasonAt } from '../world/seasons.js';
 import { cellAt } from '../world/world.js';
@@ -536,6 +536,16 @@ function drawMilitary(e, t, a, n, r, o) {
 }
 function drawMover(e, t, a, n, r) {
   if (a.ambient) return tw11DrawAmbient(e, t, a);
+  if (a.stageShip) {
+    let o = project(a.x, a.y),
+      l = o.y + (n ? Math.sin(n * 0.0018 + a.x * 2) * 1.2 : 0);
+    a.stageShip.what === 'red'
+      ? ready(t.images.norse) && sprite(e, t.images.norse, 4, o.x, l, a.stageShip.s, 1, 1, 'norse')
+      : a.stageShip.what === 'skiff'
+        ? ready(t.images.folio) && sprite(e, t.images.folio, 0, o.x, l, a.stageShip.s, 1, 1, 'folio')
+        : ready(t.images.camp) && drawCampThing(e, t.images.camp, { id: 'wayfarer', spr: 10, flip: 1, s: a.stageShip.s }, o.x, o.y, n);
+    return;
+  }
   if (a.camp) {
     let o = project(a.x, a.y);
     if (((o.y -= cellAt(t.world, a.x, a.y)?.elevation ?? 0), a.camp.id === 'stone')) {
@@ -658,7 +668,7 @@ function renderIsland(e, t, a, n, r, o, l, s, c, u, d = !1, m = 0, h = {}) {
     let P = project(j.water.x, j.water.y);
     (drawRaidRoute(e, t, j, o, d, h.accessibleMarkers, a.zoom),
       z(P.x, P.y, 180) &&
-        sprite(e, l.norse, 4, P.x, P.y + (d ? 0 : Math.sin(o * 0.002) * 1.2), 100, 1, 1, 'norse'));
+        sprite(e, l.norse, 4, P.x, P.y + (d ? 0 : Math.sin(o * 0.002) * 1.2), LONGSHIP, 1, 1, 'norse'));
   }
   e.restore();
   let Ae = [],
@@ -687,8 +697,9 @@ function renderIsland(e, t, a, n, r, o, l, s, c, u, d = !1, m = 0, h = {}) {
   for (let P of campThings(t)) Xe(P.x, P.y, P.s, P.id === 'fire' ? 30 : 2, { camp: P });
   if (hildStone(t)) {
     let P = hildSeat(t);
-    Xe(P.x, P.y, 28, 2, { camp: { id: 'stone', ...P, s: 28 } });
+    Xe(P.x, P.y, CAMP_SIZE.lampStone, 2, { camp: { id: 'stone', ...P, s: CAMP_SIZE.lampStone } });
   }
+  for (let P of stage.ships) Xe(P.x, P.y, P.s, 4, { stageShip: P });
   for (let P of militaryActors(t, o, d)) Xe(P.x, P.y, 26, h.accessibleMarkers ? 16 : 3, { soldier: P });
   if (a.zoom > 0.16)
     for (let P of tw11Ambient(t, M.season, o, d)) Xe(P.x, P.y, P.s, P.lift + 4, { ambient: P });

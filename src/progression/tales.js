@@ -357,7 +357,7 @@ export const TALES = [
 const day = (w) => Math.floor(w.time + 1e-8) + 1;
 export const toldTale = (w, id) => w.story.tales?.find((t) => t.id === id);
 
-/** The tale that is waiting to be told now, or null. */
+/** The tale that is waiting to be told now, or null. Never one that the stores could give no answer to. */
 export function taleDue(w) {
   const s = w.story,
     f = w.frontier ?? {};
@@ -367,7 +367,7 @@ export function taleDue(w) {
   if (w.time - s.levelStarted < 1.5) return null;
   const last = s.tales?.at(-1)?.day;
   if (last != null ? day(w) - last < TALE_GAP : w.time - s.levelStarted < 3 && s.chapter < 5) return null;
-  return TALES.find((t) => s.chapter >= t.from && s.chapter <= (t.to ?? 1e9) && !toldTale(w, t.id) && (!t.needs || t.needs(w))) ?? null;
+  return TALES.find((t) => s.chapter >= t.from && s.chapter <= (t.to ?? 1e9) && !toldTale(w, t.id) && (!t.needs || t.needs(w)) && (!taleShort(w, t, 'a') || !taleShort(w, t, 'b'))) ?? null;
 }
 
 /** What answering a tale changes: { gold, food, timber, stone, morale, jarl }, with gold scaled to a rich purse. */

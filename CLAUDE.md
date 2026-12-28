@@ -79,4 +79,5 @@ New rules from Milestone 1:
   the time of day. `render/camp.js` saves nothing. Styles for all of it are in `public/story.css`. The art is painted by
   `art-source/v20` (`node art-source/v20/render.mjs faces camp title`, then `python3 art-source/v20/post.py`). Chapter
   changes are named in the campaign test (`V20_ADDED`, `V20_GOALS`). `tools/autoplay.mjs` must finish on all three
-  difficulties. Run `tests/browser/story.mjs` after touching the scenes or the title.
+  difficulties. Run `tests/browser/story.mjs` after touching the scenes or the title. The jarl stops at `RIVAL.most`, and
+  `makeTruce` (chapter 37 opening) is the only thing the story does to him. Sizes of the camp are in `scale.js`.

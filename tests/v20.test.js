@@ -8,8 +8,8 @@ import { COUNCIL_DECISIONS } from '../src/progression/council.js';
 import { CAST, EPILOGUE, SCENES, adoptStory, markTold, sceneDue, sceneLines } from '../src/progression/story.js';
 import { TALES, TALE_GAP, answerTale, effectText, taleDue, taleEffect, taleShort } from '../src/progression/tales.js';
 import { clockOf, hourOf, lightAt } from '../src/world/light.js';
-import { campFires, campThings, hildStone } from '../src/render/camp.js';
-import { silverDraw, tributeCost } from '../src/military/rival.js';
+import { campFires, campThings, hildStone, sceneShips } from '../src/render/camp.js';
+import { RIVAL, makeTruce, rivalFactor, silverDraw, stepRival, tributeCost } from '../src/military/rival.js';
 import { guardCapacity, stepFrontier, trainGuards, trainingBlock } from '../src/military/frontier.js';
 import { readSave, serializeWorld } from '../src/persistence/save.js';
 import { createWorld } from '../src/world/world.js';
@@ -187,6 +187,17 @@ test('the camp stands until homes replace it, and Hild’s lamp outlives her', (
   assert.deepEqual(campThings(createWorld('sandbox')), [], 'free build has no camp');
 });
 
+test('ships a scene speaks of lie on open river near the haven, apart from each other', () => {
+  const w = createWorld('campaign');
+  for (const [kind, least] of [['wayfarer', 1], ['skiff', 1], ['red', 1], ['fleet', 2]]) {
+    const ships = sceneShips(w, kind);
+    assert.ok(ships.length >= least, `${kind}: ${ships.length}`);
+    for (const s of ships) assert.ok(w.cells[Math.floor(s.y) * 384 + Math.floor(s.x)].pond, 'on water');
+    ships.forEach((a, i) => ships.slice(i + 1).forEach((b) => assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= 4.4)));
+  }
+  assert.deepEqual(sceneShips(w, null), []);
+});
+
 test('the last bed in the guard halls can be filled (17 of 18 locked chapter 44)', () => {
   const w = settled(43);
   Object.assign(w.wallet, { gold: 5000, food: 2000, timber: 900 });
@@ -211,6 +222,28 @@ test('a hoard draws a slightly bigger band, and peace costs a rich haven more', 
   w.wallet.gold = 1e6;
   assert.equal(silverDraw(w), 1.12);
   assert.equal(tributeCost(w), 40000);
+});
+
+test('the jarl’s strength has a ceiling, and the peace of chapter 36 brings it down', () => {
+  const w = settled(20);
+  w.frontier.rival = { strength: 20, peaceUntil: 0, lastMove: 1 };
+  for (let d = 0; d < 600; d++) (w.time = d), stepRival(w);
+  assert.equal(w.frontier.rival.strength, RIVAL.most);
+  const before = rivalFactor(w);
+  assert.ok(makeTruce(w));
+  assert.equal(w.frontier.rival.strength, RIVAL.truce);
+  assert.ok(rivalFactor(w) < before - 0.2, 'and raids are smaller for it');
+  assert.equal(makeTruce(w), false);
+});
+
+test('a tale that the stores could give no answer to waits', () => {
+  const w = settled(40);
+  Object.assign(w.wallet, { gold: 5000 });
+  w.story.tales = TALES.filter((t) => t.id !== 'statue').map((t) => ({ id: t.id, choice: 'a', day: 1 }));
+  w.time = 300;
+  assert.equal(taleDue(w)?.id, 'statue');
+  w.wallet.gold = 100;
+  assert.equal(taleDue(w), null);
 });
 
 test('Skip ahead can say what the chapter is waiting for', () => {

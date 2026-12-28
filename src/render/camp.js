@@ -3,7 +3,9 @@
 // nothing is saved: the tents go as homes rise, the beam waits until the Thing hall is built and takes it, the ship
 // lies on the bank until there is a harbor for her, and Hild's place by the river outlives her.
 import { HAVEN } from '../world/grid.js';
+import { CAMP_SIZE, LONGSHIP, SKIFF } from './scale.js';
 import { BUILDING_SIZES, GRID_W, isBuilt } from '../world/catalog.js';
+import { isExplored } from '../world/fog.js';
 
 export const CAMP = { SHIP: 0, TENT_RED: 1, TENT_BLUE: 2, FIRE: 3, BEAM: 4, STORES: 5, HILD: 6, MENDER: 7, THORA: 8, UNA: 9, WAYFARER: 10, DRIFT: 11 };
 const at = (dx, dy) => ({ x: HAVEN.x + dx, y: HAVEN.y + dy });
@@ -48,27 +50,60 @@ export function campThings(w) {
     list = [],
     add = (id, spr, p, s, flip = 1) => list.push({ id, spr, ...p, s, flip });
   // the ship, until a harbor launches her
-  if (!has('harbor')) add('ship', CAMP.SHIP, at(0.7, -3.7), 128);
+  if (!has('harbor')) add('ship', CAMP.SHIP, at(0.7, -3.7), CAMP_SIZE.ship);
   if (!w.story.settled) {
-    if (homes < 3) add('tent1', CAMP.TENT_RED, at(-3.6, -1.6), 78);
-    if (homes < 2) add('tent2', CAMP.TENT_BLUE, at(-3.9, 1.7), 78, -1);
-    if (homes < 1) add('tent3', CAMP.TENT_BLUE, at(-2.2, -4.6), 74);
+    if (homes < 3) add('tent1', CAMP.TENT_RED, at(-3.6, -1.6), CAMP_SIZE.tent);
+    if (homes < 2) add('tent2', CAMP.TENT_BLUE, at(-3.9, 1.7), CAMP_SIZE.tent, -1);
+    if (homes < 1) add('tent3', CAMP.TENT_BLUE, at(-2.2, -4.6), CAMP_SIZE.tent);
     if (homes < 3) {
-      add('fire', CAMP.FIRE, at(-1.4, 0.2), 50);
-      add('mender', CAMP.MENDER, at(-2.5, 0.8), 33);
-      add('thora', CAMP.THORA, at(-0.4, -0.9), 36);
-      add('una', CAMP.UNA, at(-0.9, 1.4), 28);
+      add('fire', CAMP.FIRE, at(-1.4, 0.2), CAMP_SIZE.fire);
+      add('mender', CAMP.MENDER, at(-2.5, 0.8), CAMP_SIZE.mender);
+      add('thora', CAMP.THORA, at(-0.4, -0.9), CAMP_SIZE.thora);
+      add('una', CAMP.UNA, at(-0.9, 1.4), CAMP_SIZE.una);
     }
-    add('stores', CAMP.STORES, at(-1.7, -2.2), 46);
-  } else if (ch < 8 && !has('harbor')) add('wayfarer', CAMP.WAYFARER, at(4.9, -1.9), 112);
+    add('stores', CAMP.STORES, at(-1.7, -2.2), CAMP_SIZE.stores);
+  } else if (ch < 8 && !has('harbor')) add('wayfarer', CAMP.WAYFARER, at(4.9, -1.9), CAMP_SIZE.wayfarer);
   const clear = (p) => roomAt(w, p, 0.9);
   // the beam, until the Thing hall takes it (chapter 20): carried to another spot when the ground is wanted
-  if (!has('guildhall')) add('beam', CAMP.BEAM, BEAM_SPOTS.find(clear) ?? BEAM_SPOTS[0], 62);
-  if (ch < HILD_DIES) add('hild', CAMP.HILD, hildSeat(w), 34);
+  if (!has('guildhall')) add('beam', CAMP.BEAM, BEAM_SPOTS.find(clear) ?? BEAM_SPOTS[0], CAMP_SIZE.beam);
+  if (ch < HILD_DIES) add('hild', CAMP.HILD, hildSeat(w), CAMP_SIZE.hild);
   // whatever a building has been raised on is gone
   const free = list.filter((t) => t.id === 'wayfarer' || t.id === 'hild' || clear(t));
   cache.set(w, { key, list: free });
   return free;
+}
+/** Ships for a scene of the story (`ships` in progression/story.js): on open river, the nearest first, as many as there is
+ * room for. Drawn only while the scene is played (stage.ships in world/light.js). */
+export function sceneShips(w, kind) {
+  const [what, want] = { red: ['red', 1], fleet: ['red', 6], wayfarer: ['wayfarer', 1], skiff: ['skiff', 1] }[kind] ?? [],
+    out = [];
+  if (!what || !w.cells?.length) return out;
+  const wet = (x, y) => {
+      const c = w.cells[Math.floor(y) * GRID_W + Math.floor(x)];
+      return c?.pond && !c.road;
+    },
+    room = 0.9,
+    // what stands in front of it on the screen: mountains always hide it, a crowded bank only partly
+    before = (p, o, wide, tall) => {
+      const side = Math.abs(o.x - o.y - (p.x - p.y)),
+        front = o.x + o.y - (p.x + p.y);
+      return side < wide && front > 0 && front < tall;
+    },
+    spots = [];
+  for (let y = Math.floor(HAVEN.y) - 60; y <= HAVEN.y + 60; y++)
+    for (let x = Math.floor(HAVEN.x) - 60; x <= HAVEN.x + 60; x++) {
+      const p = { x: x + 0.5, y: y + 0.5 };
+      if (!(wet(p.x, p.y) && wet(p.x + room, p.y) && wet(p.x - room, p.y) && wet(p.x, p.y + room) && wet(p.x, p.y - room))) continue;
+      if (!isExplored(w, x, y) || !roomAt(w, p, -0.2) || (w.features ?? []).some((f) => before(p, f, 5.5, 13))) continue;
+      const crowd = w.buildings.filter((b) => before(p, b, 3.4, 5.5)).length + (roomAt(w, p, 0.9) ? 0 : 1);
+      crowd < 3 && spots.push({ ...p, d: Math.hypot(p.x - HAVEN.x, p.y - HAVEN.y) + crowd * 9 });
+    }
+  spots.sort((a, b) => a.d - b.d);
+  for (const p of spots) {
+    if (out.length >= want) break;
+    if (out.every((q) => Math.hypot(q.x - p.x, q.y - p.y) >= 4.4)) out.push({ what, x: p.x, y: p.y, s: { red: LONGSHIP, wayfarer: CAMP_SIZE.wayfarer, skiff: SKIFF }[what] });
+  }
+  return out;
 }
 /** Fires and lamps of the camp, for the light after dark: [{ x, y, r (glow, px) }]. */
 export function campFires(w) {

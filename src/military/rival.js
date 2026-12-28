@@ -2,7 +2,9 @@
 // his strength scales the raids. The player can pay tribute for peace or, with Knarr building and a shipyard,
 // send longships against him. State: `frontier.rival` (saved). Deterministic, inside step(); imports nothing.
 
-export const RIVAL = { start: 20, growth: 4, every: 10, peaceDays: 20, voyage: 6 };
+// v20: `most`: his strength stops growing at 110 (raids stop growing with it at 66, and it had run on to 385, far past
+// anything longships could answer). `truce`: what is left to him when he makes peace in chapter 36.
+export const RIVAL = { start: 20, growth: 4, every: 10, peaceDays: 20, voyage: 6, most: 110, truce: 30 };
 const day = (w) => Math.floor(w.time + 1e-8) + 1;
 
 export const createRival = (w) => ({ strength: RIVAL.start, peaceUntil: 0, lastMove: day(w) });
@@ -50,7 +52,8 @@ export function stepRival(w, log) {
   if (d - r.lastMove >= RIVAL.every) {
     r.lastMove = d;
     if (r.peaceUntil > d) return;
-    r.strength += RIVAL.growth + Math.floor(d / 60);
+    if (r.strength >= RIVAL.most) return;
+    r.strength = Math.min(RIVAL.most, r.strength + RIVAL.growth + Math.floor(d / 60));
     log?.('The jarl gathers ships', `Word from the fishing grounds: the Red Sail jarl’s strength is now ${r.strength}. His raids grow harder.`);
   }
 }
@@ -88,4 +91,13 @@ export function sendLongships(w, knowsKnarr, hasShipyard, shieldwall) {
   w.frontier.rival.expedition = { back: day(w) + RIVAL.voyage, sent: s.sent, power: s.power };
   w.revision++;
   return { ok: true, reason: 'Sailed' };
+}
+/** v20: the peace of chapter 36: Hallvard keeps what ships he can at home. Called once, as chapter 37 opens; raids by
+ * his captains go on, and grow again from there. True when it changed anything. */
+export function makeTruce(w) {
+  const r = w.frontier.rival;
+  if (!r || r.strength <= RIVAL.truce) return false;
+  r.strength = RIVAL.truce;
+  r.lastMove = day(w);
+  return true;
 }

@@ -33,6 +33,7 @@ import { WORKSHOPS } from '../src/economy/workshops.js';
 import { HAVEN } from '../src/world/grid.js';
 import { riverMarket } from '../src/world/river.js';
 
+import { LORE, learnLore, loreStatus } from '../src/progression/lore.js';
 import { TALES, answerTale, taleDue, taleShort } from '../src/progression/tales.js';
 
 const args = process.argv.slice(2);
@@ -153,6 +154,7 @@ function plant(list, n, far = 6) {
 
 // ---- the policy per goal metric ----------------------------------------------------------------------------------
 let quarter = null;
+let seenRaid = -1;
 const SOLD = {};
 const quarters = [];
 const metricOf = (o) => (currentChapter(w).goals ?? []).find((g) => g.label === o.label)?.metric;
@@ -245,14 +247,18 @@ function sell(keep = 0.6) {
     if (n >= 20 && saleValue(w, g, n) > 0) { SOLD[g] = (SOLD[g] ?? 0) + saleValue(w, g, n); SOLD[g + '_n'] = (SOLD[g + '_n'] ?? 0) + n; tradeGoods(w, g, n); }
   }
 }
+const placeNear = (id, t) => !rising(id) && place(id, { at: { x: t.tx, y: t.ty }, want: 'near', tries: 260 });
 function defend() {
   const t = w.frontier.pending;
   if (t?.kind === 'raid') {
     const h = holdingPlan(w, t);
+    if (OPEN && t.id !== seenRaid) (seenRaid = t.id), console.log(`D${day()} ch ${w.story.chapter + 1} raid ${t.id}: strength ${t.strength} due ${t.dueDay}, jarl ${w.frontier.rival?.strength}, guards ${w.frontier.garrison}, plan ${JSON.stringify(h)}, best ${bestFormation(w, t)}, towers near ${w.buildings.filter((b) => ['watchtower', 'beacon'].includes(b.kind) && Math.hypot(b.x - t.tx, b.y - t.ty) <= 7).length}, gates ${w.buildings.filter((b) => b.kind === 'palisade' && Math.hypot(b.x - t.tx, b.y - t.ty) <= 5).length}, morale ${Math.round(w.frontier.morale)}, lore ${(w.story.lore ?? []).length}, silver ${Math.round(w.wallet.gold)}, last: ${w.frontier.lastReport?.title}`);
     if (h && h.guards > w.frontier.garrison) {
       if (guardCapacity(w) < h.guards && !rising('guardhall')) place('guardhall', { want: 'near' });
       trainGuards(w);
     }
+    // "No number of guards alone would hold them: add a watchtower or a palisade gate beside the stores."
+    if (!h && t.tx != null) placeNear('watchtower', t) || placeNear('palisade', t);
     const b = bestFormation(w, t) ?? h?.formation;
     if (b) w.frontier.formation = b;
   }
@@ -287,10 +293,12 @@ while (day() < MAX_DAYS && w.story.chapter < CHAPTERS.length && !stuck) {
   if (w.story.chapter === 0) ensure('farm', 1);
   if (w.story.chapter === 1) ensure('sawmill', 1);
   if (w.story.chapter === 2) (ensure('cottage', 3), ensure('market', 1), ensure('quarry', 1));
+  // crafts, once there is silver to spare: the ones the watch needs first
+  if (w.wallet.gold > 2500) for (const l of [...LORE].sort((a, b) => ['bows', 'shieldwall', 'ditch'].includes(b.id) - ['bows', 'shieldwall', 'ditch'].includes(a.id))) if (loreStatus(w, l.id).ok) { learnLore(w, l.id); break; }
   // v20: the village tales, answered as they come (the first answer, or the second when the first is too dear)
   w.story.told = w.story.chapter + 1;
   const tale = taleDue(w);
-  if (tale) (answerTale(w, tale.id, taleShort(w, tale, 'a') ? 'b' : 'a'), tales.push(`${tale.id} D${day()} ch${chapter + 1}`));
+  if (tale && answerTale(w, tale.id, taleShort(w, tale, 'a') ? 'b' : 'a')) tales.push(`${tale.id} D${day()} ch${chapter + 1}`);
   for (const o of objs) if (!o.done) act(o);
   // keep the village fed and paid
   if (w.wallet.food < 60) ensure('farm', count('farm') + 1);

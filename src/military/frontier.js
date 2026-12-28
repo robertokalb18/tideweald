@@ -280,7 +280,11 @@ function holdingAdvice(e, t) {
   let h = holdingPlan(e, t),
     have = e.frontier.garrison ?? 0,
     beds = guardCapacity(e);
-  if (!h) return 'No number of guards alone would hold them: add a watchtower or a palisade gate beside the stores.';
+  if (!h) {
+    // v20: and the craft that helps, when it is not learned yet (on Hard, chapter 44 is not held without them).
+    let craft = !knows(e, 'bows') ? 'Yew bows' : !knows(e, 'shieldwall') ? 'Shield-wall drill' : !knows(e, 'ditch') ? 'Ditch and bank' : '';
+    return `No number of guards alone would hold them: add a watchtower or a palisade gate beside the stores${craft ? `, and learn ${craft} (Trade \u2192 Lore)` : ''}.`;
+  }
   if (h.guards === 0) return 'Your towers and gates can hold them without guards (the forecast).';
   if (h.guards <= have) {
     // v19.6: with enough guards, name the formation that does best with all of them, and why.

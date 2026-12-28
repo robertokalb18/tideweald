@@ -32,9 +32,9 @@ const WEATHER = {
   drought: [255, 244, 214],
 };
 
-/** The hour a scene of the story is played at (ui/story-scene.js), or null for the island's own clock. Drawing only: the
- * world's time does not move. */
-export const stage = { hour: null };
+/** What a scene of the story asks of the drawing (ui/story-scene.js): the hour it is played at, or null for the island's
+ * own clock, and the ships that lie on the river for it. The world itself does not change. */
+export const stage = { hour: null, ships: [] };
 
 /** The light at a moment: a colour to multiply the map by and how brightly the hearths show (0 to 1).
  * `calm` (0 to 1) fades the night out at high speeds, where a day passes in a few seconds and would flicker. */

@@ -28,6 +28,7 @@ import { announce, cellAt, nearby } from '../world/world.js';
 import { isExplored } from '../world/fog.js';
 import { knows } from './lore.js';
 import { DIFFICULTY, difficultyOf } from './difficulty.js';
+import { makeTruce } from '../military/rival.js';
 import { RIVER, WATERSIDE, fishesRiver, levelOnDay, onFloodplain, riverForecast, riverLevel } from '../world/river.js';
 
 var CHAPTERS = [
@@ -358,6 +359,10 @@ function enterChapter(e) {
         `${a.title} gathers`,
         'Scouts report the rivals\u2019 full fleet. It will strike as the next threat. Muster the watch and form a shield line.',
       )),
+    // v20: the peace of chapter 36 shows on the water.
+    t.chapter === 36 &&
+      makeTruce(e) &&
+      storyEvent(e, 'Hallvard keeps his ships at home', `The jarl\u2019s strength falls to ${e.frontier.rival.strength}. His captains still raid, but in smaller bands for a time.`),
     // v18: the great storm tide (chapter 22) pushes the river over its low bank two days after it begins.
     t.chapter === 21 &&
       (() => {

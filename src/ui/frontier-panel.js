@@ -162,7 +162,10 @@ function jarlSection(e, t, a) {
   return (0, jsxRuntime.jsxs)('section', {
     className: 'jarl-panel',
     children: [
-      (0, jsxRuntime.jsx)('h3', { children: 'The Red Sail jarl' }),
+      (0, jsxRuntime.jsx)('h3', {
+        // v20: the story gives him a name in chapter 33, and another man his ships in chapter 44.
+        children: e.story.mode === 'campaign' && e.story.chapter >= 43 ? 'Skeggi, who broke the peace' : e.story.mode === 'campaign' && e.story.chapter >= 32 ? 'Hallvard Red-Sail' : 'The Red Sail jarl',
+      }),
       (0, jsxRuntime.jsx)('p', {
         children: [
           `Strength ${n.strength}: his raids are ${Math.round(Math.max(0.85, Math.min(1.3, 0.85 + n.strength / 200)) * 100)}% as hard as an ordinary band. `,

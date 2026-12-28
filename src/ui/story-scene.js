@@ -3,7 +3,7 @@
 // (progression/tales.js) use the same stage. Time stands still while anyone is talking (home.js pauses for it).
 import * as React from 'react';
 import * as jsxRuntime from 'react/jsx-runtime';
-import { CAST, SCENES, faceAt, sceneHour, scenePlace, sceneLines } from '../progression/story.js';
+import { CAST, SCENES, faceAt, sceneFleet, sceneHour, scenePlace, sceneLines } from '../progression/story.js';
 import { TALES, answerTale, effectText, taleEffect, taleShort } from '../progression/tales.js';
 import { ACTS } from '../progression/chapters.js';
 import { CHAPTERS, campaignObjectives } from '../progression/campaign.js';
@@ -11,7 +11,7 @@ import { choiceOf, decide, decisionForChapter } from '../progression/council.js'
 import { hf, isBuilt } from '../world/catalog.js';
 import { HAVEN } from '../world/grid.js';
 import { clockOf, stage as light } from '../world/light.js';
-import { campThings, hildSeat } from '../render/camp.js';
+import { campThings, hildSeat, sceneShips } from '../render/camp.js';
 import { Character } from './character.js';
 import { Er, qn } from './icons.js';
 
@@ -87,7 +87,10 @@ export function StoryScene({ world: w, scene, stage, onChange, onDone, tap }) {
     };
   React.useEffect(() => {
     const cam = stage?.camera?.();
-    stage?.glide?.(placeOf(w, tale ? tale.at : scenePlace(scene.n)));
+    // ships that come into a scene lie on the river while it is played, and the map looks at the nearest of them
+    const ships = tale ? [] : sceneShips(w, sceneFleet(scene.n));
+    light.ships = ships;
+    stage?.glide?.(ships[0] ?? placeOf(w, tale ? tale.at : scenePlace(scene.n)));
     // the light goes over to the scene's hour in a second or so, and back at once when it ends
     const hour = tale ? (tale.hour ?? null) : sceneHour(scene.n);
     let frame = 0;
@@ -105,6 +108,7 @@ export function StoryScene({ world: w, scene, stage, onChange, onDone, tap }) {
     return () => {
       cancelAnimationFrame(frame);
       light.hour = null;
+      light.ships = [];
       cam && stage?.glideBack?.(cam);
     };
   }, []);
