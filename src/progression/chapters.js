@@ -113,12 +113,14 @@ var ACTS = [
       'Life beneath the surface',
       'Skipper Astrid \xB7 the Wayfarer',
       'There are people alive on an island to the west, off our own fleet. They shouted a name across the water. I told Thora the wind had it. Keep the bay alive; if they come, they will come hungry.',
-      'Two fishing docks need clean water. Fish and ducks survive around ponds; meadow animals need food nearby.',
+      'Two fishing docks need clean water. Fish and ducks live around ponds; meadow animals need food nearby. Then keep 320 food in store, after the delivery, for whoever comes in.',
       580,
       [
         _('fishery', 2, 'Completed fishing docks'),
         _('animals', 5, 'Healthy animals'),
         _('animalSpecies', 2, 'Healthy animal species'),
+        // v20: the chapter closed the moment it opened (the docks are chapter 10's); it now lays food by for hungry guests.
+        _('foodReserve', 320, 'Food kept in reserve'),
       ],
       { food: 220, timber: 90 },
       8,
@@ -158,12 +160,14 @@ var ACTS = [
       'The smallest workers',
       'Ivar \xB7 island forester',
       'Blossom, and no fruit: we have no bees. And Runa’s boy says a man called Orm taught him to let the butterflies go. I have not told Thora. I do not know how.',
-      'Plant wildflowers, wild cherry, or hawthorn. Place pollinators close to flowers and keep the habitat watered.',
+      'Plant wildflowers, wild cherry or hawthorn, and set bees or butterflies close to them. Bring the orchard to six trees while the blossom lasts; keep it all watered.',
       760,
       [
         _('flowers', 8, 'Mature flowering plants'),
         _('pollinators', 4, 'Healthy bees or butterflies'),
         _('animalSpecies', 4, 'Healthy animal species'),
+        // v20: this one too closed as it opened; the bees now have an orchard to work in.
+        _('orchards', 6, 'Mature orchard plants'),
       ],
       { food: 260, timber: 100 },
       9,
@@ -235,7 +239,7 @@ var ACTS = [
       'The Thing of Haven',
       'Thora \xB7 village council',
       'Hild knows the jarl’s name now. Hallvard is her Halli, off the third bench. She wants Orm’s beam raised as high as it will go, over a hall big enough for her son to be ashamed under.',
-      'The Thing hall speeds construction by 25%. Thirteen safe longhouses house 52 residents.',
+      'The Thing hall speeds construction by 25%. Thirteen safe longhouses house 52 residents. It takes a great deal of stone and timber: a second quarry and sawpit soon pay for themselves.',
       1200,
       [
         _('defense', 32, 'Settlement defense'),
@@ -291,7 +295,7 @@ var ACTS = [
       'A haven for generations',
       'Ivar \xB7 keeper of the covenant',
       'Hild died on the river bank, with her lamp still burning. We will keep it for her. Raise a great hof on this shore, and leave it a place worth sailing home to.',
-      'Build the great hof with all four resources, house 64 settlers, and nurture 20 trees. After the ceremony, rotating commissions bring new deliveries and rewards.',
+      'Build the great hof with all four resources, house 64 settlers, and nurture 20 trees. If a store fills slowly, add another workshop for it first. After the ceremony, rotating commissions bring new deliveries and rewards.',
       2e3,
       [
         _('defense', 40, 'Settlement defense'),
@@ -514,11 +518,12 @@ var SECOND_VOYAGE = [
     'No hearth left cold',
     'Thora \xB7 village council',
     'There were nine children on the rock, and Orm told them he had eaten already. There are families without a roof on the windward shore. Bring them all in. Nobody here is ever to say those words.',
-    'Ninety-six settlers must be fed through the ice, when river fishing is halved and the fields give little. Have 900 food in store while the river is frozen (winter Days 3\u201312). Steady harvests matter more than a full store: keep Auto-collect on and farms watered.',
+    'Ninety-six settlers must be fed through the ice, when river fishing is halved and the fields give little. Lay up 1,200 food against it. Steady harvests matter more than a full store: keep Auto-collect on and farms watered.',
     380,
     [
-      // v18: "Safe housing capacity 96" became a winter larder.
-      _('iceStores', 900, 'Food in store while the river is frozen'),
+      // v18: "Safe housing capacity 96" became a winter larder. v20: it no longer waits for the next ice, which
+      // could be forty days off (tools/autoplay.mjs).
+      _('foodReserve', 1200, 'Food in store against the ice'),
       _('steadyFood', 160, 'Food harvested each day, 3 days running'),
       _('timberReserve', 240, 'Firewood kept in reserve'),
       _('calmDays', 5, 'Days without a shortage'),

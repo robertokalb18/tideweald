@@ -162,6 +162,27 @@ function goalWithinReach(e) {
   }
   return null;
 }
+/** v20: what holds the chapter up: the building goal (or the delivery) that lacks most, the store it lacks and how many
+ * days that takes at `rates` (a day's change per store). Skip ahead says it when twelve days have passed for nothing. */
+function goalBottleneck(e, rates) {
+  if (e.story.mode !== 'campaign' || !rates) return null;
+  let worst = null,
+    ask = (name, need) => {
+      for (let [r, n] of Object.entries(need)) {
+        let missing = Math.ceil(n - (e.wallet[r] ?? 0));
+        if (missing <= 0) continue;
+        let days = rates[r] > 0.05 ? Math.ceil(missing / rates[r]) : 999;
+        if (!worst || days > worst.days) worst = { name, resource: r, missing, days, rate: rates[r] ?? 0 };
+      }
+    };
+  for (let g of currentChapter(e)?.goals ?? []) {
+    let item = CATALOG[g.metric];
+    if (!item?.cost || e.buildings.filter((b) => b.kind === g.metric).length >= g.target) continue;
+    ask(`the ${item.name.toLowerCase()}`, { gold: item.cost, ...item.materials });
+  }
+  worst || ask('the delivery', Object.fromEntries(Object.entries(chapterDelivery(e)).map(([r, n]) => [r, n - (e.story.reserves[r] ?? 0)])));
+  return worst;
+}
 /** v19.4: raiders sighted or ashore. */
 const raidNear = (e) => e.frontier?.pending?.kind === 'raid' || !!e.frontier?.battle;
 /** v19.4: the goal the quest card shows: the first unfinished one, except that with raiders on the way an unfinished
@@ -666,7 +687,7 @@ function cancelConstruction(e, t) {
   );
 }
 
-export { CHAPTERS, FLEET_DEADLINE, deliveryReady, goalWithinReach, nextGoal, harvestWouldFinish, FLEET_DELIVERY, charterLapsed, fleetLanding, enterChapter, beginCampaign, buildingResource, campaignObjectives, cancelConstruction, chapterDelivery, charterRate, completeChapter, constructionRate, continueFreebuild, currentChapter, hasLandmark, placementPreview, stockHarbor, tradeMultiplier, updateCampaign,
+export { CHAPTERS, FLEET_DEADLINE, deliveryReady, goalBottleneck, goalWithinReach, nextGoal, harvestWouldFinish, FLEET_DELIVERY, charterLapsed, fleetLanding, enterChapter, beginCampaign, buildingResource, campaignObjectives, cancelConstruction, chapterDelivery, charterRate, completeChapter, constructionRate, continueFreebuild, currentChapter, hasLandmark, placementPreview, stockHarbor, tradeMultiplier, updateCampaign,
   FINALE_TEXT,
   covenantFinale,
   openFreeBuild,

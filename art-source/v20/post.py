@@ -16,7 +16,7 @@ def grain(im, amount):
 
 
 camp = Image.open(HERE / 'camp-raw.png').convert('RGBA')
-faces = Image.open(HERE / 'faces-raw.png').convert('RGBA').resize((1152, 1152), Image.LANCZOS)
+faces = Image.open(HERE / 'faces-raw.png').convert('RGBA').resize((1152, 1536), Image.LANCZOS)
 for look in ('carta', 'classic'):
     c = grain(camp, 0.05 if look == 'carta' else 0.03)
     if look == 'carta':  # as the folio sheet: a little toward the paper, and the dark tones hatched

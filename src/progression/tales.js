@@ -5,7 +5,8 @@
 // A tale is a choice of the player's, like a council decision: telling one changes the world outside step(), and only
 // `story.tales` ([{ id, choice, day }]) is saved. Nothing is random and nothing is hidden: the effect is on the button.
 //
-//   from   first chapter (counted from 0) it may come in; needs(w) anything else it waits for
+//   from   first chapter (counted from 0) it may come in, `to` the last (Hild dies, Una grows up); needs(w) anything else
+//   hour   the light it is told in, when that is not the island's own
 //   a, b   { say: the button, then: [who, line] or several, do: { gold, food, timber, stone, morale, jarl } }
 //          purse: this share of the haven's gold, when that is more than the gold in `do` (rich havens are asked for more)
 
@@ -16,7 +17,9 @@ export const TALES = [
     id: 'lamp',
     title: 'Oil for a lamp',
     from: 4,
+    to: 22,
     at: 'bank',
+    hour: 20.4,
     lines: [
       ['hild', 'The lamp wants oil. It’s only a small lamp.'],
       ['ivar', 'It’s only a small store. That’s food, Hild. We are eating that.'],
@@ -29,13 +32,14 @@ export const TALES = [
     id: 'pup',
     title: 'A visitor on the bank',
     from: 4,
+    to: 30,
     at: 'bank',
     lines: [
-      ['una', 'There’s a seal pup on the bank and it’s by itself and it bit me and its name is Egil.'],
+      ['una', 'There’s a seal pup on the bank and it’s by itself and it bit me and its name is Egil.', 'glad'],
       ['ivar', 'That’s a good skin.'],
       ['una', 'HIS NAME IS EGIL.'],
     ],
-    a: { say: 'Put Egil back in the water', do: { food: 30, morale: 2 }, then: ['una', 'He came back! He brought his whole family. There’s fish jumping everywhere to get away from them.'] },
+    a: { say: 'Put Egil back in the water', do: { food: 30, morale: 2 }, then: ['una', 'He came back! He brought his whole family. There’s fish jumping everywhere to get away from them.', 'glad'] },
     b: { say: 'It’s a good skin', do: { gold: 45, morale: -3 }, then: ['ivar', 'She hasn’t spoken to me for a week. It’s been very quiet. I don’t like it.'] },
   },
   {
@@ -55,19 +59,21 @@ export const TALES = [
     id: 'wedding',
     title: 'The first wedding',
     from: 6,
+    to: 30,
     at: 'hall',
     lines: [
-      ['una', 'Sigrid off the Wayfarer’s going to marry the boy with the ears.'],
+      ['una', 'Sigrid off the Wayfarer’s going to marry the boy with the ears.', 'glad'],
       ['thora', 'All boys have ears, Una.'],
-      ['una', 'You’ll see.'],
+      ['una', 'You’ll see.', 'glad'],
     ],
-    a: { say: 'Feast the whole haven', do: { food: -90, gold: -60, morale: 8 }, then: ['una', 'Told you. When he danced you could feel the wind off them.'] },
+    a: { say: 'Feast the whole haven', do: { food: -90, gold: -60, morale: 8 }, then: ['una', 'Told you. When he danced you could feel the wind off them.', 'glad'] },
     b: { say: 'A quiet blessing', do: { morale: 2 }, then: ['thora', 'We’ll feast them double when their first child is walking. Somebody remember that I said so.'] },
   },
   {
     id: 'crusts',
     title: 'Bread under a bed',
     from: 8,
+    to: 24,
     at: 'camp',
     lines: [
       ['ivar', 'I know where the bread’s been going. Runa has a month of crusts under her bed. The boy has more in his boots.'],
@@ -94,6 +100,7 @@ export const TALES = [
     id: 'boy',
     title: 'One in the reeds',
     from: 9,
+    to: 32,
     needs: (w) => (w.frontier?.raidsRepelled ?? 0) > 0,
     at: 'bank',
     lines: [
@@ -133,7 +140,7 @@ export const TALES = [
   {
     id: 'whale',
     title: 'A whale on the bar',
-    from: 13,
+    from: 16,
     at: 'harbor',
     lines: [
       ['astrid', 'There’s a whale aground on the bar. More meat than we could eat by midwinter.'],
@@ -159,14 +166,15 @@ export const TALES = [
   {
     id: 'names',
     title: 'Ninety names',
-    from: 16,
+    from: 20,
     at: 'hall',
+    hour: 19,
     lines: [
       ['ivar', 'I mean to cut a stone for the ones we lost in the gale. Ours, off our own ships.'],
       ['runa', 'There were ninety on the Red Isle. Nobody has cut them a stone.'],
       ['ivar', 'Some of those are still alive. Some of them have tried to kill me.'],
     ],
-    a: { say: 'Cut every name', do: { stone: -80, gold: -60, morale: 6 }, then: ['ivar', 'It took me until the snow. Hallvard son of Hild is between Halfdan and Helga. I got his mother to check it.'] },
+    a: { say: 'Cut every name', do: { stone: -80, gold: -60, morale: 6 }, then: ['ivar', 'It took me until the snow. Hallvard son of Hild is between Halfdan and Helga. I’ve cut him the way his mother had it.'] },
     b: { say: 'Only our own dead', do: { stone: -25, morale: 2 }, then: ['runa', 'It’s a good stone. There’s room at the bottom, if you ever want it.'] },
   },
   {
@@ -213,6 +221,7 @@ export const TALES = [
     title: 'Asleep on watch',
     from: 21,
     at: 'light',
+    hour: 22,
     lines: [
       ['astrid', 'I found one of the watch asleep under the tower. With the fire half down.'],
       ['una', 'It’s Bersi. His baby doesn’t sleep. You can hear it from the river.'],
@@ -225,13 +234,14 @@ export const TALES = [
     id: 'bear',
     title: 'A white bear, nearly tame',
     from: 24,
+    to: 35,
     at: 'harbor',
     lines: [
       ['astrid', 'There’s a man at the quay with a white bear. He says kings give a ship for one.'],
       ['thora', 'What does it do?'],
       ['astrid', 'At the moment it’s eating his hat.'],
     ],
-    a: { say: 'We are having the bear', do: { gold: -400, morale: 9 }, purse: 0.08, then: ['una', 'We gave him to a king who wanted one, in the end. The king’s written. He says thank you, and is it supposed to do that.'] },
+    a: { say: 'We are having the bear', do: { gold: -400, morale: 9 }, purse: 0.08, then: ['una', 'We gave him to a king who wanted one, in the end. The king’s written. He says thank you, and is it supposed to do that.', 'glad'] },
     b: { say: 'We are not having the bear', do: { morale: 1 }, then: ['astrid', 'He’s gone off south with it. He looked worried. The bear didn’t.'] },
   },
   {
@@ -267,7 +277,7 @@ export const TALES = [
     from: 30,
     at: 'hall',
     lines: [
-      ['una', 'The Red Isle women have made supper for everybody. To say thank you.'],
+      ['una', 'The Red Isle women have made supper for everybody. To say thank you.', 'glad'],
       ['ivar', 'What’s in it?'],
       ['una', 'Limpets. And… rope?'],
       ['runa', 'It’s seaweed. It is meant to be like that.'],
@@ -280,6 +290,7 @@ export const TALES = [
     title: 'A light on the point',
     from: 32,
     at: 'light',
+    hour: 21.5,
     lines: [
       ['astrid', 'Somebody is signalling from the point at night. I waited up. It’s one of the Red Isle women.'],
       ['runa', 'Her husband rows for Hallvard. She lifts the lantern once for each of the children. So he can count them.'],
@@ -356,7 +367,7 @@ export function taleDue(w) {
   if (w.time - s.levelStarted < 1.5) return null;
   const last = s.tales?.at(-1)?.day;
   if (last != null ? day(w) - last < TALE_GAP : w.time - s.levelStarted < 3 && s.chapter < 5) return null;
-  return TALES.find((t) => s.chapter >= t.from && !toldTale(w, t.id) && (!t.needs || t.needs(w))) ?? null;
+  return TALES.find((t) => s.chapter >= t.from && s.chapter <= (t.to ?? 1e9) && !toldTale(w, t.id) && (!t.needs || t.needs(w))) ?? null;
 }
 
 /** What answering a tale changes: { gold, food, timber, stone, morale, jarl }, with gold scaled to a rich purse. */
@@ -398,6 +409,6 @@ export function answerTale(w, id, choice) {
   w.story.events.length > 60 && w.story.events.shift();
   w.revision++;
   const then = tale[choice].then;
-  return (Array.isArray(then[0]) ? then : [then]).map(([who, text]) => ({ who, text }));
+  return (Array.isArray(then[0]) ? then : [then]).map(([who, text, mood]) => ({ who, text, mood }));
 }
 const cap = (s) => s[0].toUpperCase() + s.slice(1);

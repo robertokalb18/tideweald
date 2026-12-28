@@ -12,7 +12,12 @@ export const createRival = (w) => ({ strength: RIVAL.start, peaceUntil: 0, lastM
 export const rivalFactor = (w) =>
   w.frontier.rival ? Math.max(0.85, Math.min(1.4, 0.8 + w.frontier.rival.strength / 110)) : 1;
 export const atPeace = (w) => !!w.frontier.rival && w.frontier.rival.peaceUntil > day(w);
-export const tributeCost = (w) => Math.round(120 + (w.frontier.rival?.strength ?? 0) * 4);
+// v20: a jarl can count. A haven with a great deal of silver is asked for more of it.
+export const tributeCost = (w) => Math.round(Math.max(120 + (w.frontier.rival?.strength ?? 0) * 4, w.wallet.gold * 0.04));
+/** v20: silver draws oars: from 10,000 gold a raid grows with the hoard, by an eighth at most (at 34,000; a quarter
+ * was more than eighteen guards could hold in chapter 44). The warning
+ * says so, and spending it, on works or on peace, is the answer. (Gold had no use after the middle of the story.) */
+export const silverDraw = (w) => (w.story?.mode === 'campaign' ? 1 + Math.min(0.12, Math.max(0, w.wallet.gold - 1e4) / 2e5) : 1);
 
 /** Inside step(), once threats are on: the jarl wakes after the second threat and moves every ten days. */
 export function stepRival(w, log) {

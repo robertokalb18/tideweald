@@ -45,9 +45,18 @@ const V18_ADDED = {
 const V19_3_ADDED = {
   5: ['guardhall', 1, 'Build a guard hall'],
 };
+// v20: two chapters closed the moment they opened, because earlier ones had already met every goal; each gained one
+// more. And chapter 32 no longer waits for the river to freeze again (up to forty days): the larder is what counts.
+const V20_ADDED = {
+  11: ['foodReserve', 320, 'Food kept in reserve'],
+  14: ['orchards', 6, 'Mature orchard plants'],
+};
+const V20_GOALS = {
+  32: [['iceStores', 900], ['foodReserve', 1200]],
+};
 const withV18Goals = (chapters) =>
   chapters.map((c, i) => {
-    for (const added of [V18_ADDED, V19_3_ADDED])
+    for (const added of [V18_ADDED, V19_3_ADDED, V20_ADDED])
       if (added[i + 1]) {
         const [metric, target, label] = added[i + 1];
         c = { ...c, goals: [...c.goals, { metric, target, label }] };
@@ -56,7 +65,9 @@ const withV18Goals = (chapters) =>
     if (!change) return c;
     const [[was, wasTarget], [now, target]] = change;
     assert.ok(c.goals.some((g) => g.metric === was && g.target === wasTarget), `chapter ${i + 1} asked for ${was} ${wasTarget} in v16.11`);
-    return { ...c, goals: c.goals.map((g) => (g.metric === was ? { ...g, metric: now, target } : g)) };
+    c = { ...c, goals: c.goals.map((g) => (g.metric === was ? { ...g, metric: now, target } : g)) };
+    const [[from], [to, more]] = V20_GOALS[i + 1] ?? [[null], [null, 0]];
+    return from ? { ...c, goals: c.goals.map((g) => (g.metric === from ? { ...g, metric: to, target: more } : g)) } : c;
   });
 
 test('all 48 chapters keep the v16.11 goals, rewards and deliveries, apart from the day floor and five river goals', () => {

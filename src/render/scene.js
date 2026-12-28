@@ -40,7 +40,7 @@ import { SITE_KINDS, exploredMap } from '../world/fog.js';
 import { riverActive, riverAmounts, riverMask } from '../world/river.js';
 import { BUILDING_SIZES, CATALOG, GRID_H, GRID_W, Ia, clamp, isBuildingItem, isBuilt } from '../world/catalog.js';
 import { lightAt } from '../world/light.js';
-import { HILD_SEAT, campFires, campThings, drawCampThing, hildStone } from './camp.js';
+import { campFires, campThings, drawCampThing, hildSeat, hildStone } from './camp.js';
 import { seasonAt } from '../world/seasons.js';
 import { cellAt } from '../world/world.js';
 
@@ -685,7 +685,10 @@ function renderIsland(e, t, a, n, r, o, l, s, c, u, d = !1, m = 0, h = {}) {
   }
   // v20: the landing camp and Hild's place by the river (render/camp.js)
   for (let P of campThings(t)) Xe(P.x, P.y, P.s, P.id === 'fire' ? 30 : 2, { camp: P });
-  hildStone(t) && Xe(HILD_SEAT.x, HILD_SEAT.y, 28, 2, { camp: { id: 'stone', ...HILD_SEAT, s: 28 } });
+  if (hildStone(t)) {
+    let P = hildSeat(t);
+    Xe(P.x, P.y, 28, 2, { camp: { id: 'stone', ...P, s: 28 } });
+  }
   for (let P of militaryActors(t, o, d)) Xe(P.x, P.y, 26, h.accessibleMarkers ? 16 : 3, { soldier: P });
   if (a.zoom > 0.16)
     for (let P of tw11Ambient(t, M.season, o, d)) Xe(P.x, P.y, P.s, P.lift + 4, { ambient: P });
@@ -730,7 +733,9 @@ function renderIsland(e, t, a, n, r, o, l, s, c, u, d = !1, m = 0, h = {}) {
         }),
       be = (X(P.y1 - 6) ? 1 : 0) + (X((P.y0 + P.y1) / 2) ? 1 : 0) + (X(P.y0 + (P.y1 - P.y0) * 0.2) ? 1 : 0);
     if (be === 3) {
-      P.animal || qe.push({ m: P, x0: 0, y0: 0, w: 0, h: 0, sx: -1, sy: -1, front: [], ghost: !0 });
+      // v20: someone wholly behind a building is out of sight, as in life. Only in a fight are the guards and raiders
+      // still drawn faintly through it (villagers seemed to walk on the roofs).
+      P.soldier && t.frontier.battle && qe.push({ m: P, x0: 0, y0: 0, w: 0, h: 0, sx: -1, sy: -1, front: [], ghost: !0 });
       continue;
     }
     if (

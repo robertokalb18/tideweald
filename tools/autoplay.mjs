@@ -33,10 +33,14 @@ import { WORKSHOPS } from '../src/economy/workshops.js';
 import { HAVEN } from '../src/world/grid.js';
 import { riverMarket } from '../src/world/river.js';
 
+import { TALES, answerTale, taleDue, taleShort } from '../src/progression/tales.js';
+
 const args = process.argv.slice(2);
 const MAX_DAYS = Number(args.find((a) => /^\d+$/.test(a)) ?? 1500);
 const DIFF = args.find((a) => /^(gentle|steady|hard)$/.test(a)) ?? 'steady';
 const QUIET = args.includes('--quiet');
+// --open: every ten days in a chapter, what is still open and what is in the stores (to see why one takes long)
+const OPEN = args.includes('--open');
 // --snap=<dir>: writes a loadable save at the start of every chapter named in SNAP_AT (for looking at the late game).
 const SNAP = args.find((a) => a.startsWith('--snap='))?.slice(7);
 const SNAP_AT = (process.env.SNAP_AT ?? '2,4,7,12,18,25,34,48').split(',').map(Number);
@@ -105,11 +109,23 @@ function place(id, { at = HAVEN, want = 'rate', tries = 4000, where = () => true
   if (r.ok) log(`placed ${id} at ${best.x},${best.y}`);
   return r.ok;
 }
+/** The same, looking further out when the near ground is taken (a third harbor found no water within 35 tiles). */
+function placeFar(id) {
+  if (place(id)) return true;
+  if (!affordable(id)) return false;
+  if (place(id, { tries: 1e5 })) return true;
+  // the game's own "Clear & build": fell what stands on an otherwise good site
+  for (const [dx, dy] of ringCells) {
+    const x = Math.floor(HAVEN.x + dx) + 0.5, y = Math.floor(HAVEN.y + dy) + 0.5;
+    if (/^Clear the plants first/.test(placementPreview(w, id, x, y, 0).reason ?? '') && addItem(w, 'erase', x, y, 0).ok && addItem(w, id, x, y, 0).ok) return (log(`cleared for ${id} at ${x},${y}`), true);
+  }
+  return false;
+}
 const count = (kind) => w.buildings.filter((b) => b.kind === kind).length;
 const rising = (kind) => w.buildings.some((b) => b.kind === kind && !isBuilt(b));
 function ensure(kind, n) {
   if (count(kind) >= n || rising(kind)) return;
-  place(kind);
+  placeFar(kind);
 }
 /** Lays `n` tiles of a road kind in a cross out from the haven. */
 function roads(kind, n) {
@@ -137,6 +153,7 @@ function plant(list, n, far = 6) {
 
 // ---- the policy per goal metric ----------------------------------------------------------------------------------
 let quarter = null;
+const SOLD = {};
 const quarters = [];
 const metricOf = (o) => (currentChapter(w).goals ?? []).find((g) => g.label === o.label)?.metric;
 function act(o) {
@@ -225,7 +242,7 @@ function sell(keep = 0.6) {
       mk = riverMarket(w, g),
       floor = Math.max(150, cap * (mk > 1 ? keep * 0.6 : keep)),
       n = Math.floor(w.wallet[g] - floor);
-    if (n >= 20 && saleValue(w, g, n) > 0) tradeGoods(w, g, n);
+    if (n >= 20 && saleValue(w, g, n) > 0) { SOLD[g] = (SOLD[g] ?? 0) + saleValue(w, g, n); SOLD[g + '_n'] = (SOLD[g + '_n'] ?? 0) + n; tradeGoods(w, g, n); }
   }
 }
 function defend() {
@@ -245,6 +262,7 @@ function defend() {
 
 // ---- the run -----------------------------------------------------------------------------------------------------
 const report = [];
+const tales = [];
 let enteredAt = 0,
   chapter = -1,
   stuck = false;
@@ -269,15 +287,32 @@ while (day() < MAX_DAYS && w.story.chapter < CHAPTERS.length && !stuck) {
   if (w.story.chapter === 0) ensure('farm', 1);
   if (w.story.chapter === 1) ensure('sawmill', 1);
   if (w.story.chapter === 2) (ensure('cottage', 3), ensure('market', 1), ensure('quarry', 1));
+  // v20: the village tales, answered as they come (the first answer, or the second when the first is too dear)
+  w.story.told = w.story.chapter + 1;
+  const tale = taleDue(w);
+  if (tale) (answerTale(w, tale.id, taleShort(w, tale, 'a') ? 'b' : 'a'), tales.push(`${tale.id} D${day()} ch${chapter + 1}`));
   for (const o of objs) if (!o.done) act(o);
   // keep the village fed and paid
   if (w.wallet.food < 60) ensure('farm', count('farm') + 1);
   sell(0.75);
+  if (OPEN && day() > enteredAt && (day() - enteredAt) % 10 === 0)
+    console.log(`D${day()} ch ${chapter + 1}: ${objs.filter((o) => !o.done).map((o) => `${o.label} ${o.value}/${o.target}`).join(' | ')} [${Object.values(w.wallet).map(Math.round).join(' ')}] ${w.frontier.pending?.kind ?? "-"} sold ${JSON.stringify(SOLD)}`);
   if (day() - enteredAt > 120) {
     stuck = true;
+    // why the buildings it still needs cannot be placed: the commonest reasons on the ground around the haven
+    for (const o of objs.filter((x) => !x.done && CATALOG[metricOf(x)]?.cost)) {
+      const id = metricOf(o), why = {};
+      for (const [dx, dy] of ringCells) {
+        const p = placementPreview(w, id, Math.floor(HAVEN.x + dx) + 0.5, Math.floor(HAVEN.y + dy) + 0.5, 0);
+        const k = p.ok ? `ok (rate ${p.rate})` : p.reason;
+        why[k] = (why[k] ?? 0) + 1;
+      }
+      console.log(id, 'rising:', rising(id), JSON.stringify(Object.entries(why).sort((a, b) => b[1] - a[1]).slice(0, 7)));
+    }
     report.push({ chapter: chapter + 1, title: currentChapter(w).title, stuck: objs.filter((o) => !o.done).map((o) => `${o.label} ${o.value}/${o.target}`) });
   }
   advanceWorld(w, 1);
 }
 console.log(JSON.stringify({ difficulty: DIFF, day: day(), chapter: w.story.chapter + 1, of: CHAPTERS.length, raids: w.frontier.raidsRepelled, wallet: Object.fromEntries(Object.entries(w.wallet).map(([k, v]) => [k, Math.round(v)])), buildings: w.buildings.length }));
 for (const r of report) console.log(r.stuck ? `STUCK ch ${r.chapter} ${r.title}: ${r.stuck.join(' | ')}` : `ch ${String(r.chapter).padStart(2)} ${r.title.padEnd(34)} ${String(r.days).padStart(3)} days (to Day ${r.day})`);
+console.log(`tales ${tales.length} of ${TALES.length}: ${tales.join(', ')}`);

@@ -3,14 +3,15 @@
 // (progression/tales.js) use the same stage. Time stands still while anyone is talking (home.js pauses for it).
 import * as React from 'react';
 import * as jsxRuntime from 'react/jsx-runtime';
-import { CAST, SCENES, scenePlace, sceneLines } from '../progression/story.js';
+import { CAST, SCENES, faceAt, sceneHour, scenePlace, sceneLines } from '../progression/story.js';
 import { TALES, answerTale, effectText, taleEffect, taleShort } from '../progression/tales.js';
 import { ACTS } from '../progression/chapters.js';
 import { CHAPTERS, campaignObjectives } from '../progression/campaign.js';
 import { choiceOf, decide, decisionForChapter } from '../progression/council.js';
-import { BUILDING_SIZES, hf, isBuilt } from '../world/catalog.js';
+import { hf, isBuilt } from '../world/catalog.js';
 import { HAVEN } from '../world/grid.js';
-import { HILD_SEAT, campThings } from '../render/camp.js';
+import { clockOf, stage as light } from '../world/light.js';
+import { campThings, hildSeat } from '../render/camp.js';
 import { Character } from './character.js';
 import { Er, qn } from './icons.js';
 
@@ -29,26 +30,27 @@ export function placeOf(w, at) {
     thing = (id) => campThings(w).find((t) => t.id === id);
   switch (at) {
     case 'beam': return thing('beam') ?? first('guildhall') ?? HAVEN;
-    case 'bank': return HILD_SEAT;
+    case 'bank': return hildSeat(w);
     case 'fields': return first('glasshouse', 'windmill', 'farm') ?? HAVEN;
     case 'wood': return first('sawmill') ?? HAVEN;
-    case 'harbor': return first('harbor', 'pier', 'fishery') ?? HILD_SEAT;
+    case 'harbor': return first('harbor', 'pier', 'fishery') ?? hildSeat(w);
     case 'hall': return first('guildhall', 'granary') ?? HAVEN;
-    case 'light': return first('lighthouse', 'watchtower', 'beacon') ?? HILD_SEAT;
+    case 'light': return first('lighthouse', 'watchtower', 'beacon') ?? hildSeat(w);
     case 'market': return first('market') ?? HAVEN;
     case 'mill': return first('watermill', 'windmill') ?? HAVEN;
-    case 'wreck': return w.story.incident ?? HILD_SEAT;
+    case 'wreck': return w.story.incident ?? hildSeat(w);
     case 'valley': return w.buildings.reduce((far, b) => (Math.hypot(b.x - HAVEN.x, b.y - HAVEN.y) > Math.hypot(far.x - HAVEN.x, far.y - HAVEN.y) ? b : far), HAVEN);
     default: return { x: HAVEN.x - 1.4, y: HAVEN.y + 0.2 };
   }
 }
-void BUILDING_SIZES;
 
+/** Una is a child until the council of shores (chapter 37). */
+const grown = (w, who) => (who === 'una' && w.story.chapter >= 36 ? 'unaGrown' : who);
 /** The pages of a scene: talk, then a choice or the chapter's card. */
 function pagesOf(w, scene) {
   if (scene.kind === 'tale') {
     const tale = TALES.find((t) => t.id === scene.id);
-    return tale.lines.map(([who, text], i) => ({ who, text, tale: i === tale.lines.length - 1 ? tale : null }));
+    return tale.lines.map(([who, text, mood], i) => ({ who: grown(w, who), text, mood, tale: i === tale.lines.length - 1 ? tale : null }));
   }
   const pages = sceneLines(w, scene.n).map((l) => ({ ...l })),
     council = scene.kind === 'chapter' && decisionForChapter(scene.n);
@@ -62,7 +64,7 @@ export function whoSays(voice, chapter = 0) {
     who = Object.keys(CAST).find((k) => k !== 'unaGrown' && v.includes(CAST[k].name.toLowerCase().split(' ').at(-1))) ?? (v.includes('hallvard') ? 'hallvard' : 'thora');
   return who === 'una' && chapter >= 36 ? 'unaGrown' : who;
 }
-export const faceOf = (voice, chapter) => CAST[whoSays(voice, chapter)].face;
+export const faceOf = (voice, chapter) => faceAt(whoSays(voice, chapter), chapter);
 
 export function StoryScene({ world: w, scene, stage, onChange, onDone, tap }) {
   const [pages, setPages] = React.useState(() => pagesOf(w, scene)),
@@ -86,7 +88,25 @@ export function StoryScene({ world: w, scene, stage, onChange, onDone, tap }) {
   React.useEffect(() => {
     const cam = stage?.camera?.();
     stage?.glide?.(placeOf(w, tale ? tale.at : scenePlace(scene.n)));
-    return () => cam && stage?.glideBack?.(cam);
+    // the light goes over to the scene's hour in a second or so, and back at once when it ends
+    const hour = tale ? (tale.hour ?? null) : sceneHour(scene.n);
+    let frame = 0;
+    if (hour != null) {
+      const from = clockOf(w.time) * 24,
+        way = hour >= from ? hour - from : hour + 24 - from,
+        t0 = performance.now(),
+        step = () => {
+          const k = Math.min(1, (performance.now() - t0) / 1300);
+          light.hour = (from + way * k * k * (3 - 2 * k)) % 24;
+          k < 1 && (frame = requestAnimationFrame(step));
+        };
+      frame = requestAnimationFrame(step);
+    }
+    return () => {
+      cancelAnimationFrame(frame);
+      light.hour = null;
+      cam && stage?.glideBack?.(cam);
+    };
   }, []);
   React.useEffect(() => {
     ref.current?.focus({ preventScroll: !0 });
@@ -138,7 +158,7 @@ export function StoryScene({ world: w, scene, stage, onChange, onDone, tap }) {
                 ref: waits ? null : ref,
                 onClick: waits ? void 0 : next,
                 children: [
-                  who && jsx(Character, { person: who.face, className: 'scene-portrait' }),
+                  who && jsx(Character, { person: faceAt(page.who, tale ? w.story.chapter : chapter, page.mood), className: 'scene-portrait' }),
                   jsxs('span', {
                     className: 'scene-words',
                     'aria-live': 'polite',
@@ -167,7 +187,7 @@ export function StoryScene({ world: w, scene, stage, onChange, onDone, tap }) {
                           const then = answerTale(w, page.tale.id, c);
                           if (!then) return;
                           tap?.();
-                          setPages([...pages.slice(0, at), { ...page, tale: null }, ...then]);
+                          setPages([...pages.slice(0, at), { ...page, tale: null }, ...then.map((l) => ({ ...l, who: grown(w, l.who) }))]);
                           setAt(at + 1);
                           onChange();
                         },

@@ -2,7 +2,8 @@
 // and nothing else. A leaf: it imports nothing and changes nothing. docs/STORY.md has the plot in one page, with what
 // each person knows and when.
 //
-// A line is [who, text]; `who` is a key of CAST, or null for the teller. A line may also be a function of the facts
+// A line is [who, text], or [who, text, 'glad'] (small Una has a grin and a grave face; faceAt picks the portrait);
+// `who` is a key of CAST, or null for the teller. A line may also be a function of the facts
 // (storyFacts) that returns a line, a list of lines or null, so that the choices a player made come back later.
 
 export const CAST = {
@@ -17,6 +18,13 @@ export const CAST = {
   runa: { name: 'Runa', role: 'who came in a skiff', face: 8 },
 };
 
+/** The portrait of a person at a moment of the story: people grow up, grow old and take their helmets off. */
+export function faceAt(who, chapter, mood) {
+  if (who === 'una' && mood !== 'glad') return 9;
+  if (who === 'hallvard' && chapter >= 35) return 10;
+  if (who === 'thora' && chapter >= 40) return 11;
+  return CAST[who].face;
+}
 /** What the scenes may ask about the island. */
 export function storyFacts(w) {
   const s = w.story,
@@ -33,7 +41,8 @@ export function storyFacts(w) {
 }
 const when = (test, a, b = null) => (f) => (test(f) ? a : b);
 
-// `at` is where the map looks while the scene is played (placeOf in ui/story-scene.js).
+// `at` is where the map looks while the scene is played (placeOf in ui/story-scene.js); `hour` is the light it is played
+// in, when that is not the island's own.
 export const SCENES = [
   // Act 1. The crossing
   {
@@ -71,6 +80,7 @@ export const SCENES = [
   },
   {
     at: 'bank',
+    hour: 19.5,
     lines: [
       ['astrid', 'Thora! I have six families on salt fish and rainwater, and a hull that weeps. Give me a day!'],
       (f) => ['thora', `Day ${f.deadline}. Can you hold them until then?`],
@@ -110,7 +120,7 @@ export const SCENES = [
       ['una', 'What does he look like?'],
       ['hild', 'Like trouble. He has his father’s helmet, and it comes down over his eyes.'],
       ['ivar', 'One good floor for the whole valley, then, and no singing. And these go in the ground beside it.'],
-      ['una', 'Pips?'],
+      ['una', 'Pips?', 'glad'],
       ['ivar', 'Apple. Orm was eating it the morning we sailed. He spat them at me, and I kept them out of spite.'],
     ],
   },
@@ -207,6 +217,7 @@ export const SCENES = [
   },
   {
     at: 'light',
+    hour: 20.6,
     lines: [
       ['astrid', 'The ninth night. There was a fire on a headland, away to the west. A big one. The kind you light to be seen.'],
       ['astrid', 'I had six families in the bilge and a cracked yard. If I turned, I might bring off thirty more. Or drown everyone I had. I kept my course.'],
@@ -220,6 +231,7 @@ export const SCENES = [
   // Act 5. The northern covenant
   {
     at: 'hall',
+    hour: 21.2,
     lines: [
       ['runa', 'We call it the Red Isle. It’s rock, and birds. Five ships broke on it, and ninety of us walked ashore. Orm shared out the food. He cut it smaller and smaller, and he cut his own the smallest.'],
       ['thora', 'And this jarl?'],
@@ -252,6 +264,7 @@ export const SCENES = [
   },
   {
     at: 'beam',
+    hour: 18.6,
     lines: [
       ['hild', 'What do they call him, this jarl? Nobody will say it in front of me. You all go quiet, like cows.'],
       ['runa', 'Hallvard. Hallvard Red-Sail.'],
@@ -277,6 +290,7 @@ export const SCENES = [
   },
   {
     at: 'light',
+    hour: 19.4,
     lines: [
       ['astrid', 'Look at the gulls. All of them inland, and sitting down. Four days of it, and a tide behind.'],
       ['runa', 'There are ships out there. Red ones. They’ll be caught against the bar.'],
@@ -299,6 +313,7 @@ export const SCENES = [
   },
   {
     at: 'bank',
+    hour: 20.8,
     lines: [
       ['hild', 'Did they take the parcel?'],
       ['una', 'They took everything, Hild. The grain, and the salt. And your mittens.'],
@@ -313,12 +328,12 @@ export const SCENES = [
   {
     at: 'valley',
     lines: [
-      ['una', 'I went right over the second ridge! There’s a whole valley in there, and nobody’s in it.'],
+      ['una', 'I went right over the second ridge! There’s a whole valley in there, and nobody’s in it.', 'glad'],
       ['thora', 'You went alone?'],
       ['una', 'I had a spear.'],
       ['ivar', 'She’s right about the ground. Black to the elbow.'],
       ['thora', 'Then we’ll go in. Slowly. Nobody settles that valley without full stores at their back and a way home.'],
-      ['una', 'I’ll show you the way. I left marks.'],
+      ['una', 'I’ll show you the way. I left marks.', 'glad'],
     ],
   },
   {
@@ -363,6 +378,7 @@ export const SCENES = [
   },
   {
     at: 'bank',
+    hour: 19.6,
     lines: [
       ['una', 'There’s a boat frozen in below the bend! They’re walking. There are women, and little ones. They’re off the Red Isle!'],
       ['thora', 'How many?'],
@@ -383,6 +399,7 @@ export const SCENES = [
   },
   {
     at: 'hall',
+    hour: 22,
     lines: [
       ['runa', 'You’ve never asked me how it ended.'],
       ['thora', 'No.'],
@@ -407,6 +424,7 @@ export const SCENES = [
   },
   {
     at: 'harbor',
+    hour: 19.4,
     lines: [
       when((f) => f.choice('redsail') === 'b',
         ['astrid', 'So we pay. It sticks in my throat. But traders can count, and they like a quiet sea.'],
@@ -421,6 +439,7 @@ export const SCENES = [
   },
   {
     at: 'light',
+    hour: 21,
     lines: [
       ['runa', 'That isn’t him out there. It’s his captains. Skeggi, and the ones who came late and were never hungry. They’re tired of a jarl who sits and looks at a light.'],
       ['thora', 'Does it matter to the wall who is climbing it?'],
@@ -499,6 +518,7 @@ export const SCENES = [
   },
   {
     at: 'harbor',
+    hour: 21,
     lines: [
       ['astrid', 'Half the quay is in the bay, and the other half is thinking about it.'],
       ['unaGrown', 'Hallvard put in ahead of the storm. He asked for rivets.'],
@@ -552,6 +572,7 @@ export const SCENES = [
   },
   {
     at: 'bank',
+    hour: 19,
     lines: [
       ['unaGrown', 'I’ve put my name down. For the west.'],
       ['thora', 'I know. You’ve packed my good kettle.'],
@@ -577,6 +598,7 @@ export const SCENES = [
 // Played when the forty-eighth chapter is done, before the covenant is sworn.
 export const EPILOGUE = {
   at: 'bank',
+  hour: 20.8,
   lines: [
     [null, 'Skeggi’s ships go out on the ebb, and there are fewer of them than came. By evening there is nobody on the river bank but one man without a shield, and a lamp.'],
     ['hallvard', 'She kept it lit.'],
@@ -606,12 +628,13 @@ export function sceneLines(w, n) {
       if (typeof l === 'function') return add(l(f));
       if (!l) return;
       if (Array.isArray(l[0])) return l.forEach(add);
-      out.push({ who: l[0], text: l[1] });
+      out.push({ who: l[0], text: l[1], mood: l[2] });
     };
   scene.lines.forEach(add);
   return out;
 }
 export const scenePlace = (n) => (n === SCENES.length ? EPILOGUE : SCENES[n])?.at;
+export const sceneHour = (n) => (n === SCENES.length ? EPILOGUE : SCENES[n])?.hour ?? null;
 
 /** Which scene is still to be played: the chapter's index, or -1. `story.told` counts the scenes already played; saves
  * from before v20 have none, and pick the story up at their next chapter (adoptStory). */
@@ -624,8 +647,10 @@ export function sceneDue(w) {
 export function markTold(w, n) {
   w.story.told = Math.max(n + 1, w.story.told ?? 0);
 }
-/** A campaign saved before v20: the story goes on from its next chapter. */
+/** A campaign saved before v20: the story goes on from its next chapter. True when it has just been taken up. */
 export function adoptStory(w) {
   const s = w.story;
-  s.mode === 'campaign' && s.started && s.told == null && (s.told = Math.min(s.chapter, SCENES.length) + 1);
+  if (s.mode !== 'campaign' || !s.started || s.told != null) return false;
+  s.told = Math.min(s.chapter, SCENES.length) + 1;
+  return true;
 }

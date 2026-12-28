@@ -2,10 +2,10 @@
 import * as jsxRuntime from 'react/jsx-runtime';
 import { atlasUrl } from '../render/tile-cache.js';
 
-// v20: the cast has its own sheet of nine medallions, 3 x 3 (art-source/v20/faces.js), in the order of FACE.
-export const FACE = { thora: 0, ivar: 1, astrid: 2, hallvard: 3, hild: 4, una: 5, unaGrown: 6, colman: 7, runa: 8 };
+// v20: the cast has its own sheet of twelve medallions, 3 x 4 (art-source/v20/faces.js), in the order of FACE.
+export const FACE = { thora: 0, ivar: 1, astrid: 2, hallvard: 3, hild: 4, una: 5, unaGrown: 6, colman: 7, runa: 8, unaGrave: 9, hallvardBare: 10, thoraOld: 11 };
 function Character({ person: e = 0, className: t = '' }) {
-  let a = { x: (e % 3) * 384, y: Math.floor(e / 3) * 384, w: 384, h: 384, iw: 1152, ih: 1152 };
+  let a = { x: (e % 3) * 384, y: Math.floor(e / 3) * 384, w: 384, h: 384, iw: 1152, ih: 1536 };
   return (0, jsxRuntime.jsx)('span', {
     'aria-hidden': 'true',
     className: `character-portrait ${t}`,

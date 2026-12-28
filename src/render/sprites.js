@@ -14,7 +14,7 @@ function plantLook(e) {
       ? ((r = 2), (n = 'flora'))
       : e.kind === 'fern'
         ? ((n = 'botanical'), (r = 11))
-        : e.kind === 'flowers' && e.variant > 0.5 && ((n = 'botanical'), (r = 15));
+        : e.kind === 'flowers' && e.variant > 0.22 && ((n = 'botanical'), (r = 15));
   // v17.1: sizes come from one scale table (render/scale.js); young plants grow towards the full-grown size.
   let o = a ? (TREE_SIZE[e.kind] ?? TREE_DEFAULT) : (PLANT_SIZE[e.kind] ?? PLANT_DEFAULT),
     l = (a ? 19 + (o - 19) * e.growth : o * (0.3 + 0.7 * e.growth)) * (0.82 + e.variant * 0.36);

@@ -786,3 +786,10 @@ button.scene-line {
 :root[data-art] body .sandbox .threat-strip small {
   color: #ffe9d2 !important;
 }
+
+/* v20: in a fight a notice goes under the battle's own panel instead of over its buttons. */
+@media (max-height: 520px) and (orientation: landscape) {
+  :root[data-art] body .sandbox:has(.battle-hud) :is(.notice-slot, .mobile-feedback) {
+    inset: calc(var(--hud-top) + var(--row-h) + 98px) var(--edge-r) auto calc(var(--edge-l) + 230px) !important;
+  }
+}

@@ -317,7 +317,7 @@ var ATLAS_VERSIONS = {
     villagers: '169',
     units: '169',
     camp: '200',
-    faces: '200',
+    faces: '201',
   },
   atlasUrl = (e, t = currentArtStyle) =>
     `./art/${t}/${ATLASES[e] ?? e}.webp${ATLAS_VERSIONS[e] ? `?v=${ATLAS_VERSIONS[e]}` : ''}`;

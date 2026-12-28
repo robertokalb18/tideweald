@@ -39,6 +39,7 @@ import {
   buildingResource,
   campaignObjectives,
   deliveryReady,
+  goalBottleneck,
   goalWithinReach,
   harvestWouldFinish,
   cancelConstruction,
@@ -202,7 +203,7 @@ const NOTICE_ACTIONS = [
   [/[oO]pen Build/, 'Open Build', 'build'],
 ];
 function noticeAction(text = '') {
-  if (!/Time paused|time paused/.test(text) && !/Open the journal|Nothing is under way yet/.test(text)) return null;
+  if (!/Time paused|time paused/.test(text) && !/Open the journal|open the journal to|Nothing is under way yet/.test(text)) return null;
   const hit = NOTICE_ACTIONS.find(([re]) => re.test(text));
   return hit ? { label: hit[1], key: hit[2] } : null;
 }
@@ -448,7 +449,8 @@ function Home() {
         }
         le.current = ee;
       }
-      adoptStory(t.current);
+      adoptStory(t.current) &&
+        announce(t.current, 'Haven\u2019s story is told in scenes now, from your next chapter on. Open the journal to hear the ones before it.');
       let B = worldStats(t.current);
       r(B);
       {
@@ -867,7 +869,17 @@ function Home() {
           goal = nextGoal(S);
         return un(`Three days on. ${left ? `The fleet can wait ${left} more day${left === 1 ? '' : 's'}` : 'The fleet cannot wait past today'}${goal ? `; next: ${goal.label.toLowerCase()}` : ''}. Time paused.`);
       }
-      if (S.time - B.start >= Ng) return un(`Skipped ${Ng} days: nothing needed you. Time paused.`);
+      if (S.time - B.start >= Ng) {
+        // v20: and what the chapter is waiting for, when that is more than a week off.
+        let hold = goalBottleneck(S, lg.current);
+        return un(
+          hold && hold.days > 7
+            ? `${Ng} days on. ${hold.name[0].toUpperCase() + hold.name.slice(1)} still wants ${hold.missing.toLocaleString()} ${hold.resource}${
+                hold.days < 999 ? `: ${hold.days} days at this rate` : ', and none is coming in'
+              }. ${{ gold: 'Sell what you can spare under Trade', food: 'Another farm would shorten it (open Build)', timber: 'Another sawpit would shorten it (open Build)', stone: 'Another quarry would shorten it (open Build)' }[hold.resource]}. Time paused.`
+            : `Skipped ${Ng} days: nothing needed you. Time paused.`,
+        );
+      }
     },
     zg = () => {
       let S = Eg();

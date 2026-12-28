@@ -1,4 +1,5 @@
 // Recovered from the Tideweald v16.11 build. Module: ui/island-canvas
+import { stage } from '../world/light.js';
 import * as React from 'react';
 import * as jsxRuntime from 'react/jsx-runtime';
 import { renderIsland } from '../render/scene.js';
@@ -248,7 +249,7 @@ var cT = (0, React.forwardRef)(function (
             let X = w.current,
               be = v.current,
               je = settings(),
-              zt = `${r.current.islandId}|${r.current.cells.length}|${be.x.toFixed(2)}|${be.y.toFixed(2)}|${be.zoom.toFixed(4)}|${y.current.width}x${y.current.height}|${r.current.revision}|${r.current.placements}|${X.selected}|${X.paused}|${X.orientation}|${JSON.stringify(X.previewPoint ?? M.current)}|${JSON.stringify(X.inspected)}|${U}|${X.mapOpen}`,
+              zt = `${r.current.islandId}|${r.current.cells.length}|${be.x.toFixed(2)}|${be.y.toFixed(2)}|${be.zoom.toFixed(4)}|${y.current.width}x${y.current.height}|${r.current.revision}|${r.current.placements}|${X.selected}|${X.paused}|${X.orientation}|${JSON.stringify(X.previewPoint ?? M.current)}|${JSON.stringify(X.inspected)}|${U}|${X.mapOpen}|${stage.hour ?? ''}`,
               vt = zt !== re || Ae,
               nt = at.matches || je.reducedMotion,
               Pe = je.batterySaver ? 33 : nt ? 80 : Ft.matches ? 33 : 14,

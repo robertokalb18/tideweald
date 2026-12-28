@@ -1,4 +1,4 @@
-// Tideweald v20: the cast, painted in code. Nine medallions, 3 x 3 cells of 512 px.
+// Tideweald v20: the cast, painted in code. Nine medallions, 3 x 4 cells of 512 px.
 // Each figure is a cartoon redrawn after a public-domain drawing: the pose, dress and headgear come from the 1899
 // Norwegian Heimskringla illustrations (Project Gutenberg #22093); see public/art/credits.txt for which is which.
 const F = 512, INK = '#2b2118';
@@ -64,8 +64,8 @@ const brooch = (g, x, y, r = 19) => { inked(g, (() => { const p = new Path2D(); 
 const fur = (g, d, c, seed = 3) => { inked(g, d, c, 6); };
 
 const CAST = {
-  thora(g) {
-    sky(g, '#dcebe6', '#a9c9cb');
+  thora(g, old) {
+    sky(g, old ? '#f0dcc0' : '#dcebe6', old ? '#c9a78c' : '#a9c9cb');
     const skin = '#f2c39c', dark = '#dda57c';
     // hair and scarf behind
     inked(g, 'M176 150 C140 176 130 236 146 300 C150 338 134 366 124 388 L196 392 C214 330 196 250 200 190 Z', '#ece0c2');
@@ -77,13 +77,14 @@ const CAST = {
     within(g, 'M138 530 L150 424 C170 412 190 420 196 430 C230 468 290 468 322 430 C330 418 350 412 368 424 L380 530 Z', () => { fill(g, 'M130 420 L200 420 C196 460 200 500 210 540 L120 540 Z', '#2f5880'); hatch(g, 300, 480, 14, 0, 6, -8, 46, 'rgba(20,40,66,.45)'); });
     line(g, 'M168 440 Q258 520 350 440', 3); for (let i = 0; i < 9; i++) { const t = i / 8, x = 172 + t * 176, y = 446 + Math.sin(t * Math.PI) * 38; dot(g, x, y, 8, INK); dot(g, x, y, 6, ['#b8452f', '#d9a441', '#3f8f82'][i % 3]); }
     face(g, {
-      skin, dark, blush: '#e58c70', hair: '#7a4b2a', eyes: '#4a6e7d', browC: '#6b4125',
+      skin, dark, blush: old ? '#dd9a80' : '#e58c70', hair: old ? '#b9b2a6' : '#7a4b2a', eyes: '#4a6e7d', browC: old ? '#a39b8e' : '#6b4125',
       brow: { l: [208, 202, 232, 192, 256, 201], r: [280, 201, 298, 191, 317, 199], w: 8 },
+      under: old ? () => line(g, 'M210 246 Q224 255 242 249 M286 249 Q299 255 313 246 M206 238 L196 234 M206 246 L197 247 M318 238 L326 235 M238 280 Q229 296 236 312 M298 278 Q306 294 298 310 M226 168 Q258 160 300 168 M232 180 Q260 174 294 180', 2.8, '#b98566') : null,
       mouth: 'M244 300 Q268 312 292 296',
       ear: false,
     });
     // a lock of hair and the headscarf over the brow
-    inked(g, 'M186 212 C178 176 196 150 226 146 C210 166 202 186 200 226 C196 240 190 232 186 212 Z', '#7a4b2a', 5);
+    inked(g, 'M186 212 C178 176 196 150 226 146 C210 166 202 186 200 226 C196 240 190 232 186 212 Z', old ? '#c9c2b6' : '#7a4b2a', 5);
     inked(g, 'M178 214 C160 120 206 84 262 84 C318 84 346 122 334 196 C322 152 292 138 252 142 C214 146 190 170 178 214 Z', '#f3ead0');
     within(g, 'M178 214 C160 120 206 84 262 84 C318 84 346 122 334 196 C322 152 292 138 252 142 C214 146 190 170 178 214 Z', () => fill(g, 'M150 220 C160 150 190 120 240 104 L150 80 Z', '#d9caa2'));
     line(g, 'M196 160 C214 126 246 112 286 112 M320 160 C310 132 296 122 280 118', 3.5);
@@ -135,8 +136,8 @@ const CAST = {
     for (const [x, y, n, s] of [[172, 230, 10, -1], [337, 222, 10, 1]]) for (let i = 0; i < n; i++) { const p = new Path2D(); p.ellipse(x + s * (i * 2) + (i % 2 ? 5 : -5), y + i * 18, 13, 19, s * (i % 2 ? 0.7 : -0.7), 0, 7); inked(g, p, i % 2 ? hair : hs, 4.5); }
     inked(g, 'M136 408 h36 v13 h-36 Z', '#d9a441', 4); inked(g, 'M338 400 h36 v13 h-36 Z', '#d9a441', 4);
   },
-  hallvard(g) {
-    sky(g, '#e9c9a4', '#a9624a', () => { inked(g, 'M392 60 L512 40 L512 300 L404 280 C420 210 416 130 392 60 Z', '#b13a26', 5); line(g, 'M400 130 L512 118 M410 206 L512 208', 9, '#ead9b4'); });
+  hallvard(g, bare) {
+    bare ? sky(g, '#d9e2e4', '#9fb4bd') : sky(g, '#e9c9a4', '#a9624a', () => { inked(g, 'M392 60 L512 40 L512 300 L404 280 C420 210 416 130 392 60 Z', '#b13a26', 5); line(g, 'M400 130 L512 118 M410 206 L512 208', 9, '#ead9b4'); });
     const skin = '#dca67c', dark = '#bb8158', hair = '#6a5140', hs = '#4a372b';
     // long hair behind
     inked(g, 'M172 180 C128 236 124 330 104 400 C150 420 196 410 214 380 L206 190 Z', hs);
@@ -145,17 +146,24 @@ const CAST = {
     within(g, 'M22 530 C30 440 92 404 178 384 L336 384 C424 404 484 440 492 530 Z', () => { fill(g, 'M10 540 C44 440 100 420 170 392 C150 450 160 500 170 540 Z', '#742316'); hatch(g, 392, 444, 13, 9, 7, 12, 42, 'rgba(60,10,4,.55)', 3.5); });
     { const p = new Path2D(); p.moveTo(140, 396); for (let i = 0; i <= 24; i++) { const t = i / 24; p.lineTo(136 + t * 244 + (i % 2 ? 6 : -4), 414 + Math.sin(t * Math.PI) * 54 + (i % 2 ? 6 : 26)); } p.lineTo(376, 396); p.quadraticCurveTo(258, 442, 140, 396); p.closePath(); inked(g, p, '#5b5048', 5); }
     face(g, {
-      skin, dark, blush: '#b8603f', hair, eyes: '#5d6b6e', browC: hs, ear: false, open: 6.5, eyeY: 230,
-      brow: { l: [204, 202, 232, 200, 260, 218], r: [280, 218, 300, 199, 322, 202], w: 13 },
+      skin, dark, blush: '#b8603f', hair, eyes: '#5d6b6e', browC: hs, ear: false, open: bare ? 8.5 : 6.5, eyeY: 230,
+      brow: bare ? { l: [206, 208, 232, 197, 257, 204], r: [280, 204, 299, 196, 319, 206], w: 11 } : { l: [204, 202, 232, 200, 260, 218], r: [280, 218, 300, 199, 322, 202], w: 13 },
       nose: 'M272 222 C276 244 286 254 291 266 C288 278 268 280 256 274',
       mouth: null,
       over: () => { line(g, 'M300 206 L316 270', 4, '#8d4f36'); line(g, 'M212 246 C220 252 232 252 240 248 M284 250 C294 254 304 252 312 246', 3, '#8d5a3a'); },
     });
     // beard, to the chest, with two plaits
-    const beard = 'M182 250 C196 268 206 280 226 286 C246 276 260 280 270 286 C282 278 300 278 312 288 C324 278 330 264 334 246 C346 320 344 392 312 452 C296 484 282 470 270 500 C258 474 236 486 218 452 C182 392 170 320 182 250 Z';
+    const beard = bare ? 'M184 252 C197 272 208 282 226 288 C246 278 260 282 270 288 C282 280 300 280 312 290 C324 280 328 266 332 248 C340 300 334 352 304 378 C284 392 238 392 218 376 C190 350 180 304 184 252 Z' : 'M182 250 C196 268 206 280 226 286 C246 276 260 280 270 286 C282 278 300 278 312 288 C324 278 330 264 334 246 C346 320 344 392 312 452 C296 484 282 470 270 500 C258 474 236 486 218 452 C182 392 170 320 182 250 Z';
     inked(g, beard, hair);
     within(g, beard, () => { fill(g, 'M170 250 C190 320 196 400 238 470 L160 470 Z', hs); line(g, 'M214 306 C214 350 226 400 240 440 M246 318 C246 360 254 410 262 462 M288 318 C292 360 288 410 280 456 M314 306 C318 350 312 390 302 430', 4, '#38281d'); line(g, 'M232 300 C240 330 238 350 244 372 M302 300 C300 330 302 350 296 372', 3, '#8d7560'); });
     line(g, 'M240 302 Q270 296 298 303', 5.5); inked(g, 'M224 286 C244 276 262 280 270 288 C280 279 300 277 316 288 C300 300 284 296 270 296 C256 298 240 302 224 286 Z', hair, 4.5);
+    if (bare) {
+      // his own hair, flattened by the helmet, with a braid at the temple; and his mother's brow
+      const top = 'M170 232 C150 122 206 78 262 78 C326 78 358 126 340 226 C336 184 322 156 300 142 C280 150 262 146 250 140 C232 158 212 168 200 178 C186 194 178 210 170 232 Z';
+      inked(g, top, hair); within(g, top, () => fill(g, 'M150 240 C156 140 196 108 240 80 L140 60 Z', hs));
+      line(g, 'M250 140 C246 118 250 98 258 82 M206 168 C212 138 230 112 250 98 M318 156 C314 130 300 108 284 96', 3.5, '#38281d');
+      return;
+    }
     inked(g, 'M206 440 h30 v15 h-30 Z', '#c8962e', 4); inked(g, 'M296 440 h30 v15 h-30 Z', '#c8962e', 4);
     // helmet, conical, after the source drawing
     const helm = 'M166 204 C168 150 214 84 262 30 C306 84 344 146 346 200 C300 178 214 178 166 204 Z';
@@ -192,19 +200,19 @@ const CAST = {
     const glow = g.createRadialGradient(392, 432, 6, 392, 432, 120); glow.addColorStop(0, 'rgba(255,214,120,.95)'); glow.addColorStop(0.35, 'rgba(255,186,84,.5)'); glow.addColorStop(1, 'rgba(255,170,60,0)'); g.fillStyle = glow; g.fillRect(260, 300, 252, 212);
     inked(g, 'M344 462 C352 492 432 492 440 462 C420 474 364 474 344 462 Z', '#7d6b57', 5); inked(g, 'M392 398 C408 424 410 444 392 460 C374 444 376 424 392 398 Z', '#ffd46b', 5); fill(g, 'M392 428 C400 440 400 450 392 456 C384 450 384 440 392 428 Z', '#e8742c');
   },
-  una(g) {
-    sky(g, '#f3e9c6', '#cfd49a', () => { for (const [x, y, c] of [[70, 420, '#fff'], [120, 380, '#e6c04a'], [420, 400, '#fff'], [460, 350, '#e6c04a'], [50, 340, '#d96f7f']]) { for (let a = 0; a < 5; a++) dot(g, x + Math.cos(a * 1.257) * 11, y + Math.sin(a * 1.257) * 11, 8, c); dot(g, x, y, 6, '#b8782a'); } });
+  una(g, grave) {
+    grave ? sky(g, '#dfe6dc', '#b4c1b4') : sky(g, '#f3e9c6', '#cfd49a', () => { for (const [x, y, c] of [[70, 420, '#fff'], [120, 380, '#e6c04a'], [420, 400, '#fff'], [460, 350, '#e6c04a'], [50, 340, '#d96f7f']]) { for (let a = 0; a < 5; a++) dot(g, x + Math.cos(a * 1.257) * 11, y + Math.sin(a * 1.257) * 11, 8, c); dot(g, x, y, 6, '#b8782a'); } });
     const skin = '#f5cba6', dark = '#e2ab82', hair = '#8a5a30', hs = '#6b4222';
     inked(g, 'M92 530 C96 456 140 424 206 404 L308 404 C372 424 418 456 424 530 Z', '#d9a03c');
     within(g, 'M92 530 C96 456 140 424 206 404 L308 404 C372 424 418 456 424 530 Z', () => { fill(g, 'M80 540 C100 456 150 430 200 410 C190 450 196 500 204 540 Z', '#b57f26'); hatch(g, 352, 456, 11, 8, 6, 9, 34, 'rgba(90,54,8,.55)', 3.5); });
     inked(g, 'M206 400 C232 424 284 424 310 400 L318 414 C286 446 228 446 198 414 Z', '#f0e4c8', 5);
     face(g, {
-      skin, dark, blush: '#ef8f78', hair, eyes: '#5a7d4a', browC: hs, ear: false, open: 11.5, eyeY: 236, neck: 212, neckR: 304,
+      skin, dark, blush: '#ef8f78', hair, eyes: '#5a7d4a', browC: hs, ear: false, open: grave ? 10 : 11.5, eyeY: 236, neck: 212, neckR: 304,
       shape: 'M180 206 C178 256 190 300 220 326 C242 344 272 344 294 326 C322 300 334 256 332 206 C330 108 182 108 180 206 Z',
-      brow: { l: [210, 206, 232, 194, 254, 202], r: [282, 202, 300, 193, 318, 203], w: 7 },
+      brow: grave ? { l: [209, 207, 232, 198, 255, 197], r: [281, 197, 300, 198, 319, 205], w: 7 } : { l: [210, 206, 232, 194, 254, 202], r: [282, 202, 300, 193, 318, 203], w: 7 },
       nose: 'M268 242 C272 252 276 258 278 264 C274 270 266 270 260 266', mouth: null,
       under: () => { for (const [x, y] of [[212, 264], [224, 272], [236, 262], [292, 266], [304, 260], [312, 270], [246, 254], [284, 254]]) dot(g, x, y, 2.6, '#c07a4c'); },
-      over: () => { const m = 'M238 290 Q268 298 298 286 Q292 318 266 318 Q244 316 238 290 Z'; fill(g, m, '#8d3a2c'); within(g, m, () => { fill(g, 'M234 284 L302 280 L298 298 L240 301 Z', '#fdf8ec'); fill(g, 'M262 286 h13 v18 h-13 Z', '#6b2a20'); }); line(g, m, 5); },
+      over: () => { if (grave) return line(g, 'M250 300 Q268 302 287 298', 5); const m = 'M238 290 Q268 298 298 286 Q292 318 266 318 Q244 316 238 290 Z'; fill(g, m, '#8d3a2c'); within(g, m, () => { fill(g, 'M234 284 L302 280 L298 298 L240 301 Z', '#fdf8ec'); fill(g, 'M262 286 h13 v18 h-13 Z', '#6b2a20'); }); line(g, m, 5); },
     });
     inked(g, 'M172 220 C152 120 206 80 262 80 C322 80 360 124 338 214 C330 176 310 152 274 142 C262 158 228 168 204 170 C190 182 180 200 172 220 Z', hair);
     within(g, 'M172 220 C152 120 206 80 262 80 C322 80 360 124 338 214 C330 176 310 152 274 142 C262 158 228 168 204 170 Z', () => fill(g, 'M150 230 C160 140 190 110 240 82 L140 70 Z', hs));
@@ -276,19 +284,20 @@ const CAST = {
     line(g, 'M212 160 C218 134 232 116 252 106 M262 156 C260 134 262 118 268 104 M306 152 C304 130 294 114 280 104', 3.5, '#6a5744');
   },
 };
-const ORDER = ['thora', 'ivar', 'astrid', 'hallvard', 'hild', 'una', 'unaGrown', 'colman', 'runa'];
+// the last three are the same people at another moment: Una grave, Hallvard without his helmet, Thora grown old
+const ORDER = ['thora', 'ivar', 'astrid', 'hallvard', 'hild', 'una', 'unaGrown', 'colman', 'runa', 'una+', 'hallvard+', 'thora+'];
 
 function medallion(g, fn, k) {
   g.lineJoin = 'round'; g.lineCap = 'round';
   g.save(); g.beginPath(); g.arc(256, 256, 244, 0, 7); g.clip();
   // the bust is drawn a little larger and lower than the disc, so the head fills it
-  g.translate(256, 256); g.scale(1.1, 1.1); g.translate(-258, k === 'hallvard' ? -262 : -272);
-  fn(g); g.restore();
+  g.translate(256, 256); g.scale(1.1, 1.1); g.translate(-258, k.startsWith('hallvard') ? -262 : -272);
+  fn(g, k.endsWith('+')); g.restore();
   g.strokeStyle = INK; g.lineWidth = 9; g.beginPath(); g.arc(256, 256, 246, 0, 7); g.stroke();
   g.strokeStyle = 'rgba(250,244,230,.9)'; g.lineWidth = 5; g.beginPath(); g.arc(256, 256, 238, 0, 7); g.stroke();
 }
 window.paintFaces = (cv) => {
-  cv.width = F * 3; cv.height = F * 3;
+  cv.width = F * 3; cv.height = F * 4;
   const g = cv.getContext('2d');
-  ORDER.forEach((k, i) => { g.save(); g.translate((i % 3) * F, Math.floor(i / 3) * F); medallion(g, CAST[k], k); g.restore(); });
+  ORDER.forEach((k, i) => { g.save(); g.translate((i % 3) * F, Math.floor(i / 3) * F); medallion(g, CAST[k.replace('+', '')], k); g.restore(); });
 };

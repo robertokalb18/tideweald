@@ -17,6 +17,7 @@ npm run serve        # http://localhost:8080
 npm run test:browser # with the server running: browser smoke test
 node tests/browser/raid.mjs   # with the server running: stages a raid and screenshots it
 node tools/balance-raids.mjs  # raid balance tables (about a minute)
+node tests/browser/story.mjs  # with the server running: the title, the scenes and a village tale on three phones
 node tests/browser/layout.mjs # with the server running: how much of the map the interface leaves visible
 ```
 
@@ -31,17 +32,20 @@ Open `http://localhost:8080/?diagnostics` to see the performance overlay. It sho
 | `src/economy` | Workshops and production; supply chains (`chains.js`) and needs tiers (`needs.js`) |
 | `src/settlement` | Bridges and the placement tools |
 | `src/military` | Threats, guards and upkeep (`frontier.js`); raids fought on the map (`battle.js`) |
-| `src/progression` | 48 chapters, council decisions, campaign flow, orders and the folio collection |
+| `src/progression` | 48 chapters and their scenes (`story.js`), village tales (`tales.js`), council decisions, campaign flow, orders and the folio collection |
 | `src/render` | Canvas renderer: terrain tiles, sprite atlases, chart ornaments, roads, the v16.11 folio sprites |
 | `src/ui` | React UI: the `Home` screen, panels, island canvas, dialogs, settings |
 | `src/persistence` | Save format, compression (in a worker), backups, native-app file helpers |
 | `src/audio` | Soundtrack player and sound effects (41 pieces; see `docs/MUSIC.md`) |
 | `src/vendor` | Recovered third-party code (see `src/vendor/LICENSES.md`) |
-| `public` | `index.html`, `compact.css`, `extras.css`, art atlases, music, fonts, icons |
+| `public` | `index.html`, `compact.css`, `extras.css`, `story.css`, art atlases, music, fonts, icons |
 | `src/styles` | `app.css` source: Tailwind's frozen output plus the game's own CSS (`game.css`) |
 | `art-source/folio` | The code that paints the v16.11 folio sprite sheet |
+| `art-source/v20` | The code that paints the portraits, the landing camp and the title picture |
 | `tests` | Node tests with golden fixtures captured from the live v16.11 game |
 | `tools/recovery` | How this tree was recovered, kept for the record |
+
+The story is on one page in `docs/STORY.md`; the latest changes are in `docs/V20.md`.
 
 ## What recovery could and could not bring back
 

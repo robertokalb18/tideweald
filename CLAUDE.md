@@ -72,4 +72,11 @@ New rules from Milestone 1:
   market (`RIVER_MARKET` in `river.js`) is a pure function of time; save nothing for it. Portraits come from
   `tools/portraits/cartoon.py` (public-domain sources and credits in `public/art/credits.txt`). Run
   `node tools/autoplay.mjs` after changing chapters, unlocks or the economy: it must still finish the campaign.
-
+- v20 (`docs/V20.md`, `docs/STORY.md`): the story is told in scenes (`progression/story.js`, a leaf) and village tales
+  (`progression/tales.js`, a leaf), played by `ui/story-scene.js`. Keep `docs/STORY.md` true when the words change: who
+  knows what and when, and the voice. Scenes and tales are told by the UI, never inside step(); only `story.told` and
+  `story.tales` are saved. A day begins at 06:00 (`world/light.js`, a leaf): use `clockOf`/`hourOf`, never `time % 1`, for
+  the time of day. `render/camp.js` saves nothing. Styles for all of it are in `public/story.css`. The art is painted by
+  `art-source/v20` (`node art-source/v20/render.mjs faces camp title`, then `python3 art-source/v20/post.py`). Chapter
+  changes are named in the campaign test (`V20_ADDED`, `V20_GOALS`). `tools/autoplay.mjs` must finish on all three
+  difficulties. Run `tests/browser/story.mjs` after touching the scenes or the title.

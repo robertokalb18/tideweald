@@ -1,18 +1,25 @@
-Tideweald: credits for the chapter portraits (v19.7)
+Tideweald: credits for the portraits (v20)
 
-The three medallion portraits in characters.webp (the expedition leader Thora, the forester Ivar and Skipper
-Astrid) are cartoons made from pen drawings in the public domain. The pen lines are the illustrators'; the
-colours, flat fills, cel shading, thick outlines, cheeks and one mouth line were added by
-tools/portraits/cartoon.py, which documents every region it fills.
+The twelve medallions in faces.webp are new drawings, painted in code for this game (art-source/v20/faces.js). Seven of
+the nine people were drawn after pen drawings in the public domain: the pose, the dress and the head-gear follow the
+source; every line is new.
 
 Source book: Snorri Sturluson, "The Sagas of Olaf Tryggvason and of Harald the Tyrant (Harald Haardraade)",
 translated by Ethel Harriet Hearn, London: Williams and Norgate, 1911. Its illustrations are from the 1899
 Norwegian Heimskringla. Project Gutenberg ebook #22093, public domain (published 1911; every illustrator died
-before 1939). Source images: the Project Gutenberg page scans p075 and p161, copied to tools/portraits/.
+before 1939).
 
-  Thora   Queen Sigrid, from "King Olaf and Queen Sigrid" (p. 75), by Erik Werenskiold (1855-1938)
-  Ivar    King Olaf, from the same drawing (p. 75), by Erik Werenskiold
-  Astrid  Ragnhild, from "Hakon wooing Ragnhild" (p. 161), by Wilhelm Wetlesen (1871-1925); her crown is
-          taken out and her mouth redrawn
+  Thora            after Queen Sigrid, from "King Olaf and Queen Sigrid" (p. 75), by Erik Werenskiold (1855-1938)
+  Ivar             after King Olaf, from the same drawing (p. 75), by Erik Werenskiold
+  Astrid           after Ragnhild, from "Hakon wooing Ragnhild" (p. 161), by Wilhelm Wetlesen (1871-1925)
+  Hallvard         after a helmeted man in the drawing on p. 61, by Christian Krohg (1852-1925)
+  Old Hild         after the old woman by the sea on p. 23, by Christian Krohg
+  Una              after a girl with loose hair in the drawing on p. 67
+  Brother Colman   after a cloaked man in the drawing on p. 67
+  Runa             drawn without a source
 
-The walking villagers below the medallions on the same sheet are unchanged.
+The title picture and the landing camp (title-wide.webp, title-tall.webp, camp.webp) are painted in code
+(art-source/v20/title.js, camp.js) without a source drawing. The tents follow the form of the Oseberg find.
+
+The portraits of v19.7, cartoons made directly from the page scans, are kept in tools/portraits/ with their script
+(cartoon.py). The walking villagers in characters.webp are unchanged.

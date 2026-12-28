@@ -32,10 +32,14 @@ const WEATHER = {
   drought: [255, 244, 214],
 };
 
+/** The hour a scene of the story is played at (ui/story-scene.js), or null for the island's own clock. Drawing only: the
+ * world's time does not move. */
+export const stage = { hour: null };
+
 /** The light at a moment: a colour to multiply the map by and how brightly the hearths show (0 to 1).
  * `calm` (0 to 1) fades the night out at high speeds, where a day passes in a few seconds and would flicker. */
 export function lightAt(time, season = 0, weather = 'sun', calm = 1) {
-  const h = clockOf(time) * 24;
+  const h = stage.hour ?? clockOf(time) * 24;
   let i = 0;
   while (i < SKY.length - 2 && SKY[i + 1][0] <= h) i++;
   const a = SKY[i],
@@ -46,7 +50,7 @@ export function lightAt(time, season = 0, weather = 'sun', calm = 1) {
     grey = (raw(1) + raw(2) + raw(3)) / 3,
     at = (n) => (season === 3 && n < 4 ? grey + (raw(n) - grey) * 0.5 : raw(n));
   // the north: summer nights stay light, winter snow keeps some brightness
-  const night = calm * (season === 1 ? 0.62 : season === 3 ? 0.86 : 1),
+  const night = stage.hour != null ? 1 : calm * (season === 1 ? 0.62 : season === 3 ? 0.86 : 1),
     w = WEATHER[weather] ?? [255, 255, 255],
     mix = (n, m) => Math.round(((255 - (255 - at(n)) * night) * w[m]) / 255);
   return { r: mix(1, 0), g: mix(2, 1), b: mix(3, 2), lamps: at(4) * night };

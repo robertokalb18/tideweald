@@ -5,7 +5,7 @@ import { councilEffects } from '../progression/council.js';
 import { seasonAt } from '../world/seasons.js';
 import { battleOutcome, forecastBattle, planRaid, startBattle, stepBattle } from './battle.js';
 import { knows, loreSignature } from '../progression/lore.js';
-import { atPeace, rivalFactor, stepRival } from './rival.js';
+import { atPeace, rivalFactor, silverDraw, stepRival } from './rival.js';
 import { RIVER, nearThaw, raidPossible, raidWater } from '../world/river.js';
 
 var DEFENSE_ITEMS = [
@@ -464,7 +464,9 @@ function trainingBlock(e) {
   return e.story.started
     ? a === 0
       ? 'Soldiers live and train in a Guard hall: build one first. It has six beds and trains two at a time.'
-      : t.garrison + t.training + 2 > a
+      : // v20: one free bed is enough. Guards train in pairs, so after a loss at full strength (17 of 18) the last bed
+        // could never be filled again, and chapter 44, which asks for all eighteen, could not be finished.
+        t.garrison + t.training + 1 > a
         ? 'Every bed is taken. Add another Guard hall for six more, up to 18 soldiers.'
         : n >= trainingSlots(e)
           ? n === 1
@@ -491,7 +493,9 @@ function trainGuards(e) {
       'The watch begins',
       n.length > 1
         ? `Two more volunteers begin training. ${n.length} pairs are in training across your Guard halls.`
-        : 'Two volunteers will finish training in one day.',
+        : t.garrison + 2 > guardCapacity(e)
+          ? 'One volunteer takes the last bed, and will finish training in one day.'
+          : 'Two volunteers will finish training in one day.',
     ),
     !0
   );
@@ -579,8 +583,10 @@ function stepFrontier(e, dt = 0.025) {
         r.push(o);
         continue;
       }
-      t.garrison + 2 <= guardCapacity(e)
-        ? ((t.garrison += 2), log(e, 'Guards ready', 'Two trained guards have joined the harbor watch.'))
+      let room = Math.min(2, guardCapacity(e) - t.garrison);
+      room > 0
+        ? ((t.garrison += room),
+          log(e, 'Guards ready', room === 1 ? 'One trained guard has joined the harbor watch.' : 'Two trained guards have joined the harbor watch.'))
         : ((e.wallet.gold += 80),
           (e.wallet.food += 12),
           (e.wallet.timber += 10),
@@ -684,7 +690,7 @@ function stepFrontier(e, dt = 0.025) {
       kind: s,
       // v19: the first raid is seen six days out, so a village with no defense has time to raise one.
       dueDay: Math.max(a + (s === 'raid' && r === 1 ? Math.max(n, 6) : n), t.nextEventDay),
-      strength: Math.round(raidStrength(e, r) * (l?.factor ?? 1) * rivalFactor(e) * difficultyOf(e).raids),
+      strength: Math.round(raidStrength(e, r) * (l?.factor ?? 1) * rivalFactor(e) * silverDraw(e) * difficultyOf(e).raids),
       title: c,
     }),
       // v19.5: the first raid is a scouting party, small enough that the two guards the warning asks for (or a
@@ -701,6 +707,9 @@ function stepFrontier(e, dt = 0.025) {
         `${c} approaching`,
         `Due Day ${t.pending.dueDay}. ${THREAT_ADVICE[s]}${
           s === 'raid' ? ' ' + holdingAdvice(e, t.pending) : ''
+        }${
+          // v20: silver draws oars (rival.js), and the warning says so while there is time to spend it.
+          s === 'raid' && silverDraw(e) > 1.03 ? ` Word of your silver has brought a bigger band (+${Math.round((silverDraw(e) - 1) * 100)}%): what is spent on works, or on peace with the jarl, cannot be stolen.` : ''
         }`,
       ));
   }

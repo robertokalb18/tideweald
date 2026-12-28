@@ -3,12 +3,35 @@
 // nothing is saved: the tents go as homes rise, the beam waits until the Thing hall is built and takes it, the ship
 // lies on the bank until there is a harbor for her, and Hild's place by the river outlives her.
 import { HAVEN } from '../world/grid.js';
-import { BUILDING_SIZES, isBuilt } from '../world/catalog.js';
+import { BUILDING_SIZES, GRID_W, isBuilt } from '../world/catalog.js';
 
 export const CAMP = { SHIP: 0, TENT_RED: 1, TENT_BLUE: 2, FIRE: 3, BEAM: 4, STORES: 5, HILD: 6, MENDER: 7, THORA: 8, UNA: 9, WAYFARER: 10, DRIFT: 11 };
 const at = (dx, dy) => ({ x: HAVEN.x + dx, y: HAVEN.y + dy });
-/** Hild's seat: on the west bank, looking down the river. */
-export const HILD_SEAT = at(1.5, 1.7);
+const roomAt = (w, p, more) => !w.buildings.some((b) => Math.hypot(b.x - p.x, b.y - p.y) < (BUILDING_SIZES[b.kind]?.radius ?? 1.2) + more);
+const SEAT = at(1.5, 1.7),
+  seats = new WeakMap();
+/** Hild's seat: on the west bank, looking down the river. When the village is built over it, she (and later her lamp)
+ * moves to the nearest open spot at the water's edge. */
+export function hildSeat(w) {
+  const key = `${w.buildings.length}|${w.placements}`,
+    old = seats.get(w);
+  if (old?.key === key) return old.p;
+  const wet = (x, y) => w.cells[y * GRID_W + x]?.pond;
+  let p = SEAT;
+  if (!roomAt(w, SEAT, 0.5) && w.cells?.length) {
+    let best = 1e9;
+    for (let y = Math.floor(HAVEN.y) - 16; y <= HAVEN.y + 16; y++)
+      for (let x = Math.floor(HAVEN.x) - 16; x <= HAVEN.x + 16; x++) {
+        const c = w.cells[y * GRID_W + x],
+          d = Math.hypot(x + 0.5 - SEAT.x, y + 0.5 - SEAT.y);
+        if (d >= best || !c?.land || c.pond || c.rock) continue;
+        if (!(wet(x + 1, y) || wet(x - 1, y) || wet(x, y + 1) || wet(x, y - 1))) continue;
+        if (roomAt(w, { x: x + 0.5, y: y + 0.5 }, 0.5)) (best = d), (p = { x: x + 0.5, y: y + 0.5 });
+      }
+  }
+  seats.set(w, { key, p });
+  return p;
+}
 export const HILD_DIES = 23; // chapter 24 (story.chapter counts from 0): she dies as it opens
 
 const BEAM_SPOTS = [at(0.6, 2.9), at(-2.5, 3.4), at(3.2, 4.6), at(-5, 4), at(0, 6.5), at(-7, 0), at(5.5, 6.5), at(-4, 8)];
@@ -38,10 +61,10 @@ export function campThings(w) {
     }
     add('stores', CAMP.STORES, at(-1.7, -2.2), 46);
   } else if (ch < 8 && !has('harbor')) add('wayfarer', CAMP.WAYFARER, at(4.9, -1.9), 112);
-  const clear = (p) => !w.buildings.some((b) => Math.hypot(b.x - p.x, b.y - p.y) < (BUILDING_SIZES[b.kind]?.radius ?? 1.2) + 0.9);
+  const clear = (p) => roomAt(w, p, 0.9);
   // the beam, until the Thing hall takes it (chapter 20): carried to another spot when the ground is wanted
   if (!has('guildhall')) add('beam', CAMP.BEAM, BEAM_SPOTS.find(clear) ?? BEAM_SPOTS[0], 62);
-  if (ch < HILD_DIES) add('hild', CAMP.HILD, HILD_SEAT, 34);
+  if (ch < HILD_DIES) add('hild', CAMP.HILD, hildSeat(w), 34);
   // whatever a building has been raised on is gone
   const free = list.filter((t) => t.id === 'wayfarer' || t.id === 'hild' || clear(t));
   cache.set(w, { key, list: free });
@@ -55,7 +78,7 @@ export function campFires(w) {
     if (t.id === 'hild') out.push({ x: t.x, y: t.y, r: 44 });
   }
   // after Hild, her lamp is kept burning on the bank
-  if (w.story?.mode === 'campaign' && w.story.chapter >= HILD_DIES) out.push({ ...HILD_SEAT, r: 52 });
+  if (w.story?.mode === 'campaign' && w.story.chapter >= HILD_DIES) out.push({ ...hildSeat(w), r: 60 });
   return out;
 }
 /** Whether her memorial stone stands on the bank. */
